@@ -524,11 +524,13 @@ function ascendantGleamLines(ctx: TeamContext, carry: ScoringCharacter | null, o
     // Linnea's extra Geo shred stacks on her base shred, so it is worth less than the same shred alone.
     // For a modeled carry it is in team damage (#204, kit.ts familyBuffStats).
     const baseShred = KIT_BUFFS[m.id]?.buffs.filter((b) => b.kind === "resShred").reduce((a, b) => a + b.value, 0) ?? 0;
+    // EM too since #420 (Illuga's), on the hits whose reactions read it (kit.ts familyBuffStats).
     const shred = inDamage ? 0 : resShredGain(sum("resShred"), baseShred);
-    const gain = (1 + critGain(sum("critRate"), sum("critDmg"))) * (1 + (usesEm ? emGain(sum("em")) : 0)) * (1 + shred) - 1;
+    const em = !inDamage && usesEm ? emGain(sum("em")) : 0;
+    const gain = (1 + critGain(sum("critRate"), sum("critDmg"))) * (1 + em) * (1 + shred) - 1;
     const points = gainPoints(gain, POINTS.buffer);
     if (points > 0) out.add("Moonsign", points, () => `Ascendant Gleam: ${m.id} gives ${carry.id} ~+${Math.round(gain * 100)}% damage`);
-    else if (inDamage && sum("resShred") > 0) out.add("Moonsign", 0, () => `Ascendant Gleam: ${m.id}: in team damage`);
+    else if (inDamage && sum("resShred") + sum("em") > 0) out.add("Moonsign", 0, () => `Ascendant Gleam: ${m.id}: in team damage`);
   }
 }
 
@@ -1525,6 +1527,9 @@ function subDpsLines(
       (own && own.reactions.includes(r) ? Math.min(own.max, own.perPoint * stat[own.stat]) : 0) + teammatesLunarBase(r, ctx.members, m);
     const reactions = subDpsReactions(m, ctx);
     const reacted = new Set<Reaction>();
+    // The team's Reaction Bonus and flat reaction DMG on this member's hits of that reaction (#420): every member's kit,
+    // their own included (Columbina's Lunar bonus, Lauma's flat Lunar-Bloom DMG reach "party members"), and the families'.
+    const teamReaction = (r: Reaction | LunarReaction) => reactionBonusesFor(r as Reaction, carry, ctx.members, burstSharesFor(ctx, carry));
     // Their build's weapon passive on their own hits (#40): DMG bonus by talent, and Max HP as a % of base HP.
     const weapon = extras.weapon;
     const hp = stat.hp + (weapon.reduce((a, b) => a + (b.kind === "hpPct" ? b.value : 0), 0) + whole.hpPct) * (entry.base?.hp ?? 0);
@@ -1550,7 +1555,11 @@ function subDpsLines(
       // A conditional factor on the source's own DMG (#98: Venti's Stormeye under Secret Rite).
       const factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
       const rate = hitsPerSecond(s, carry, ctx, m) * (s.talent === "burst" || s.burstFunded ? burstPart : 1) * factor;
-      if (s.lunar) lunarDps += lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), extras.lunar(s.lunar)) * rate * crit * res;
+      if (s.lunar) {
+        const kit = teamReaction(s.lunar);
+        const bonus = extras.lunar(s.lunar) + kit.bonus + (team.reactionBonus?.[s.lunar] ?? 0);
+        lunarDps += (lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), bonus) + kit.additive) * rate * crit * res;
+      }
       else {
         // Additive Base DMG Bonus from teammates (Shenhe's quills): per hit, before DMG Bonus and crit, as on the carry.
         const base = perHit + team.flat;
@@ -1564,8 +1573,9 @@ function subDpsLines(
         for (const r of reactions) {
           const share = appliedShare(s) * (AMPLIFYING[r] ? (auras.get(m)?.get(r) ?? 0) : CATALYZING[r] ? quicken : 1);
           const rb = (s.reactionBonus ?? []).filter((b) => b.reactions.includes(r) && (!b.when || sourceFits(b.when, carry, ctx, m)));
-          const bonus = rb.reduce((a, b) => a + b.value, 0);
-          const add = share * (base * amplifyGain(m, stat.em, ctx.active, r, bonus) + catalyzeDamage(m, stat.em, ctx.active, r));
+          const fromTeam = teamReaction(r).bonus + (team.reactionBonus?.[r] ?? 0); // #420
+          const bonus = rb.reduce((a, b) => a + b.value, 0) + fromTeam;
+          const add = share * (base * amplifyGain(m, stat.em, ctx.active, r, bonus) + catalyzeDamage(m, stat.em, ctx.active, r, fromTeam));
           if (add > extra) [extra, best] = [add, r];
         }
         if (best && extra >= 0.01 * base) reacted.add(best); // named only when it adds at least 1% to the hit

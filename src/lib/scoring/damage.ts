@@ -4,7 +4,7 @@
 import kitJson from "../../../data/kit.json";
 import { BENCHMARK, defShredGain, resShredGain } from "./benchmark";
 import { burstShare } from "./energy";
-import { FIGHTING_SPIRIT_LIMIT, NO_TEAM_BUFFS, fightingSpirit, partySetBuffs, setsOf, teamBuffStats, type TeamBuffStats } from "./kit";
+import { FIGHTING_SPIRIT_LIMIT, NO_TEAM_BUFFS, fightingSpirit, partySetBuffs, reactionBonusesFor, setsOf, teamBuffStats, type TeamBuffStats } from "./kit";
 import { mainReactionOf, TRANSFORMATIVE } from "./reactions";
 export { TRANSFORMATIVE };
 import type { Element, Reaction, ScoringCharacter } from "./types";
@@ -713,8 +713,19 @@ function computeCarryDamage(
     if (b.kind === "emBonus") em += b.value; // Nefer at 3 Veil of Falsehood stacks (#148)
   }
   const main = reaction ?? mainReactionOf(c);
-  const amp = amplifyGain(c, em, active, main, setReactionBonus(set, main) + weaponReactionBonus(weapon, main)) * ampShare;
-  const catalyze = catalyzeDamage(c, em, active, main, setReactionBonus(set, main) + weaponReactionBonus(weapon, main)) * ampShare; // Quicken uptime (#303)
+  // Teammates' Reaction Bonus and flat reaction DMG on the carry's hits of that reaction (#420): their kits' (Columbina's
+  // Lunar, Baizhu's Spread and Aggravate, Lauma's flat Lunar-Bloom), not the carry's own, which their kit has, and the
+  // family ones (Mona's Vaporize, Qiqi's Stellar-Conduct). None when read without team buffs.
+  const kitReaction = new Map<string, { bonus: number; additive: number }>(); // per reaction: read once per call
+  const teamReaction = (r: Reaction | LunarReaction | "none" | undefined, tb: TeamBuffStats = teamBuffs) => {
+    if (!r || r === "none" || teamBuffs === NO_TEAM_BUFFS) return { bonus: 0, additive: 0 };
+    let kit = kitReaction.get(r);
+    if (!kit) kitReaction.set(r, (kit = reactionBonusesFor(r as Reaction, c, team, teamBuffs.burstShares, c)));
+    return { bonus: kit.bonus + (tb.reactionBonus?.[r] ?? 0), additive: kit.additive };
+  };
+  const reactionBonus = (r: Reaction | "none" | undefined, tb?: TeamBuffStats) => setReactionBonus(set, r) + weaponReactionBonus(weapon, r) + teamReaction(r, tb).bonus;
+  const amp = amplifyGain(c, em, active, main, reactionBonus(main)) * ampShare;
+  const catalyze = catalyzeDamage(c, em, active, main, reactionBonus(main)) * ampShare; // Quicken uptime (#303)
   // A hit of another damage type (#222): its own DMG Bonus (Physical: the build's; another element: none of the carry's),
   // the team buffs that reach that type (read as if it were the carry's element, so a Cryo-only buff skips Physical
   // hits), and its own reactions (Physical hits don't react). ATK and CRIT buffs reach every hit alike.
@@ -735,7 +746,7 @@ function computeCarryDamage(
       const tb = teamBuffs === NO_TEAM_BUFFS ? NO_TEAM_BUFFS : teamBuffStats(view, c.reactions.filter((r) => active.includes(r)), team, teamBuffs.burstShares, active);
       const r = reaction ?? mainReactionOf(c);
       const own = el === "Physical" ? s.physicalDmgBonus : 0;
-      byType.set(el, (v = { bonus: own + tb.dmgBonus, flat: tb.flat, byHit: tb.byHit, amp: amplifyGain(view, em, active, r, setReactionBonus(set, r) + weaponReactionBonus(weapon, r)), catalyze: catalyzeDamage(view, em, active, r, setReactionBonus(set, r) + weaponReactionBonus(weapon, r)), res: tb.resShred + (el === "Physical" ? physicalShred : 0), def: tb.defShred, lunarAdditive: tb.lunarAdditive }));
+      byType.set(el, (v = { bonus: own + tb.dmgBonus, flat: tb.flat, byHit: tb.byHit, amp: amplifyGain(view, em, active, r, reactionBonus(r, tb)), catalyze: catalyzeDamage(view, em, active, r, reactionBonus(r, tb)), res: tb.resShred + (el === "Physical" ? physicalShred : 0), def: tb.defShred, lunarAdditive: tb.lunarAdditive }));
     }
     return v;
   };
@@ -749,7 +760,8 @@ function computeCarryDamage(
     setReactionBonus(set, r) + // Thundering Fury's Lunar-Charged (#206)
     weaponReactionBonus(weapon, r) + // Prospector's Shovel's Lunar-Charged (#385)
     party.lunar + // Gleaming Moon (#306)
-    (r.startsWith("stellar-") ? party.stellar : 0); // Heart of the Furnace (#345)
+    (r.startsWith("stellar-") ? party.stellar : 0) + // Heart of the Furnace (#345)
+    teamReaction(r).bonus; // teammates' kits and families (#420)
   // Base DMG Multiplier by hit label (Nefer's Veil of Falsehood, #148): multiplies the hit's base, Lunar or not.
   const baseMultiplier = (h: CarryHit) =>
     buffs.reduce((a, b) => a * (b.kind === "baseDmgMultiplier" && b.labels.includes(h.label) ? 1 + b.value : 1), 1);
@@ -797,7 +809,7 @@ function computeCarryDamage(
       const base = lunarBase + (teamBuffs.lunarBase?.[h.lunar] ?? 0);
       // Teammates' Reaction Additive Base DMG Bonus (Illuga's Lunar-Crystallize bonus, #186): per hit instance, after the
       // coefficient, Base DMG and EM terms (the formula above), before RES and crit. Not teammates' flat Geo DMG.
-      const added = (t.lunarAdditive?.[h.lunar] ?? 0) * count * (h.instances ?? 1);
+      const added = ((t.lunarAdditive?.[h.lunar] ?? 0) + teamReaction(h.lunar).additive) * count * (h.instances ?? 1); // Lauma's (#420)
       const lunarTotal = (LUNAR_COEFFICIENT[h.lunar] * perHit * count * (1 + base) * (1 + lunarEmBonus(em) + lunarBonus(h.lunar)) + added) * resFactor;
       addPart(h.lunar, lunarTotal);
       return lunarTotal;

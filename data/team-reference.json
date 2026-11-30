@@ -1,5 +1,5 @@
 {
-  "median": 161046.5,
+  "median": 157958,
   "carries": {
     "Alhaitham": {
       "team": [
@@ -89,7 +89,7 @@
         "Columbina",
         "Sucrose"
       ],
-      "value": 147485.6
+      "value": 140309.8
     },
     "Freminet": {
       "team": [
@@ -233,7 +233,7 @@
         "Lauma",
         "Ineffa"
       ],
-      "value": 179860.1
+      "value": 157239.1
     },
     "Neuvillette": {
       "team": [
@@ -341,7 +341,7 @@
         "Odette",
         "Alyosha"
       ],
-      "value": 92179
+      "value": 91177.2
     },
     "Varesa": {
       "team": [
@@ -422,7 +422,7 @@
         "Traveler (Cryo)",
         "Zhongli"
       ],
-      "value": 94283
+      "value": 94894.2
     },
     "Zibai": {
       "team": [
@@ -431,7 +431,7 @@
         "Xilonen",
         "Columbina"
       ],
-      "value": 192686.4
+      "value": 186643.5
     }
   }
 }
