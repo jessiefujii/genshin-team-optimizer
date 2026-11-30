@@ -854,6 +854,13 @@ describe("sub-DPS (#96)", () => {
     // Faruzan's 40% CRIT DMG on Anemo DMG while her Burst is up.
     const xiao = ["Xiao", "Faruzan", "Zhongli", "Bennett"];
     expect(teamDps("Faruzan", 6, ...xiao)).toBeGreaterThan(teamDps("Faruzan", 5, ...xiao) * 1.05);
+    // Bennett's C1 adds 20% of his Base ATK to his Burst's ATK (#451): Raiden's ATK carry gains, C0 to C1.
+    const bennett = ["Raiden Shogun", "Bennett", "Xiangling", "Xingqiu"];
+    expect(teamDps("Bennett", 1, ...bennett)).toBeGreaterThan(teamDps("Bennett", 0, ...bennett));
+    // Sucrose's C6 Elemental DMG Bonus for the absorbed element (#451): Neuvillette's Hydro gains; nothing below C6.
+    const neuvillette = ["Neuvillette", "Sucrose", "Escoffier", "Nicole"];
+    expect(teamDps("Sucrose", 6, ...neuvillette)).toBeGreaterThan(teamDps("Sucrose", 5, ...neuvillette) * 1.02);
+    expect(teamDps("Sucrose", 5, ...neuvillette)).toBe(teamDps("Sucrose", 0, ...neuvillette));
     // Beidou's Electro RES shred during her Burst reaches Electro hits; nothing below C6.
     const raiden = ["Raiden Shogun", "Beidou", "Xiangling", "Bennett"];
     expect(teamDps("Beidou", 6, ...raiden)).toBeGreaterThan(teamDps("Beidou", 5, ...raiden));

@@ -54,6 +54,9 @@ interface KitCharacter {
 const KIT = kitJson.characters as Record<string, KitCharacter>;
 // A buffer's buffs at their constellation (#106): values from a higher one are left out (none = C0).
 const buffsAt = (entry: KitCharacter, m: ScoringCharacter) => entry.buffs.filter((b) => !b.constellation || (m.constellation ?? 0) >= b.constellation);
+// Values of one kind are alternatives and the best counts, but a constellation's adds to the base kit's (#451: Bennett's
+// C1 ATK on top of his Burst's), so each constellation picks its own.
+const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}` : b.kind);
 
 // A character without a build reads as wearing their KQM guide's 4pc set (#279, #206; supports' party sets #338,
 // extract-kit benchmarkSets): the first option that fits the team (the reaction it triggers, or one of `members` in
@@ -557,7 +560,7 @@ function computeKitBuffValue(
     const counted = outsideDamage && shares ? b.reactions?.filter((r) => !(INDIRECT_DAMAGE.has(r as Reaction) && shares[r] === undefined)) : b.reactions;
     const share = counted ? reactionShare(carry, counted, carryReactions, shares) : 1;
     const g = gain(b, stats, carry, carryReactions, team) * (b.uptime ?? 1) * share * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, team);
-    best.set(b.kind, Math.max(best.get(b.kind) ?? 0, g));
+    best.set(kindKey(b), Math.max(best.get(kindKey(b)) ?? 0, g));
   }
   let total = 1;
   for (const g of best.values()) total *= 1 + g;
@@ -724,7 +727,9 @@ type ConstellationBuff = {
   weapons?: string[];
 };
 const CONSTELLATION_BUFFS = (kitJson as unknown as { constellationBuffs: ConstellationBuff[] }).constellationBuffs;
-export const constellationInDamage = (id: string, constellation: number) => CONSTELLATION_BUFFS.some((b) => b.id === id && b.constellation === constellation);
+// Also a kit buff from that constellation (#106, #451: Faruzan C6, Bennett C1, Sucrose C6).
+export const constellationInDamage = (id: string, constellation: number) =>
+  CONSTELLATION_BUFFS.some((b) => b.id === id && b.constellation === constellation) || !!KIT[id]?.buffs.some((b) => b.constellation === constellation);
 function constellationStats(m: ScoringCharacter, carry: ScoringCharacter, team: readonly ScoringCharacter[], into: TeamBuffStats) {
   for (const s of team) {
     for (const b of CONSTELLATION_BUFFS) {
@@ -786,7 +791,7 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     if (!buff) continue;
     const weight = (b.uptime ?? 1) * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, shape);
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
-    if (g > (best.get(b.kind)?.g ?? 0)) best.set(b.kind, { buff, weight, g });
+    if (g > (best.get(kindKey(b))?.g ?? 0)) best.set(kindKey(b), { buff, weight, g });
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);
   byKey.set(key, out);
@@ -849,7 +854,11 @@ const PARTY_WIDE: Record<string, { kinds: string[]; elements?: Element[]; needs?
   // passive 2 "all party members' (excluding Sucrose)". Ineffa's, Linnea's and Nahida's are the active character's.
   Albedo: { kinds: ["em"], note: "Homuncular Nature: \"increases the Elemental Mastery of nearby party members by 125\"" },
   Nilou: { kinds: ["em"], note: "Court of Dancing Petals: \"increase the Elemental Mastery of all nearby characters by 100\"" },
-  Sucrose: { kinds: ["emFromEm"], others: true, note: "Mollis Favonius: \"increases all party members' (excluding Sucrose) Elemental Mastery\"" },
+  Sucrose: {
+    kinds: ["emFromEm", "dmgBonus"],
+    others: true,
+    note: "Mollis Favonius: \"increases all party members' (excluding Sucrose) Elemental Mastery\"; C6 (#451): \"all party members gain a 20% Elemental DMG Bonus\" (her own hits are Anemo, so `others` changes nothing for it)",
+  },
   Nicole: { kinds: ["atkFromAtk"], note: "Grace of Kenosis: \"bestowing the Grace of Kenosis effect on nearby party members\"" },
   "Yumemizuki Mizuki": {
     kinds: ["dmgBonusPerEm"],

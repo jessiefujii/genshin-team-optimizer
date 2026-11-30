@@ -23,7 +23,8 @@ const owned = all
   .filter((c) => roster[c.id])
   .map((c) => {
     const { build, constellation, built } = roster[c.id];
-    return { ...c, stats: build?.stats, talents: build?.talents, sets: build?.artifactSets, weaponBuild: build?.weapon, built, effects: characterEffects(c.id, constellation, build) };
+    // Constellation too, as the planner passes it (#451: before, every constellation in kit.json read as C0 here).
+    return { ...c, stats: build?.stats, talents: build?.talents, sets: build?.artifactSets, weaponBuild: build?.weapon, constellation, built, effects: characterEffects(c.id, constellation, build) };
   });
 
 test("Jessie's roster: Zibai Premium near the top", { timeout: 900_000 }, () => {

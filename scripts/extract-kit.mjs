@@ -62,7 +62,25 @@ const SPEC = {
     duration: "Duration",
     cd: { talent: "burst", label: "CD" },
   },
-  Bennett: { talent: "burst", values: [{ kind: "atkFromBase", label: "ATK Bonus Ratio", unit: "of Bennett's base ATK" }], duration: "Duration", cd: "CD" },
+  // C1 (#451): "Fantastic Voyage's ATK increase no longer has an HP restriction, and gains an additional 20% of Bennett's
+  // Base ATK": a second ATK-from-base buff on the same field (the HP restriction isn't modeled, so that part is nothing).
+  Bennett: {
+    talent: "burst",
+    values: [{ kind: "atkFromBase", label: "ATK Bonus Ratio", unit: "of Bennett's base ATK" }],
+    duration: "Duration",
+    cd: "CD",
+    also: [
+      {
+        from: "c1",
+        constellation: 1,
+        burst: true,
+        values: [{ kind: "atkFromBase", re: /additional (\d+)% of Bennett's Base ATK/, unit: "of Bennett's base ATK (C1)", percent: true }],
+        table: "burst",
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
+  },
   Candace: { talent: "burst", values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "Normal Attack DMG %", appliesTo: ["normal"] }], duration: "Duration", cd: "CD" },
   // #358. Passive 1: "Sword, Claymore, or Polearm-wielding characters within the field ... have their Normal ATK SPD
   // increased by 8%" while the field lasts; passive 2: when it disappears, a blade hits and "Opponents hit by this blade
@@ -416,7 +434,25 @@ const SPEC = {
   // (excluding Shikanoin Heizou) Elemental Mastery by 80 for 10s", one Heartstopper Strike per Skill.
   "Shikanoin Heizou": { from: "passive2", values: [{ kind: "em", re: /Elemental Mastery by (\d+)/, unit: "EM (party, not him)" }], duration: /for (\d+)s/, cd: { talent: "skill", label: "CD" } },
   Sigewinne: { from: "passive1", values: [{ kind: "flatDmg", re: /increases the DMG by (\d+)/, unit: "flat Skill DMG per 1,000 Max HP above 30,000", appliesTo: ["skill"] }] },
-  Sucrose: { from: "passive2", values: [{ kind: "emFromEm", re: /equal to (\d+)% of Sucrose's Elemental Mastery/, unit: "of Sucrose's EM as EM", percent: true }], duration: /for (\d+)s/ },
+  // C6 (#451): "If Forbidden Creation - Isomer 75 / Type II triggers an Elemental Absorption, all party members gain a 20%
+  // Elemental DMG Bonus for the corresponding absorbed element during its duration": her Burst's duration and CD. Which
+  // element it absorbs isn't modeled, so every Pyro, Hydro, Electro and Cryo hit gets it, as Kazuha's passive 2 (estimate).
+  Sucrose: {
+    from: "passive2",
+    values: [{ kind: "emFromEm", re: /equal to (\d+)% of Sucrose's Elemental Mastery/, unit: "of Sucrose's EM as EM", percent: true }],
+    duration: /for (\d+)s/,
+    also: [
+      {
+        from: "c6",
+        constellation: 6,
+        burst: true,
+        values: [{ kind: "dmgBonus", re: /gain a (\d+)% Elemental DMG Bonus/, unit: "absorbed-element DMG % (C6)", percent: true, elements: ["Pyro", "Hydro", "Electro", "Cryo"] }],
+        table: "burst",
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
+  },
   Xianyun: { from: "passive2", values: [{ kind: "flatDmgFromAtk", re: /increased by (\d+)% of Xianyun's ATK/, unit: "of Xianyun's ATK as flat Plunge DMG (max 9,000)", percent: true, appliesTo: ["plunge"], max: 9000 }] },
   Xinyan: { from: "passive2", values: [{ kind: "dmgBonus", re: /deal (\d+)% increased Physical DMG/, unit: "Physical DMG %", percent: true, physical: true }] },
   // C2 (#106): "Decreases the Hydro RES of opponents hit by sword rain attacks by 15% for 4s": while his Burst's swords
