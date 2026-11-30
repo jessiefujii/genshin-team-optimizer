@@ -801,16 +801,20 @@ function computeCarryDamage(
     const resFactor = 1 + resShredGain(t.res + ownShred);
     const defFactor = 1 + defShredGain(Math.min(0.9, t.def));
     if (h.lunar) {
+      // Teammates' CRIT for this reaction's hits (#421: Lauma's Lunar-Bloom CRIT at Ascendant Gleam), against the crit the
+      // whole total gets below.
+      const rc = teamBuffs.reactionCrit?.[h.lunar];
+      const lunarCrit = rc ? expectedCrit(c, critRate + rc.rate, dmgCirclet, teamBuffs.critDmg + rc.dmg) / expectedCrit(c, critRate, dmgCirclet, teamBuffs.critDmg) : 1;
       if (h.additive) {
-        addPart(h.lunar, perHit * count * resFactor);
-        return perHit * count * resFactor;
+        addPart(h.lunar, perHit * count * resFactor * lunarCrit);
+        return perHit * count * resFactor * lunarCrit;
       }
       // Teammates' Base DMG bonuses add to the carry's own (#88: one "% Reaction Base DMG Bonus" term).
       const base = lunarBase + (teamBuffs.lunarBase?.[h.lunar] ?? 0);
       // Teammates' Reaction Additive Base DMG Bonus (Illuga's Lunar-Crystallize bonus, #186): per hit instance, after the
       // coefficient, Base DMG and EM terms (the formula above), before RES and crit. Not teammates' flat Geo DMG.
       const added = ((t.lunarAdditive?.[h.lunar] ?? 0) + teamReaction(h.lunar).additive) * count * (h.instances ?? 1); // Lauma's (#420)
-      const lunarTotal = (LUNAR_COEFFICIENT[h.lunar] * perHit * count * (1 + base) * (1 + lunarEmBonus(em) + lunarBonus(h.lunar)) + added) * resFactor;
+      const lunarTotal = (LUNAR_COEFFICIENT[h.lunar] * perHit * count * (1 + base) * (1 + lunarEmBonus(em) + lunarBonus(h.lunar)) + added) * resFactor * lunarCrit;
       addPart(h.lunar, lunarTotal);
       return lunarTotal;
     }

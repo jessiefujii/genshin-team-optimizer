@@ -303,10 +303,10 @@ describe("scoreTeam", () => {
     expect(lines("Flins", "Bennett", "Xingqiu", "Xilonen")).toEqual([]);
     // Raiden isn't Moonsign and Lauma's upgrade is for Lunar-Bloom, which Raiden doesn't deal.
     expect(lines("Raiden Shogun", "Aino", "Lauma", "Baizhu")).toEqual([]);
-    // Lauma's Lunar-Bloom crit helps Nefer; Nefer's own upgrade counts too.
+    // Lauma's Lunar-Bloom crit helps Nefer, in team damage since #421; Nefer's own upgrade counts too.
     const nefer = lines("Nefer", "Lauma", "Aino", "Yaoyao").map((l) => l.reason);
     expect(nefer.some((r) => r.startsWith("Ascendant Gleam adds") && r.endsWith("to Nefer's damage"))).toBe(true);
-    expect(nefer.some((r) => r.startsWith("Ascendant Gleam: Lauma gives Nefer"))).toBe(true);
+    expect(nefer).toContain("Ascendant Gleam: Lauma: in team damage");
     // Linnea's extra Geo shred only helps a Geo carry.
     expect(lines("Zibai", "Linnea", "Columbina", "Xilonen").some((l) => l.reason.startsWith("Ascendant Gleam: Linnea"))).toBe(true);
   });
@@ -576,8 +576,19 @@ describe("scoreTeam", () => {
       const reasons = score("Alhaitham", "Furina", "Ineffa", "Lauma").breakdown.map((l) => l.reason);
       expect(reasons.some((r) => r.startsWith("Lunar-bloom as a secondary reaction"))).toBe(false);
       expect(reasons.some((r) => r.startsWith("Ascendant Gleam: Lauma gives Alhaitham"))).toBe(false);
-      // Nefer deals it: Lauma's Lunar-Bloom crit still counts for her.
-      expect(score("Nefer", "Lauma", "Aino", "Yaoyao").breakdown.some((l) => l.reason.startsWith("Ascendant Gleam: Lauma gives Nefer"))).toBe(true);
+      // Nefer deals it: Lauma's Lunar-Bloom crit still counts for her, in her damage (#421).
+      expect(score("Nefer", "Lauma", "Aino", "Yaoyao").breakdown.map((l) => l.reason)).toContain("Ascendant Gleam: Lauma: in team damage");
+    });
+
+    test("Lauma's Ascendant Gleam CRIT is on Nefer's Lunar-Bloom hits (#421)", () => {
+      const members = team("Nefer", "Lauma", "Aino", "Yaoyao");
+      const nefer = members[0];
+      const active = ["lunar-bloom", "bloom"] as const;
+      const buffs = teamBuffStats(nefer, nefer.reactions.filter((r) => (active as readonly string[]).includes(r)), members, undefined, [...active]);
+      expect(buffs.reactionCrit?.["lunar-bloom"]).toEqual({ rate: 0.1, dmg: 0.2 });
+      const withCrit = carryDamage(nefer, [...active], members, buffs)!.perSecond;
+      const without = carryDamage(nefer, [...active], members, { ...buffs, reactionCrit: undefined })!.perSecond;
+      expect(withCrit).toBeGreaterThan(without * 1.03);
     });
 
     test("Lauma's Hold Skill deals Lunar-Bloom damage while the team triggers it (#430)", () => {

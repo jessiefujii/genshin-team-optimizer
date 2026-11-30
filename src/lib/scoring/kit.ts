@@ -586,6 +586,8 @@ export interface TeamBuffStats {
   // Family Reaction Bonus by reaction (#420: Mona's Secret Rite Vaporize, Qiqi's and Alyosha's Stellar), on the hits that
   // deal that reaction. Summed beside the numbers, like lunarAdditive.
   reactionBonus?: Partial<Record<string, number>>;
+  // Family CRIT by reaction (#421: Lauma's Ascendant Gleam Lunar-Bloom CRIT Rate and CRIT DMG), on the hits of that reaction.
+  reactionCrit?: Partial<Record<string, { rate: number; dmg: number }>>;
   resShred: number; // enemy RES decrease on the hits it reaches (#204)
   defShred: number; // enemy DEF decrease (#204)
   em: number; // flat EM (#186: kit EM buffs and Sprawling Greenery), for the reactions the hits trigger
@@ -600,7 +602,7 @@ export interface TeamBuffStats {
 // The share of rotations each member's Burst is funded in this team (#207, energy.ts energyNeeds); 1 when missing.
 export type BurstShares = ReadonlyMap<ScoringCharacter, number>;
 
-type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus">;
+type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus" | "reactionCrit">;
 export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, normalSpd: 0 };
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
@@ -986,10 +988,11 @@ const FAMILY_PARTY: { family: "hexerei" | "stellar" | "moonsign"; entries: Recor
   { family: "stellar", entries: kitJson.stellar as Record<string, FamilyEntry>, members: 1 }, // Radiance: by reaction
   { family: "moonsign", entries: kitJson.ascendantGleam as unknown as Record<string, FamilyEntry>, members: 2 }, // Ascendant Gleam
 ];
-const FAMILY_SCOPE: Record<string, "party" | "active" | "activeAndSelf"> = { Albedo: "party", Sucrose: "party", Fischl: "activeAndSelf" };
+// Lauma's Ascendant Gleam: "All nearby party members' Lunar-Bloom DMG CRIT Rate +10%, CRIT DMG +20%" (#421).
+const FAMILY_SCOPE: Record<string, "party" | "active" | "activeAndSelf"> = { Albedo: "party", Sucrose: "party", Fischl: "activeAndSelf", Lauma: "party" };
 // The family value kinds in damage, so a modeled carry's family lines score the rest (score.ts). EM and Reaction Bonus
-// since #420 (Fischl's and Illuga's EM, Mona's Vaporize, Qiqi's and Alyosha's Stellar bonuses).
-export const FAMILY_IN_DAMAGE = new Set(["dmgBonus", "atkPct", "resShred", "em", "reactionBonus"]);
+// since #420 (Fischl's and Illuga's EM, Mona's Vaporize, Qiqi's and Alyosha's Stellar bonuses); CRIT since #421 (Lauma's).
+export const FAMILY_IN_DAMAGE = new Set(["dmgBonus", "atkPct", "resShred", "em", "reactionBonus", "critRate", "critDmg"]);
 
 function familyBuffStats(m: ScoringCharacter, carry: ScoringCharacter, active: readonly Reaction[], team: readonly ScoringCharacter[], into: TeamBuffStats) {
   for (const { family, entries, members } of FAMILY_PARTY) {
@@ -1003,8 +1006,10 @@ function familyBuffStats(m: ScoringCharacter, carry: ScoringCharacter, active: r
         const scope = v.kind === "resShred" ? "party" : (FAMILY_SCOPE[s.id] ?? "active");
         if (scope === "active" ? m !== carry : scope === "activeAndSelf" ? m !== carry && m !== s : false) continue;
         if (v.elements && !v.elements.includes(m.element)) continue;
-        // A Reaction Bonus's `reactions` are what it boosts: on whichever hits deal them (the damage reads it per reaction).
-        if (v.kind !== "reactionBonus" && v.reactions && !v.reactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))) continue;
+        // A Reaction Bonus's or CRIT's `reactions` are what it boosts: on whichever hits deal them (the damage reads it per
+        // reaction).
+        const byReaction = v.kind === "reactionBonus" || ((v.kind === "critRate" || v.kind === "critDmg") && !!v.reactions);
+        if (!byReaction && v.reactions && !v.reactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))) continue;
         if (v.teamReactions && !v.teamReactions.some((r) => active.includes(r as Reaction))) continue;
         if (v.radiance && !active.includes(v.radiance as Reaction)) continue;
         if (v.hexereiOnly && !m.families?.includes("hexerei")) continue;
@@ -1012,6 +1017,17 @@ function familyBuffStats(m: ScoringCharacter, carry: ScoringCharacter, active: r
         if (v.kind === "dmgBonus") into.dmgBonus += value;
         else if (v.kind === "atkPct") into.atkPct += value;
         else if (v.kind === "em") into.em += value;
+        else if (v.kind === "critRate" || v.kind === "critDmg") {
+          if (!v.reactions) into[v.kind] += value;
+          else {
+            const rc = { ...into.reactionCrit };
+            for (const r of v.reactions) {
+              const c = rc[r] ?? { rate: 0, dmg: 0 };
+              rc[r] = v.kind === "critRate" ? { ...c, rate: c.rate + value } : { ...c, dmg: c.dmg + value };
+            }
+            into.reactionCrit = rc;
+          }
+        }
         else if (v.kind === "reactionBonus") {
           const rb = { ...into.reactionBonus };
           for (const r of v.reactions ?? []) rb[r] = (rb[r] ?? 0) + value;

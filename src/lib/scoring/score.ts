@@ -24,7 +24,6 @@ export const POINTS = {
   survivability: 10,
   noSurvivability: -10,
   starvedBursts: -5, // per 20% of rotations a member can't Burst in, by the particle model (#37)
-  ownAscendantGleam: 10, // a Moonsign carry's own kit upgrade at Ascendant Gleam (#63)
   ownSecretRite: 10, // a Hexerei carry's own kit upgrade at Hexerei: Secret Rite (#63)
   ownRadiance: 10, // a Stellar carry's own kit upgrade in Radiance (#63)
   ownNightsoulBurst: 10, // a Natlan carry's own kit upgrade from Nightsoul Bursts, at full stacks (#63)
@@ -489,15 +488,17 @@ const KIT_BUFFS = kitJson.characters as Record<
 
 // Moonsign: Ascendant Gleam (#63). Each Moonsign member's "Moonsign Benediction" raises the party's Moonsign by
 // 1 level, and Ascendant Gleam is level 2. What it unlocks comes from data/kit.json: a Moonsign carry's own kit
-// upgrade (Flins, Nefer, Zibai...) counts as ownAscendantGleam; a support's numeric upgrade (Lauma's Lunar-Bloom
-// crit, Illuga's EM, Linnea's extra Geo shred) counts by the damage it adds, when it fits the carry.
+// upgrade (Flins, Nefer, Zibai) is in their damage; a support's numeric upgrade (Lauma's Lunar-Bloom crit, Illuga's EM,
+// Linnea's extra Geo shred) is in team damage for a modeled carry (#421), else counts by the damage it adds.
 function ascendantGleamLines(ctx: TeamContext, carry: ScoringCharacter | null, out: Sink) {
   if (!carry) return;
   const moonsign = ctx.members.filter((m) => familiesOf(m, ctx.options).includes("moonsign"));
   if (moonsign.length < 2) return;
   // The carry's own upgrade. When their damage model has it (damage.ts modelsAscendantGleam: Zibai, Flins, Nefer), it
   // is inside the carry's damage (carryDamagePerSecond reads it with Gleam on), so the line says what it adds with 0
-  // points (#245: as points it counted twice, Flins +35). Upgrades not modeled yet keep the flat points.
+  // points (#245: as points it counted twice, Flins +35). The other self upgrades (Aino, Columbina, Jahoda) are on
+  // supports, not modeled carries: 0 points with a note (#421), as no kit effect scores flat points. Jahoda's is in her
+  // own hits; Columbina's only widens an AoE (nothing in single target); Aino's ducky's faster fire has no sourced rate.
   if (moonsign.includes(carry) && GLEAM[carry.id]?.target === "self") {
     const share = carryAmpShare(ctx, carry);
     const withGleam = modelsAscendantGleam(carry.id) ? carryDamage(carry, ctx.active, ctx.members, NO_TEAM_BUFFS, false, share, frozenShare(ctx, carry)) : null;
@@ -506,7 +507,7 @@ function ascendantGleamLines(ctx: TeamContext, carry: ScoringCharacter | null, o
       const gain = withGleam.perSecond / without.perSecond - 1;
       if (gain > 0) out.add("Moonsign", 0, () => `Ascendant Gleam adds ~+${Math.round(gain * 100)}% to ${carry.id}'s damage`);
     } else {
-      out.add("Moonsign", POINTS.ownAscendantGleam, () => `Ascendant Gleam enhances ${carry.id}'s kit`);
+      out.add("Moonsign", 0, () => `Ascendant Gleam enhances ${carry.id}'s kit (not in their damage)`);
     }
   }
   const dealt = carry.reactions.filter((r) => ctx.active.includes(r));
@@ -524,13 +525,15 @@ function ascendantGleamLines(ctx: TeamContext, carry: ScoringCharacter | null, o
     // Linnea's extra Geo shred stacks on her base shred, so it is worth less than the same shred alone.
     // For a modeled carry it is in team damage (#204, kit.ts familyBuffStats).
     const baseShred = KIT_BUFFS[m.id]?.buffs.filter((b) => b.kind === "resShred").reduce((a, b) => a + b.value, 0) ?? 0;
-    // EM too since #420 (Illuga's), on the hits whose reactions read it (kit.ts familyBuffStats).
+    // EM too since #420 (Illuga's), and CRIT since #421 (Lauma's Lunar-Bloom CRIT), on the hits they reach (kit.ts
+    // familyBuffStats).
     const shred = inDamage ? 0 : resShredGain(sum("resShred"), baseShred);
     const em = !inDamage && usesEm ? emGain(sum("em")) : 0;
-    const gain = (1 + critGain(sum("critRate"), sum("critDmg"))) * (1 + em) * (1 + shred) - 1;
+    const crit = inDamage ? 0 : critGain(sum("critRate"), sum("critDmg"));
+    const gain = (1 + crit) * (1 + em) * (1 + shred) - 1;
     const points = gainPoints(gain, POINTS.buffer);
     if (points > 0) out.add("Moonsign", points, () => `Ascendant Gleam: ${m.id} gives ${carry.id} ~+${Math.round(gain * 100)}% damage`);
-    else if (inDamage && sum("resShred") + sum("em") > 0) out.add("Moonsign", 0, () => `Ascendant Gleam: ${m.id}: in team damage`);
+    else if (inDamage && sum("resShred") + sum("em") + sum("critRate") + sum("critDmg") > 0) out.add("Moonsign", 0, () => `Ascendant Gleam: ${m.id}: in team damage`);
   }
 }
 
@@ -1558,7 +1561,12 @@ function subDpsLines(
       if (s.lunar) {
         const kit = teamReaction(s.lunar);
         const bonus = extras.lunar(s.lunar) + kit.bonus + (team.reactionBonus?.[s.lunar] ?? 0);
-        lunarDps += (lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), bonus) + kit.additive) * rate * crit * res;
+        // Teammates' CRIT for this reaction (#421: Lauma's Lunar-Bloom CRIT at Ascendant Gleam, her own hits included).
+        const rc = team.reactionCrit?.[s.lunar];
+        const lunarCrit = rc
+          ? 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + rc.rate, 1) * (stat.critDmg + team.critDmg + rc.dmg)
+          : crit;
+        lunarDps += (lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), bonus) + kit.additive) * rate * lunarCrit * res;
       }
       else {
         // Additive Base DMG Bonus from teammates (Shenhe's quills): per hit, before DMG Bonus and crit, as on the carry.
