@@ -1168,9 +1168,17 @@ function partyGearStats(m: ScoringCharacter, carry: ScoringCharacter, active: re
 // Bonus (Baizhu per 1,000 Max HP, Nilou per 1,000 above 30,000 in an all-Dendro/Hydro team, Kaveh's Painted Dome while
 // he is on field, Ifa per Rescue Essentials point) and Reaction Additive Base DMG Bonus from EM (Lauma's), each times
 // its uptime. Buffer points leave them out (kitBuffValue outsideDamage).
-// Cached per team array object, like memberBuffStats: since #420 every reacting hit reads it.
+// Cached per team array object, like memberBuffStats: since #420 every reacting hit reads it. Keyed by object identity
+// (carry, excluded member, the team context's Burst shares, which score.ts burstSharesFor keeps per team and carry), so
+// a lookup builds no string.
 type ReactionBonuses = { bonus: number; additive: number; once?: { flat: number; every: number } };
-const reactionCache = new WeakMap<readonly ScoringCharacter[], Map<string, ReactionBonuses>>();
+type ByReaction = Map<string, ReactionBonuses>;
+const reactionCache = new WeakMap<readonly ScoringCharacter[], Map<ScoringCharacter, Map<ScoringCharacter | null, Map<BurstShares | null, ByReaction>>>>();
+const at = <K, V>(m: Map<K, V>, k: K, make: () => V): V => {
+  let v = m.get(k);
+  if (v === undefined) m.set(k, (v = make()));
+  return v;
+};
 export function reactionBonusesFor(
   r: Reaction,
   carry: ScoringCharacter,
@@ -1179,13 +1187,10 @@ export function reactionBonusesFor(
   // A member whose own kit is left out: the carry's, on their own hits, whose self-buffs their damage model has (#420).
   exclude?: ScoringCharacter,
 ): ReactionBonuses {
-  let byKey = reactionCache.get(team);
-  if (!byKey) reactionCache.set(team, (byKey = new Map()));
-  const shareKey = shares ? team.map((m) => shares.get(m) ?? 1).join(",") : "";
-  const key = `${r}|${team.indexOf(carry)}|${carry.id}|${exclude ? team.indexOf(exclude) : -1}|${shareKey}`;
-  let out = byKey.get(key);
-  if (!out) byKey.set(key, (out = computeReactionBonuses(r, carry, team, shares, exclude)));
-  return out;
+  let byCarry = reactionCache.get(team);
+  if (!byCarry) reactionCache.set(team, (byCarry = new Map()));
+  const byReaction = at(at(at(byCarry, carry, () => new Map()), exclude ?? null, () => new Map()), shares ?? null, () => new Map());
+  return at(byReaction, r, () => computeReactionBonuses(r, carry, team, shares, exclude));
 }
 function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[], shares?: BurstShares, exclude?: ScoringCharacter): ReactionBonuses {
   let bonus = 0;
