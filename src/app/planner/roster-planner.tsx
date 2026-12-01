@@ -8,7 +8,7 @@ import ResultsList from "./results-list";
 import RosterGrid from "./roster-grid";
 import type { BuildCatalog, MemberGear, PlannerCharacter } from "./types";
 import UidImport from "./uid-import";
-import { useRoster } from "./use-roster";
+import { useRoster, type Roster } from "./use-roster";
 import { useTeamSearch } from "./use-team-search";
 import WorthBuilding from "./worth-building";
 
@@ -60,8 +60,22 @@ export default function RosterPlanner({
   characters: PlannerCharacter[];
   catalog: BuildCatalog;
 }) {
-  const { roster, loaded, toggle, setEntry, setMany, importBuilds } = useRoster();
+  const { roster, loaded, toggle, setEntry, setMany, importBuilds, loadSample } = useRoster();
+  const [sampleStatus, setSampleStatus] = useState<"idle" | "loading" | "error">("idle");
   const [mustInclude, setMustInclude] = useState<string[]>([]);
+
+  // The sample is a real roster's built characters (Jessie's, from eight Enka showcases), fetched on click so it stays out of the first load.
+  async function onLoadSample() {
+    setSampleStatus("loading");
+    try {
+      const full = (await import("../../../data/test-rosters/jessie.json")).default as unknown as Roster;
+      // Only the built characters: 35 search in a few seconds, where all 86 took about 10 s.
+      loadSample(Object.fromEntries(Object.entries(full).filter(([, e]) => e.built)));
+      setSampleStatus("idle");
+    } catch {
+      setSampleStatus("error");
+    }
+  }
   const [exclude, setExclude] = useState<string[]>([]);
 
   const byId = useMemo(() => new Map(characters.map((c) => [c.id, c])), [characters]);
@@ -134,9 +148,25 @@ export default function RosterPlanner({
         </div>
 
         {!loaded ? null : owned.length < 4 ? (
-          <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
-            Pick at least 4 characters you own to see team suggestions.
-          </p>
+          <div className="mt-6 space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
+            <p>Pick at least 4 characters you own to see team suggestions.</p>
+            {Object.keys(roster).length === 0 && (
+              <p>
+                <button
+                  type="button"
+                  onClick={onLoadSample}
+                  disabled={sampleStatus === "loading"}
+                  className="rounded-md bg-blue-700 px-3 py-1.5 font-medium text-white hover:bg-blue-800 disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500"
+                >
+                  {sampleStatus === "loading" ? "Loading…" : "Load a sample roster"}
+                </button>
+                <span className="ml-2">35 built characters with real builds, to try the planner without a UID.</span>
+                {sampleStatus === "error" && (
+                  <span className="mt-1 block text-red-700 dark:text-red-400">Couldn&apos;t load the sample. Try again.</span>
+                )}
+              </p>
+            )}
+          </div>
         ) : search.status === "error" ? (
           <p className="mt-6 text-sm text-red-700 dark:text-red-400">{search.error}</p>
         ) : (

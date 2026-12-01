@@ -94,7 +94,13 @@ export function useRoster() {
     [update],
   );
 
-  return { roster, loaded, toggle, setEntry, setMany, importBuilds };
+  // A first visit with no roster can load a sample (#467). Never replaces a roster the visitor has started.
+  const loadSample = useCallback(
+    (sample: Roster) => update((prev) => (Object.keys(prev).length === 0 ? sample : prev)),
+    [update],
+  );
+
+  return { roster, loaded, toggle, setEntry, setMany, importBuilds, loadSample };
 }
 
 // Adds imported characters to the roster. A character edited by hand after the import was fetched
