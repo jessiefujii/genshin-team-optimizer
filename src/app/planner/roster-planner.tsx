@@ -64,12 +64,13 @@ export default function RosterPlanner({
   const [sampleStatus, setSampleStatus] = useState<"idle" | "loading" | "error">("idle");
   const [mustInclude, setMustInclude] = useState<string[]>([]);
 
-  // The sample is a real roster (Jessie's, from eight Enka showcases), fetched on click so it stays out of the first load.
+  // The sample is a real roster's built characters (Jessie's, from eight Enka showcases), fetched on click so it stays out of the first load.
   async function onLoadSample() {
     setSampleStatus("loading");
     try {
-      const sample = (await import("../../../data/test-rosters/jessie.json")).default as unknown as Roster;
-      loadSample(sample);
+      const full = (await import("../../../data/test-rosters/jessie.json")).default as unknown as Roster;
+      // Only the built characters: 35 search in a few seconds, where all 86 took about 10 s.
+      loadSample(Object.fromEntries(Object.entries(full).filter(([, e]) => e.built)));
       setSampleStatus("idle");
     } catch {
       setSampleStatus("error");
@@ -159,7 +160,7 @@ export default function RosterPlanner({
                 >
                   {sampleStatus === "loading" ? "Loading…" : "Load a sample roster"}
                 </button>
-                <span className="ml-2">86 characters with real builds, to try the planner without a UID.</span>
+                <span className="ml-2">35 built characters with real builds, to try the planner without a UID.</span>
                 {sampleStatus === "error" && (
                   <span className="mt-1 block text-red-700 dark:text-red-400">Couldn&apos;t load the sample. Try again.</span>
                 )}
