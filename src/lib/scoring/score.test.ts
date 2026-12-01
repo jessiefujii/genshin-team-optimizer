@@ -303,10 +303,10 @@ describe("scoreTeam", () => {
     expect(lines("Flins", "Bennett", "Xingqiu", "Xilonen")).toEqual([]);
     // Raiden isn't Moonsign and Lauma's upgrade is for Lunar-Bloom, which Raiden doesn't deal.
     expect(lines("Raiden Shogun", "Aino", "Lauma", "Baizhu")).toEqual([]);
-    // Lauma's Lunar-Bloom crit helps Nefer; Nefer's own upgrade counts too.
+    // Lauma's Lunar-Bloom crit helps Nefer, in team damage since #421; Nefer's own upgrade counts too.
     const nefer = lines("Nefer", "Lauma", "Aino", "Yaoyao").map((l) => l.reason);
     expect(nefer.some((r) => r.startsWith("Ascendant Gleam adds") && r.endsWith("to Nefer's damage"))).toBe(true);
-    expect(nefer.some((r) => r.startsWith("Ascendant Gleam: Lauma gives Nefer"))).toBe(true);
+    expect(nefer).toContain("Ascendant Gleam: Lauma: in team damage");
     // Linnea's extra Geo shred only helps a Geo carry.
     expect(lines("Zibai", "Linnea", "Columbina", "Xilonen").some((l) => l.reason.startsWith("Ascendant Gleam: Linnea"))).toBe(true);
   });
@@ -423,10 +423,10 @@ describe("scoreTeam", () => {
     const lines = (...ids: string[]) => score(...ids).breakdown.filter((l) => l.rule === "Stellar").map((l) => l.reason);
     // Sandrone converts Superconduct (Cryo + Electro) to Stellar-Conduct: her Radiance kit upgrade, plus
     // Alyosha's +20% Stellar-Conduct DMG for the on-field carry. Her Radiance hits are in her damage since her damage
-    // model (#234).
+    // model (#234), and Alyosha's Reaction Bonus on them since #420.
     const sandrone = lines("Sandrone", "Alyosha", "Fischl", "Bennett");
     expect(sandrone).toContain("Radiance: Stellar-conduct enhances Sandrone's kit (in their damage)");
-    expect(sandrone.some((r) => r.startsWith("Alyosha's Stellar buff gives Sandrone"))).toBe(true);
+    expect(sandrone).toContain("Alyosha's Stellar buff: in team damage");
     // No Stellar reaction (no Electro or Anemo partner): no Radiance.
     expect(lines("Sandrone", "Bennett", "Xingqiu", "Zhongli")).toEqual([]);
     // Qiqi's Herald of Frost buffs the carry's Stellar-Conduct.
@@ -541,8 +541,13 @@ describe("scoreTeam", () => {
     });
 
     test("reaction buffs need that reaction in the team", () => {
-      // Spread bonus: it only adds to Spread's flat damage, ~0.3 of a Spread carry's damage (#87).
-      expect(buffLine(score("Alhaitham", "Baizhu", "Fischl", "Kuki Shinobu"), "Baizhu")?.points).toBe(3);
+      // Spread bonus: it only adds to Spread's flat damage, ~0.3 of a Spread carry's damage (#87); in that damage
+      // since #420, so no points.
+      expect(buffLine(score("Alhaitham", "Baizhu", "Fischl", "Kuki Shinobu"), "Baizhu")).toEqual({
+        rule: "Buffs",
+        points: 0,
+        reason: "Baizhu buffs Alhaitham (~+7% damage, ~+7% of it in Alhaitham's damage)",
+      });
       // Pyro + Dendro, but nobody here builds Burning, so no Dendro reaction is active.
       expect(buffLine(score("Diluc (no model)", "Baizhu", "Bennett", "Zhongli"), "Baizhu")?.points).toBe(0);
     });
@@ -555,9 +560,13 @@ describe("scoreTeam", () => {
         points: 0,
         reason: "Columbina: buffs Lunar-charged/Lunar-bloom/Lunar-crystallize, which this team does not trigger",
       });
-      // Lunar-Bloom is Nefer's main reaction: ~0.8 of her damage (#87).
-      // On the ~0.57 of Nefer's damage that her Lunar-Bloom hits are (measured, #94; the 0.8 estimate gave 9).
-      expect(buffLine(score("Nefer", "Aino", "Columbina", "Baizhu"), "Columbina")?.points).toBe(7);
+      // Lunar-Bloom is Nefer's main reaction: her Lunar-Bloom hits take Columbina's bonus in her damage (#420; 7
+      // points before, on the ~0.57 of her damage they are, #94).
+      expect(buffLine(score("Nefer", "Aino", "Columbina", "Baizhu"), "Columbina")).toEqual({
+        rule: "Buffs",
+        points: 0,
+        reason: "Columbina buffs Nefer (~+13% damage, ~+13% of it in Nefer's damage)",
+      });
       // Alhaitham triggers Lunar-Bloom with Lauma and a Hydro teammate, but deals none of its damage: only Columbina's,
       // Lauma's and Nefer's talents do (#429). Her Lunar-Bloom bonus reaches none of his hits.
       expect(buffLine(score("Alhaitham", "Lauma", "Xingqiu", "Kuki Shinobu"), "Lauma")?.points).toBe(0);
@@ -567,8 +576,19 @@ describe("scoreTeam", () => {
       const reasons = score("Alhaitham", "Furina", "Ineffa", "Lauma").breakdown.map((l) => l.reason);
       expect(reasons.some((r) => r.startsWith("Lunar-bloom as a secondary reaction"))).toBe(false);
       expect(reasons.some((r) => r.startsWith("Ascendant Gleam: Lauma gives Alhaitham"))).toBe(false);
-      // Nefer deals it: Lauma's Lunar-Bloom crit still counts for her.
-      expect(score("Nefer", "Lauma", "Aino", "Yaoyao").breakdown.some((l) => l.reason.startsWith("Ascendant Gleam: Lauma gives Nefer"))).toBe(true);
+      // Nefer deals it: Lauma's Lunar-Bloom crit still counts for her, in her damage (#421).
+      expect(score("Nefer", "Lauma", "Aino", "Yaoyao").breakdown.map((l) => l.reason)).toContain("Ascendant Gleam: Lauma: in team damage");
+    });
+
+    test("Lauma's Ascendant Gleam CRIT is on Nefer's Lunar-Bloom hits (#421)", () => {
+      const members = team("Nefer", "Lauma", "Aino", "Yaoyao");
+      const nefer = members[0];
+      const active = ["lunar-bloom", "bloom"] as const;
+      const buffs = teamBuffStats(nefer, nefer.reactions.filter((r) => (active as readonly string[]).includes(r)), members, undefined, [...active]);
+      expect(buffs.reactionCrit?.["lunar-bloom"]).toEqual({ rate: 0.1, dmg: 0.2 });
+      const withCrit = carryDamage(nefer, [...active], members, buffs)!.perSecond;
+      const without = carryDamage(nefer, [...active], members, { ...buffs, reactionCrit: undefined })!.perSecond;
+      expect(withCrit).toBeGreaterThan(without * 1.03);
     });
 
     test("Lauma's Hold Skill deals Lunar-Bloom damage while the team triggers it (#430)", () => {
@@ -834,6 +854,13 @@ describe("sub-DPS (#96)", () => {
     // Faruzan's 40% CRIT DMG on Anemo DMG while her Burst is up.
     const xiao = ["Xiao", "Faruzan", "Zhongli", "Bennett"];
     expect(teamDps("Faruzan", 6, ...xiao)).toBeGreaterThan(teamDps("Faruzan", 5, ...xiao) * 1.05);
+    // Bennett's C1 adds 20% of his Base ATK to his Burst's ATK (#451): Raiden's ATK carry gains, C0 to C1.
+    const bennett = ["Raiden Shogun", "Bennett", "Xiangling", "Xingqiu"];
+    expect(teamDps("Bennett", 1, ...bennett)).toBeGreaterThan(teamDps("Bennett", 0, ...bennett));
+    // Sucrose's C6 Elemental DMG Bonus for the absorbed element (#451): Neuvillette's Hydro gains; nothing below C6.
+    const neuvillette = ["Neuvillette", "Sucrose", "Escoffier", "Nicole"];
+    expect(teamDps("Sucrose", 6, ...neuvillette)).toBeGreaterThan(teamDps("Sucrose", 5, ...neuvillette) * 1.02);
+    expect(teamDps("Sucrose", 5, ...neuvillette)).toBe(teamDps("Sucrose", 0, ...neuvillette));
     // Beidou's Electro RES shred during her Burst reaches Electro hits; nothing below C6.
     const raiden = ["Raiden Shogun", "Beidou", "Xiangling", "Bennett"];
     expect(teamDps("Beidou", 6, ...raiden)).toBeGreaterThan(teamDps("Beidou", 5, ...raiden));
@@ -846,7 +873,9 @@ describe("sub-DPS (#96)", () => {
     const sub = (constellation: number, ...ids: string[]) =>
       dps(scoreTeam(team(...ids).map((c) => (c.id === "Yumemizuki Mizuki" ? { ...c, constellation } : c))).breakdown.find((l) => l.rule === "Sub-DPS" && l.reason.startsWith("Odette"))?.reason);
     const mizuki = ["Yumemizuki Mizuki", "Odette", "Faruzan", "Diona"];
-    expect(sub(2, ...mizuki)).toBeGreaterThan(sub(1, ...mizuki) * 1.1);
+    // ~+10% (2,043 per second); her Stellar Swirl Reaction Bonus on Odette's direct Stellar Swirl hits (#420) adds the same
+    // ~527 at every constellation, so the ratio is a little lower than the C2 bonus alone.
+    expect(sub(2, ...mizuki)).toBeGreaterThan(sub(1, ...mizuki) * 1.08);
     // Her C1: one Swirl or Stellar Swirl per 3.5s deals more, its own Reactions line; none at C0.
     const c1Line = (constellation: number) =>
       scoreTeam(team(...mizuki).map((c) => (c.id === "Yumemizuki Mizuki" ? { ...c, constellation } : c))).breakdown.find((l) => l.reason.startsWith("Mizuki's C1"))?.reason;
@@ -1148,8 +1177,9 @@ describe("talent levels (#25)", () => {
     // Ifa alone holds ~40 Rescue Essentials points (half his 80): 60% Swirl DMG, on the ~0.25 of a Swirl
     // carry's damage that Swirl hits are (#87); it counts in the Swirl damage itself (#256), not as buffer points.
     expect(buff("Ifa", "Varka", "Ifa", "Durin", "Bennett")).toBe("Ifa buffs Varka (~+9% damage, ~+9% of it in Varka's damage)");
-    // Lunar-Charged gets only 0.2% per point, on the ~0.52 of Flins' damage his Lunar-Charged hits are (measured, #94).
-    expect(buff("Ifa", "Flins", "Ifa", "Aino", "Ineffa")).toBe("Ifa buffs Flins (~+3% damage)");
+    // Lunar-Charged gets only 0.2% per point, on the ~0.52 of Flins' damage his Lunar-Charged hits are (measured, #94);
+    // in those hits since #420.
+    expect(buff("Ifa", "Flins", "Ifa", "Aino", "Ineffa")).toBe("Ifa buffs Flins (~+3% damage, ~+3% of it in Flins's damage)");
     // Prune: 0.025% per ATK point above 2,000; without a build she is assumed at 3,000 ATK.
     expect(buff("Prune", "Klee", "Prune", "Mona", "Bennett")).toBe("Prune buffs Klee (~+16% damage, ~+16% of it in Klee's damage)");
     const stats: CharacterStats = {
@@ -1173,8 +1203,23 @@ describe("talent levels (#25)", () => {
     const line = (id: string, ...ids: string[]) => score(...ids).breakdown.find((l) => l.rule === "Buffs" && l.reason.startsWith(id));
     // Clorinde deals no Lunar-Charged hits: Columbina's bonus is in the thunderclouds' damage.
     expect(line("Columbina", "Clorinde", "Columbina", "Furina", "Xilonen")?.points).toBe(0);
-    // Flins' own Lunar-Charged hits don't take teammates' Reaction Bonus, so the points stay.
-    expect(line("Columbina", "Flins", "Ineffa", "Columbina", "Sucrose")?.points).toBeGreaterThan(0);
+    // Flins' own Lunar-Charged hits take it in his damage since #420 (before, the model left it out and the points stayed).
+    expect(line("Columbina", "Flins", "Ineffa", "Columbina", "Sucrose")?.points).toBe(0);
+  });
+
+  test("teammates' Reaction Bonus is in the carry's hits of that reaction (#420)", () => {
+    // Columbina's only kit buff is her Burst's Lunar Reaction DMG Bonus. A copy of her without a kit entry keeps her
+    // element and Moonsign, so the difference in Flins' own damage is that bonus on his direct Lunar-Charged hits.
+    const ids = ["Flins", "Ineffa", "Columbina", "Sucrose"];
+    const members = team(...ids);
+    const without = members.map((m) => (m.id === "Columbina" ? { ...m, id: "Columbina (no kit)" } : m));
+    const flinsDps = (t: ScoringCharacter[]) => {
+      const flins = t[0];
+      const active = ["lunar-charged", "swirl"] as const;
+      const reactions = flins.reactions.filter((r) => (active as readonly string[]).includes(r));
+      return carryDamage(flins, [...active], t, teamBuffStats(flins, reactions, t, undefined, [...active]))!.perSecond;
+    };
+    expect(flinsDps(members)).toBeGreaterThan(flinsDps(without) * 1.05);
   });
 
   test("Mavuika's bonus grows with the Fighting Spirit the team can build (#68)", () => {

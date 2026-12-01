@@ -54,6 +54,9 @@ interface KitCharacter {
 const KIT = kitJson.characters as Record<string, KitCharacter>;
 // A buffer's buffs at their constellation (#106): values from a higher one are left out (none = C0).
 const buffsAt = (entry: KitCharacter, m: ScoringCharacter) => entry.buffs.filter((b) => !b.constellation || (m.constellation ?? 0) >= b.constellation);
+// Values of one kind are alternatives and the best counts, but a constellation's adds to the base kit's (#451: Bennett's
+// C1 ATK on top of his Burst's), so each constellation picks its own.
+const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}` : b.kind);
 
 // A character without a build reads as wearing their KQM guide's 4pc set (#279, #206; supports' party sets #338,
 // extract-kit benchmarkSets): the first option that fits the team (the reaction it triggers, or one of `members` in
@@ -548,13 +551,16 @@ function computeKitBuffValue(
     if (outsideDamage === true && !b.reactions && IN_CARRY_DAMAGE.has(b.kind)) continue;
     if (offFieldOnly(s, b)) continue; // not the carry's (Sigewinne's Convalescence, #204)
     if (outsideDamage && b.reactions?.every((r) => TRANSFORMATIVE[r as Reaction])) continue;
+    // The rest of the reaction-only buffs (Lunar, Stellar, Spread and Aggravate bonuses; Lauma's flat Lunar-Bloom DMG)
+    // are in the hits that deal those reactions (#420: damage.ts and the sub-DPS hits read reactionBonusesFor).
+    if (outsideDamage === true && b.reactions) continue;
     // A buff for some reactions only reaches the share of the carry's damage that is those reactions (#87). Outside
     // damage, a modeled carry's share of a reaction they deal no hits of leaves out the ones with indirect damage: the
     // bonus is in those lines (#426).
     const counted = outsideDamage && shares ? b.reactions?.filter((r) => !(INDIRECT_DAMAGE.has(r as Reaction) && shares[r] === undefined)) : b.reactions;
     const share = counted ? reactionShare(carry, counted, carryReactions, shares) : 1;
     const g = gain(b, stats, carry, carryReactions, team) * (b.uptime ?? 1) * share * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, team);
-    best.set(b.kind, Math.max(best.get(b.kind) ?? 0, g));
+    best.set(kindKey(b), Math.max(best.get(kindKey(b)) ?? 0, g));
   }
   let total = 1;
   for (const g of best.values()) total *= 1 + g;
@@ -565,10 +571,8 @@ function computeKitBuffValue(
 // reaction damage (Aggravate, Spread, Clorinde's passive) is then weighed against buffed hits, not bare ones.
 // Same buffs, conditions, uptimes and reaction shares as kitBuffValue, and the same best-per-kind choice per buffer.
 // RES and DEF shred are in it too (#204): they scale the hits they reach; Normal ATK SPD too, as more Normal Attack hits
-// in the same rotation (#411). Left out as they'd count twice: EM and Reaction Bonus. Their value is the extra reaction
-// damage, which buffer points already score; inside this yardstick they'd raise Aggravate or Vaporize again (Nahida's
-// EM took Clorinde's Aggravate line from +170% to +212%). Weapon, set and constellation effects (effects.json)
-// aren't in kit.json.
+// in the same rotation (#411). EM too (#186), for the reactions the hits trigger. Kit Reaction Bonuses aren't stats here:
+// damage.ts reads them per reaction with reactionBonusesFor (#420); the family ones are in `reactionBonus`.
 export interface TeamBuffStats {
   atk: number; // flat ATK
   atkPct: number; // of the carry's base ATK
@@ -582,6 +586,11 @@ export interface TeamBuffStats {
   // Reaction Additive Base DMG Bonus on the carry's direct Lunar hits, by reaction (Illuga's Lunar-Crystallize, #186):
   // per hit, added after the Lunar multipliers (damage.ts). Summed by teamBuffStats beside the numbers.
   lunarAdditive?: Partial<Record<Reaction, number>>;
+  // Family Reaction Bonus by reaction (#420: Mona's Secret Rite Vaporize, Qiqi's and Alyosha's Stellar), on the hits that
+  // deal that reaction. Summed beside the numbers, like lunarAdditive.
+  reactionBonus?: Partial<Record<string, number>>;
+  // Family CRIT by reaction (#421: Lauma's Ascendant Gleam Lunar-Bloom CRIT Rate and CRIT DMG), on the hits of that reaction.
+  reactionCrit?: Partial<Record<string, { rate: number; dmg: number }>>;
   resShred: number; // enemy RES decrease on the hits it reaches (#204)
   defShred: number; // enemy DEF decrease (#204)
   em: number; // flat EM (#186: kit EM buffs and Sprawling Greenery), for the reactions the hits trigger
@@ -596,7 +605,7 @@ export interface TeamBuffStats {
 // The share of rotations each member's Burst is funded in this team (#207, energy.ts energyNeeds); 1 when missing.
 export type BurstShares = ReadonlyMap<ScoringCharacter, number>;
 
-type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit">;
+type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus" | "reactionCrit">;
 export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, normalSpd: 0 };
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
@@ -718,7 +727,9 @@ type ConstellationBuff = {
   weapons?: string[];
 };
 const CONSTELLATION_BUFFS = (kitJson as unknown as { constellationBuffs: ConstellationBuff[] }).constellationBuffs;
-export const constellationInDamage = (id: string, constellation: number) => CONSTELLATION_BUFFS.some((b) => b.id === id && b.constellation === constellation);
+// Also a kit buff from that constellation (#106, #451: Faruzan C6, Bennett C1, Sucrose C6).
+export const constellationInDamage = (id: string, constellation: number) =>
+  CONSTELLATION_BUFFS.some((b) => b.id === id && b.constellation === constellation) || !!KIT[id]?.buffs.some((b) => b.constellation === constellation);
 function constellationStats(m: ScoringCharacter, carry: ScoringCharacter, team: readonly ScoringCharacter[], into: TeamBuffStats) {
   for (const s of team) {
     for (const b of CONSTELLATION_BUFFS) {
@@ -780,7 +791,7 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     if (!buff) continue;
     const weight = (b.uptime ?? 1) * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, shape);
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
-    if (g > (best.get(b.kind)?.g ?? 0)) best.set(b.kind, { buff, weight, g });
+    if (g > (best.get(kindKey(b))?.g ?? 0)) best.set(kindKey(b), { buff, weight, g });
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);
   byKey.set(key, out);
@@ -843,7 +854,11 @@ const PARTY_WIDE: Record<string, { kinds: string[]; elements?: Element[]; needs?
   // passive 2 "all party members' (excluding Sucrose)". Ineffa's, Linnea's and Nahida's are the active character's.
   Albedo: { kinds: ["em"], note: "Homuncular Nature: \"increases the Elemental Mastery of nearby party members by 125\"" },
   Nilou: { kinds: ["em"], note: "Court of Dancing Petals: \"increase the Elemental Mastery of all nearby characters by 100\"" },
-  Sucrose: { kinds: ["emFromEm"], others: true, note: "Mollis Favonius: \"increases all party members' (excluding Sucrose) Elemental Mastery\"" },
+  Sucrose: {
+    kinds: ["emFromEm", "dmgBonus"],
+    others: true,
+    note: "Mollis Favonius: \"increases all party members' (excluding Sucrose) Elemental Mastery\"; C6 (#451): \"all party members gain a 20% Elemental DMG Bonus\" (her own hits are Anemo, so `others` changes nothing for it)",
+  },
   Nicole: { kinds: ["atkFromAtk"], note: "Grace of Kenosis: \"bestowing the Grace of Kenosis effect on nearby party members\"" },
   "Yumemizuki Mizuki": {
     kinds: ["dmgBonusPerEm"],
@@ -960,8 +975,7 @@ function polestarStats(carry: ScoringCharacter, active: readonly Reaction[], int
 
 // Family team bonuses as stats (#204): the Secret Rite, Stellar and Ascendant Gleam party values that are DMG Bonus,
 // ATK % or RES shred (kit.json secretRite, stellar, ascendantGleam), on the hits they reach, with the conditions and
-// uptimes their points use (score.ts partyValueGain). EM and Reaction Bonus stay points, as for kit buffs (they'd count
-// twice); Nicole's Arcane Projections and Prune's own ATK are on their own hits and buff. Who a value reaches, from
+// uptimes their points use (score.ts partyValueGain). EM and Reaction Bonus too since #420; Nicole's Arcane Projections and Prune's own ATK are on their own hits and buff. Who a value reaches, from
 // the talent text: RES shred is on the enemy, so every member's hits of its element; Albedo's Isotomas and Sucrose's
 // Wind Spirits "nearby party members'"; Fischl's ATK "Fischl and other nearby active party members"; Prune's and
 // Venti's, the character whose Swirl triggered it (the carry).
@@ -983,9 +997,11 @@ const FAMILY_PARTY: { family: "hexerei" | "stellar" | "moonsign"; entries: Recor
   { family: "stellar", entries: kitJson.stellar as Record<string, FamilyEntry>, members: 1 }, // Radiance: by reaction
   { family: "moonsign", entries: kitJson.ascendantGleam as unknown as Record<string, FamilyEntry>, members: 2 }, // Ascendant Gleam
 ];
-const FAMILY_SCOPE: Record<string, "party" | "active" | "activeAndSelf"> = { Albedo: "party", Sucrose: "party", Fischl: "activeAndSelf" };
-// The family value kinds in damage, so a modeled carry's family lines score the rest (score.ts).
-export const FAMILY_IN_DAMAGE = new Set(["dmgBonus", "atkPct", "resShred"]);
+// Lauma's Ascendant Gleam: "All nearby party members' Lunar-Bloom DMG CRIT Rate +10%, CRIT DMG +20%" (#421).
+const FAMILY_SCOPE: Record<string, "party" | "active" | "activeAndSelf"> = { Albedo: "party", Sucrose: "party", Fischl: "activeAndSelf", Lauma: "party" };
+// The family value kinds in damage, so a modeled carry's family lines score the rest (score.ts). EM and Reaction Bonus
+// since #420 (Fischl's and Illuga's EM, Mona's Vaporize, Qiqi's and Alyosha's Stellar bonuses); CRIT since #421 (Lauma's).
+export const FAMILY_IN_DAMAGE = new Set(["dmgBonus", "atkPct", "resShred", "em", "reactionBonus", "critRate", "critDmg"]);
 
 function familyBuffStats(m: ScoringCharacter, carry: ScoringCharacter, active: readonly Reaction[], team: readonly ScoringCharacter[], into: TeamBuffStats) {
   for (const { family, entries, members } of FAMILY_PARTY) {
@@ -999,14 +1015,33 @@ function familyBuffStats(m: ScoringCharacter, carry: ScoringCharacter, active: r
         const scope = v.kind === "resShred" ? "party" : (FAMILY_SCOPE[s.id] ?? "active");
         if (scope === "active" ? m !== carry : scope === "activeAndSelf" ? m !== carry && m !== s : false) continue;
         if (v.elements && !v.elements.includes(m.element)) continue;
-        if (v.reactions && !v.reactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))) continue;
+        // A Reaction Bonus's or CRIT's `reactions` are what it boosts: on whichever hits deal them (the damage reads it per
+        // reaction).
+        const byReaction = v.kind === "reactionBonus" || ((v.kind === "critRate" || v.kind === "critDmg") && !!v.reactions);
+        if (!byReaction && v.reactions && !v.reactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))) continue;
         if (v.teamReactions && !v.teamReactions.some((r) => active.includes(r as Reaction))) continue;
         if (v.radiance && !active.includes(v.radiance as Reaction)) continue;
         if (v.hexereiOnly && !m.families?.includes("hexerei")) continue;
         const value = (v.perDef ? Math.min(v.max ?? Infinity, (v.value * stats.def) / v.perDef) : v.value) * (v.uptime ?? 1);
         if (v.kind === "dmgBonus") into.dmgBonus += value;
         else if (v.kind === "atkPct") into.atkPct += value;
-        else into.resShred += value;
+        else if (v.kind === "em") into.em += value;
+        else if (v.kind === "critRate" || v.kind === "critDmg") {
+          if (!v.reactions) into[v.kind] += value;
+          else {
+            const rc = { ...into.reactionCrit };
+            for (const r of v.reactions) {
+              const c = rc[r] ?? { rate: 0, dmg: 0 };
+              rc[r] = v.kind === "critRate" ? { ...c, rate: c.rate + value } : { ...c, dmg: c.dmg + value };
+            }
+            into.reactionCrit = rc;
+          }
+        }
+        else if (v.kind === "reactionBonus") {
+          const rb = { ...into.reactionBonus };
+          for (const r of v.reactions ?? []) rb[r] = (rb[r] ?? 0) + value;
+          into.reactionBonus = rb;
+        } else into.resShred += value;
       }
     }
   }
@@ -1133,12 +1168,31 @@ function partyGearStats(m: ScoringCharacter, carry: ScoringCharacter, active: re
 // Bonus (Baizhu per 1,000 Max HP, Nilou per 1,000 above 30,000 in an all-Dendro/Hydro team, Kaveh's Painted Dome while
 // he is on field, Ifa per Rescue Essentials point) and Reaction Additive Base DMG Bonus from EM (Lauma's), each times
 // its uptime. Buffer points leave them out (kitBuffValue outsideDamage).
+// Cached per team array object, like memberBuffStats: since #420 every reacting hit reads it. Keyed by object identity
+// (carry, excluded member, the team context's Burst shares, which score.ts burstSharesFor keeps per team and carry), so
+// a lookup builds no string.
+type ReactionBonuses = { bonus: number; additive: number; once?: { flat: number; every: number } };
+type ByReaction = Map<string, ReactionBonuses>;
+const reactionCache = new WeakMap<readonly ScoringCharacter[], Map<ScoringCharacter, Map<ScoringCharacter | null, Map<BurstShares | null, ByReaction>>>>();
+const at = <K, V>(m: Map<K, V>, k: K, make: () => V): V => {
+  let v = m.get(k);
+  if (v === undefined) m.set(k, (v = make()));
+  return v;
+};
 export function reactionBonusesFor(
   r: Reaction,
   carry: ScoringCharacter,
   team: readonly ScoringCharacter[],
   shares?: BurstShares,
-): { bonus: number; additive: number; once?: { flat: number; every: number } } {
+  // A member whose own kit is left out: the carry's, on their own hits, whose self-buffs their damage model has (#420).
+  exclude?: ScoringCharacter,
+): ReactionBonuses {
+  let byCarry = reactionCache.get(team);
+  if (!byCarry) reactionCache.set(team, (byCarry = new Map()));
+  const byReaction = at(at(at(byCarry, carry, () => new Map()), exclude ?? null, () => new Map()), shares ?? null, () => new Map());
+  return at(byReaction, r, () => computeReactionBonuses(r, carry, team, shares, exclude));
+}
+function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[], shares?: BurstShares, exclude?: ScoringCharacter): ReactionBonuses {
   let bonus = 0;
   let additive = 0;
   let once: { flat: number; every: number } | undefined;
@@ -1147,7 +1201,7 @@ export function reactionBonusesFor(
   const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign: 0, partyEm };
   for (const m of team) {
     const entry = KIT[m.id];
-    if (!entry || entry.missing) continue;
+    if (!entry || entry.missing || m === exclude) continue;
     const stats = bufferStats(m, entry.base, entry.buildFor, partyEm);
     for (const b of buffsAt(entry, m)) {
       if (!b.reactions?.includes(r)) continue;

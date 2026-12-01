@@ -171,6 +171,17 @@
           "cd": 15,
           "uptime": 0.8,
           "burst": true
+        },
+        {
+          "kind": "atkFromBase",
+          "value": 0.2,
+          "unit": "of Bennett's base ATK (C1)",
+          "source": "c1: \"additional 20% of Bennett's Base ATK\"",
+          "duration": 12,
+          "cd": 15,
+          "uptime": 0.8,
+          "burst": true,
+          "constellation": 1
         }
       ]
     },
@@ -1258,6 +1269,23 @@
           "duration": 8,
           "cd": null,
           "uptime": null
+        },
+        {
+          "kind": "dmgBonus",
+          "value": 0.2,
+          "elements": [
+            "Pyro",
+            "Hydro",
+            "Electro",
+            "Cryo"
+          ],
+          "unit": "absorbed-element DMG % (C6)",
+          "source": "c6: \"gain a 20% Elemental DMG Bonus\"",
+          "duration": 6,
+          "cd": 20,
+          "uptime": 0.3,
+          "burst": true,
+          "constellation": 6
         }
       ]
     },
