@@ -219,12 +219,13 @@ const SPEC = {
   },
   // #470. The War Banner's buffs by Geo characters in the party: "1 Geo character: Adds "Standing Firm" - DEF Bonus. · 2
   // Geo characters: Adds "Impregnable" - Increased resistance to interruption. · 3 Geo characters: Adds "Crunch" - Geo
-  // DMG Bonus." Crunch only from 3 Geo members (`steps.from`).
+  // DMG Bonus." Crunch only from 3 Geo members (`steps.from`). Standing Firm's DEF is for any active character, not
+  // only Geo ones: in the carry's damage when their hits scale on DEF (#470).
   Gorou: {
     talent: "skill",
     values: [
       { kind: "dmgBonus", label: "Geo DMG Bonus", unit: "Geo DMG % (Crunch: 3+ Geo members)", elements: ["Geo"], steps: { count: "members", of: ["Geo"], from: 3 } },
-      { kind: "defFlat", label: "DEF Increase", unit: "flat DEF", elements: ["Geo"] },
+      { kind: "defFlat", label: "DEF Increase", unit: "flat DEF (Standing Firm)" },
     ],
     duration: "Duration",
     cd: "CD",

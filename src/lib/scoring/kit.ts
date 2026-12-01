@@ -488,7 +488,7 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
     case "flatDmg":
       return flat(Math.max(0, (stats.hp - 30000) / 1000) * buff.value); // Sigewinne: per 1,000 HP above 30,000
     case "defFlat":
-      return 0; // only matters for DEF carries, which the benchmark isn't
+      return 0; // the benchmark carry doesn't scale on DEF; a modeled DEF carry reads it in damage (#470)
     default:
       throw new Error(`Unknown kit buff kind ${buff.kind}`);
   }
@@ -602,6 +602,7 @@ export interface TeamBuffStats {
   defShred: number; // enemy DEF decrease (#204)
   em: number; // flat EM (#186: kit EM buffs and Sprawling Greenery), for the reactions the hits trigger
   hpPct: number; // of the member's base HP (#186: Soothing Water)
+  def: number; // flat DEF (#470: Gorou's Standing Firm), for hits that scale on DEF
   normalSpd: number; // Normal ATK SPD (#411: Mika, Chongyun, Dahlia): damage.ts lands this share more Normal Attack hits
   // Teammates' Moonsign Benediction Base DMG bonus to the carry's direct Lunar hits, by reaction (#88; score.ts
   // teammatesLunarBase). Set by the scorer beside these sums, so teamBuffStats leaves it out.
@@ -613,7 +614,7 @@ export interface TeamBuffStats {
 export type BurstShares = ReadonlyMap<ScoringCharacter, number>;
 
 type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus" | "reactionCrit">;
-export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, normalSpd: 0 };
+export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, def: 0, normalSpd: 0 };
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
@@ -621,6 +622,7 @@ const IN_CARRY_DAMAGE = new Set([
   "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
+  "defFlat", // #470: Gorou's Standing Firm, on DEF-scaling hits
 ]);
 
 function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team: TeamShape, weight: number, into: TeamBuffStats) {
@@ -685,6 +687,9 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
       break;
     case "flatDmgFromEm":
       into.flat += cap(stats.em * v) * weight;
+      break;
+    case "defFlat": // Gorou's Standing Firm (#470): the carry's DEF, for the hits that scale on it (damage.ts)
+      into.def += v * weight;
       break;
     case "flatDmgFromHp": // Layla's C4 Dawn Star (#450), on the hits its stacks reach (`weight` has stackShare)
       into.flat += cap(stats.hp * v) * weight;

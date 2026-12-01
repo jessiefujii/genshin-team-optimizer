@@ -898,6 +898,20 @@ describe("support gear's party effects in damage (#206)", () => {
     expect(two).toBeCloseTo(0, 5);
   });
 
+  // Standing Firm, the War Banner's flat DEF from 1 Geo member (Gorou himself), for any active character (#470): in a
+  // DEF-scaling carry's damage.
+  test("Gorou's Standing Firm DEF reaches the carry's damage (#470)", () => {
+    const itto = get("Arataki Itto");
+    const kitDef = (kit.characters as unknown as Record<string, { buffs: { kind: string; value: number }[] }>).Gorou.buffs.find((b) => b.kind === "defFlat")!.value;
+    expect(carryGets([itto, bare("Gorou"), bare("Diona"), bare("Kirara")]).def).toBeCloseTo(kitDef, 3);
+    expect(carryGets([get("Hu Tao"), bare("Gorou"), bare("Diona"), bare("Kirara")]).def).toBeCloseTo(kitDef, 3); // not only Geo
+    const dps = (mate: string) => {
+      const team = [itto, bare(mate), bare("Diona"), bare("Kirara")];
+      return carryDamage(itto, [], team)!.perSecond;
+    };
+    expect(dps("Gorou")).toBeGreaterThan(dps("Noelle"));
+  });
+
   test("Xilonen shreds Geo and party Pyro/Hydro/Cryo/Electro only, not Dendro (#337)", () => {
     const xilonen = [get("Alhaitham"), get("Ineffa"), get("Xilonen"), get("Yelan")];
     const plain = [get("Alhaitham"), get("Ineffa"), get("Bennett"), get("Yelan")];
