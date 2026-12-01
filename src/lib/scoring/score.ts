@@ -4,7 +4,7 @@ import { effectKey, effectLabel, isDraft } from "./effects";
 import { canTrigger, mainReactionOf, reactionElements, reactionShare } from "./reactions";
 import { energyCheck, energyNeeds, erTargetOf } from "./energy";
 import { generateRotation } from "./rotation";
-import { FAMILY_IN_DAMAGE, FIGHTING_SPIRIT_MIN, NO_TEAM_BUFFS, partyGearModeled, RESONANCE_IN_DAMAGE, type TeamBuffStats, atkPctGain, baseAtkOf, fightingSpirit, constellationInDamage, fightingSpiritBuilt, hasBurstBuff, kitBuffValue, memberBuffStats, normalAttacks, partySetBuffs, partySetModeled, reactionBonusesFor, teamBuffStats, type BurstShares } from "./kit";
+import { FAMILY_IN_DAMAGE, FIGHTING_SPIRIT_MIN, NO_TEAM_BUFFS, partyGearModeled, RESONANCE_IN_DAMAGE, type TeamBuffStats, atkPctGain, baseAtkOf, fightingSpirit, constellationInDamage, fightingSpiritBuilt, hasBurstBuff, kitBuffValue, memberBuffStats, normalAttacks, partySetBuffs, partySetModeled, reactionBonusesFor, reactionCritFor, teamBuffStats, type BurstShares } from "./kit";
 import { amplifyGain, hasCarryKit, weaponFlatFromDef, weaponReactionBonus, carryDamage, carryStats, bluntHitsPerSecond, freezeInDamage, infusionOver, setBuffs, shatterHit, setDmgBonus, setsOf, setReactionBonus, sumSet, weaponAtk, weaponBuffs, weaponDmgBonus, weaponSum, LEVEL_MULTIPLIER_90, LUNAR_COEFFICIENT, lunarEmBonus, carryHitRates, carryRotationSeconds, catalyzeDamage, expectedCrit, lunarHit, modelsAscendantGleam, modelsRadiance, modelsReaction, modelsSecretRite, passiveEnabler, TRANSFORMATIVE, transformativeHit, type LunarReaction } from "./damage";
 import { BENCHMARK, critGain, defShredGain, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
 import type { ScaleStat, SubDpsBase, SubDpsPriority, SubDpsStats } from "./benchmark";
@@ -1334,10 +1334,13 @@ function transformativeLines(ctx: TeamContext, carry: ScoringCharacter | null, o
       const extras = memberExtras(m, carry, ctx);
       const em = teamEm(m, carry, ctx, (subDpsStats(m)?.em ?? 0) + extras.em);
       const mineBonus = bonus + extras.reaction(r); // their own set's (VV's Swirl, #344)
+      // Transformative reactions don't crit unless a kit lets them (#450: Mizuki's C6 Swirl).
+      const rc = reactionCritFor(r, carry, ctx.members);
+      const critFactor = 1 + Math.min(rc.rate, 1) * rc.dmg;
       let d = 0;
       for (const t of own) {
         const element = DAMAGE_ELEMENT[r] ?? t.aura; // Swirl: the swirled aura's
-        d += t.perSecond * capped * transformativeHit(r, em, mineBonus, additive) * (1 + shredOn(element));
+        d += t.perSecond * capped * transformativeHit(r, em, mineBonus, additive) * (1 + shredOn(element)) * critFactor;
       }
       dps += d;
       by.push(`${m.id} ~${(rate * capped).toFixed(1)}/s`);
@@ -1381,7 +1384,9 @@ function transformativeLines(ctx: TeamContext, carry: ScoringCharacter | null, o
         // Each contributor's own EM and Reaction Bonus (#306: party set and weapon EM, Gleaming Moon, their Aubade).
         const x = memberExtras(m, carry, ctx);
         const em = teamEm(m, carry, ctx, (s?.em ?? carryStats(m).em) + x.em);
-        const crit = m !== carry && s ? 1 + Math.min(s.critRate + x.critRate, 1) * s.critDmg : expectedCrit(m);
+        // Kit CRIT on this reaction (#450: Mizuki's C6 Stellar Swirl +10% / +20%) on top of their own.
+        const rc = reactionCritFor(r, carry, ctx.members);
+        const crit = m !== carry && s ? 1 + Math.min(s.critRate + x.critRate + rc.rate, 1) * (s.critDmg + rc.dmg) : expectedCrit(m, rc.rate, false, rc.dmg);
         return coefficient * LEVEL_MULTIPLIER_90 * base * (1 + lunarEmBonus(em) + bonus + x.lunar(r)) * res * crit;
       })
       .sort((a, b) => b - a);

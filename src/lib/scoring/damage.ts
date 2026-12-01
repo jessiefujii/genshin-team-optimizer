@@ -678,7 +678,8 @@ function computeCarryDamage(
     atk: own.atk + teamBuffs.atk + teamBuffs.atkPct * own.baseAtk,
     dmgBonus: own.dmgBonus + teamBuffs.dmgBonus,
     hp: own.hp + teamBuffs.hpPct * (CARRIES[c.id]?.baseHp ?? 0), // HP % of base HP (#186: Soothing Water)
-    def: own.def + (sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id), // set and weapon DEF% of base DEF (#346, #385)
+    // Set and weapon DEF% of base DEF (#346, #385); teammates' flat DEF (#470: Gorou's Standing Firm).
+    def: own.def + teamBuffs.def + (sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id),
   };
   const fsShare = kit.buffs.some((b) => "fightingSpirit" in b && b.fightingSpirit) ? fightingSpirit(c, c, team) / FIGHTING_SPIRIT_LIMIT : 1;
   let atk = s.atk;

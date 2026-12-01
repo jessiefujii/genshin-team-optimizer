@@ -33,6 +33,9 @@ export interface KitBuff {
   stacks?: number; // used one per hit of the carry's, this many per use (Illuga's Nightingale's Song, #186)
   stacksOnLunar?: boolean; // the stacks are used only by the carry's direct hits of `lunar` (Valeriy in Radiance, #458)
   constellation?: number; // only from that constellation of the buffer's on (#106: Faruzan's C6 CRIT DMG)
+  ascendantGleam?: boolean; // only at Ascendant Gleam, two Moonsign members (#450: Aino's C6 further +20%)
+  carryElement?: boolean; // a RES shred of the carry's element only (#450: Nicole's C2 Guidance of Theosis)
+  ownHits?: boolean; // also on the member's own hits when they carry: their damage model doesn't read it (#450: Zibai's C2)
   weapons?: string[]; // only carries with these weapon types (#358: Chongyun's ATK SPD for Sword, Claymore, Polearm)
   perBurstCost?: boolean; // value per Energy of the carry's Burst cost (#358: Raiden's Eye of Stormy Judgment)
   cd?: number | null;
@@ -56,7 +59,8 @@ const KIT = kitJson.characters as Record<string, KitCharacter>;
 const buffsAt = (entry: KitCharacter, m: ScoringCharacter) => entry.buffs.filter((b) => !b.constellation || (m.constellation ?? 0) >= b.constellation);
 // Values of one kind are alternatives and the best counts, but a constellation's adds to the base kit's (#451: Bennett's
 // C1 ATK on top of his Burst's), so each constellation picks its own.
-const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}` : b.kind);
+// An Ascendant Gleam value adds to the same constellation's base one too (#450: Aino's C6 +15%, then +20% more).
+const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}${b.ascendantGleam ? "|gleam" : ""}` : b.kind);
 
 // A character without a build reads as wearing their KQM guide's 4pc set (#279, #206; supports' party sets #338,
 // extract-kit benchmarkSets): the first option that fits the team (the reaction it triggers, or one of `members` in
@@ -401,6 +405,7 @@ function applicable(buff: KitBuff, carry: ScoringCharacter, carryReactions: read
   if (buff.teamOnly && !team.elements.every((e) => buff.teamOnly!.includes(e))) return null;
   if (buff.carryReactions && !buff.carryReactions.some((r) => carryReactions.includes(r as Reaction))) return null;
   if (buff.notCarryReactions?.some((r) => carryReactions.includes(r as Reaction))) return null;
+  if (buff.ascendantGleam && team.moonsign < 2) return null;
   if (buff.steps) buff = { ...buff, value: stepValue(buff, team) };
   // An attack-type buff reaches a modeled carry whose hits include that type, whatever their key talent (#382: Yun Jin's
   // Normal Attack DMG on Clorinde, whose key talent is her Skill but whose hits in it are Normal Attacks).
@@ -466,6 +471,8 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
       return flat(stats.def * buff.value);
     case "flatDmgFromEm":
       return flat(stats.em * buff.value);
+    case "flatDmgFromHp":
+      return flat(stats.hp * buff.value);
     case "lunarAdditiveFromEm": {
       // Only on a carry's direct Lunar hits of that reaction (Zibai's), as a share of their hits.
       const hits = carryHitCounts(carry, carryReactions, team);
@@ -481,7 +488,7 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
     case "flatDmg":
       return flat(Math.max(0, (stats.hp - 30000) / 1000) * buff.value); // Sigewinne: per 1,000 HP above 30,000
     case "defFlat":
-      return 0; // only matters for DEF carries, which the benchmark isn't
+      return 0; // the benchmark carry doesn't scale on DEF; a modeled DEF carry reads it in damage (#470)
     default:
       throw new Error(`Unknown kit buff kind ${buff.kind}`);
   }
@@ -595,6 +602,7 @@ export interface TeamBuffStats {
   defShred: number; // enemy DEF decrease (#204)
   em: number; // flat EM (#186: kit EM buffs and Sprawling Greenery), for the reactions the hits trigger
   hpPct: number; // of the member's base HP (#186: Soothing Water)
+  def: number; // flat DEF (#470: Gorou's Standing Firm), for hits that scale on DEF
   normalSpd: number; // Normal ATK SPD (#411: Mika, Chongyun, Dahlia): damage.ts lands this share more Normal Attack hits
   // Teammates' Moonsign Benediction Base DMG bonus to the carry's direct Lunar hits, by reaction (#88; score.ts
   // teammatesLunarBase). Set by the scorer beside these sums, so teamBuffStats leaves it out.
@@ -606,14 +614,15 @@ export interface TeamBuffStats {
 export type BurstShares = ReadonlyMap<ScoringCharacter, number>;
 
 type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus" | "reactionCrit">;
-export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, normalSpd: 0 };
+export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, def: 0, normalSpd: 0 };
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
   "atkFromBase", "atkFromAtk", "atkPct", "atkFlat", "dmgBonus", "dmgBonusPerEm", "dmgBonusFromExcessAtk", "critRate", "critDmg",
-  "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
+  "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
+  "defFlat", // #470: Gorou's Standing Firm, on DEF-scaling hits
 ]);
 
 function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team: TeamShape, weight: number, into: TeamBuffStats) {
@@ -678,6 +687,12 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
       break;
     case "flatDmgFromEm":
       into.flat += cap(stats.em * v) * weight;
+      break;
+    case "defFlat": // Gorou's Standing Firm (#470): the carry's DEF, for the hits that scale on it (damage.ts)
+      into.def += v * weight;
+      break;
+    case "flatDmgFromHp": // Layla's C4 Dawn Star (#450), on the hits its stacks reach (`weight` has stackShare)
+      into.flat += cap(stats.hp * v) * weight;
       break;
     case "lunarAdditiveFromEm": {
       const r = buff.lunar as Reaction;
@@ -769,13 +784,14 @@ function shapeOf(s: ScoringCharacter, carry: ScoringCharacter, team: readonly Sc
   };
 }
 
-function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions: readonly Reaction[], team: readonly ScoringCharacter[], burst: number): TeamBuffStats {
+// `own`: the carry's own buffs that their damage model doesn't read (`ownHits`, #450: Flins's C2 shred), on their hits.
+function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions: readonly Reaction[], team: readonly ScoringCharacter[], burst: number, own = false): TeamBuffStats {
   const shape = shapeOf(s, carry, team);
   let byCarry = statsCache.get(s);
   if (!byCarry) statsCache.set(s, (byCarry = new WeakMap()));
   let byKey = byCarry.get(carry);
   if (!byKey) byCarry.set(carry, (byKey = new Map()));
-  const key = `${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}`;
+  const key = `${own}|${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}`;
   const cached = byKey.get(key);
   if (cached) return cached;
   const out = { ...NO_TEAM_BUFFS };
@@ -787,11 +803,16 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     // A buff for some reactions only (Lauma's flat Bloom-type DMG) adds to that reaction's damage, not the carry's
     // hits: like Reaction Bonus, buffer points score it.
     if (b.reactions || offFieldOnly(s, b)) continue;
-    const buff = applicable(b, carry, carryReactions, shape);
+    if (own && !b.ownHits) continue;
+    // Their own buff while they're on field: they are (whileOnField otherwise means teammates' hits).
+    const buff = applicable(own ? { ...b, whileOnField: undefined } : b, carry, carryReactions, shape);
     if (!buff) continue;
     const weight = (b.uptime ?? 1) * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, shape);
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
-    if (g > (best.get(kindKey(b))?.g ?? 0)) best.set(kindKey(b), { buff, weight, g });
+    // Flat DEF scores 0 points (the benchmark carry doesn't scale on DEF) but is real damage for a DEF carry, whose model
+    // reads it (#470: Gorou's Standing Firm), so it's kept with nothing to beat.
+    const floor = best.get(kindKey(b))?.g ?? (b.kind === "defFlat" ? -1 : 0);
+    if (g > floor) best.set(kindKey(b), { buff, weight, g });
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);
   byKey.set(key, out);
@@ -815,8 +836,9 @@ export function teamBuffStats(
   constellationStats(carry, carry, team, out);
   for (const s of team) {
     const entry = KIT[s.id];
-    if (s === carry || !entry || entry.missing || buffsAt(entry, s).length === 0) continue;
-    const part = bufferPart(s, carry, carryReactions, team, shares?.get(s) ?? 1);
+    if (!entry || entry.missing || buffsAt(entry, s).length === 0) continue;
+    if (s === carry && !buffsAt(entry, s).some((b) => b.ownHits)) continue;
+    const part = bufferPart(s, carry, carryReactions, team, shares?.get(s) ?? 1, s === carry);
     for (const k of Object.keys(NO_TEAM_BUFFS) as NumericBuff[]) out[k] += part[k];
     for (const [t, v] of Object.entries(part.byHit ?? {})) addByHit(out, t, v!.flat, v!.dmgBonus);
     for (const [r, v] of Object.entries(part.lunarAdditive ?? {}) as [Reaction, number][])
@@ -865,6 +887,13 @@ const PARTY_WIDE: Record<string, { kinds: string[]; elements?: Element[]; needs?
     elements: ["Pyro", "Hydro", "Cryo", "Electro"],
     note: "C2: \"all nearby party members' Pyro, Hydro, Cryo, and Electro DMG Bonuses\" while she's in Dreamdrifter",
   },
+  // #450: Escoffier's C1 ("all nearby party members will have their Cryo DMG CRIT DMG increased"), Durin's C2 ("all
+  // nearby party members gain a 50% increase to their Pyro DMG"), Citlali's C6 ("all nearby party members a 1.5% Pyro
+  // and Hydro DMG Bonus" per point).
+  Columbina: { kinds: ["critDmg"], note: "C6: \"the CRIT DMG of the corresponding Elemental DMG done by all party members is increased by 80%\"" },
+  Escoffier: { kinds: ["critDmg"], elements: ["Cryo"], note: "C1: \"all nearby party members will have their Cryo DMG CRIT DMG increased by 60%\"" },
+  Durin: { kinds: ["dmgBonus"], elements: ["Pyro"], needs: ["vaporize", "melt", "burning", "overloaded", "swirl", "crystallize"], note: "C2: \"all nearby party members gain a 50% increase to their Pyro DMG\"" },
+  Citlali: { kinds: ["dmgBonus"], elements: ["Pyro", "Hydro"], note: "C6: \"all nearby party members a 1.5% Pyro and Hydro DMG Bonus\" per Cifra point" },
   Illuga: { kinds: ["critRate"], elements: ["Geo"], others: true, note: "Lightkeeper's Oath (passive 1): \"other nearby party members\", Geo DMG" },
   Prune: { kinds: ["dmgBonusFromExcessAtk"], others: true, note: "Tolling Rally (passive 2): \"other nearby party members will gain the Tolling Rally effect\"" },
   Sigewinne: {
@@ -906,17 +935,23 @@ export function memberBuffStats(
     // RES and DEF shred are on the enemy: every member's hits of the element they cover get them (#204), their own
     // included (#364: Beidou's C6 shred on her own lightning, Zhongli's on his pillar).
     const shape0 = shapeOf(s, carry, team);
+    // Every matching shred: a constellation's adds to the base kit's (#450: Citlali's C2 on her passive 1).
     for (const kind of ["resShred", "defShred"] as const) {
-      const b = buffsAt(entry, s).find(
+      const matching = buffsAt(entry, s).filter(
         (x) =>
           x.kind === kind &&
           !x.reactions &&
           (!x.elements || x.elements.includes(m.element)) &&
+          (!x.carryElement || m.element === carry.element) &&
+          (!x.whileOnField || s === carry) && // Flins's C2: only while he's on field (#450)
+          (!x.ascendantGleam || shape0.moonsign >= 2) &&
           (!x.teamOnly || shape0.elements.every((e) => x.teamOnly!.includes(e))) &&
           (!x.carryReactions || x.carryReactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))),
       );
-      const funded = b?.burst ? (shares?.get(s) ?? 1) : 1;
-      if (b) addBuffStats(b.steps ? { ...b, value: stepValue(b, shape0) } : b, bufferStats(s, entry.base, entry.buildFor, shape0.partyEm), shape0, (b.uptime ?? 1) * funded, out);
+      for (const b of matching) {
+        const funded = b.burst ? (shares?.get(s) ?? 1) : 1;
+        addBuffStats(b.steps ? { ...b, value: stepValue(b, shape0) } : b, bufferStats(s, entry.base, entry.buildFor, shape0.partyEm), shape0, (b.uptime ?? 1) * funded, out);
+      }
     }
     if (!wide || (s === m && wide.others)) continue;
     if (wide.elements && !wide.elements.includes(m.element)) continue;
@@ -1192,21 +1227,41 @@ export function reactionBonusesFor(
   const byReaction = at(at(at(byCarry, carry, () => new Map()), exclude ?? null, () => new Map()), shares ?? null, () => new Map());
   return at(byReaction, r, () => computeReactionBonuses(r, carry, team, shares, exclude));
 }
+// CRIT on a reaction's own damage from the team's kits (#450: Mizuki's C6, Swirl at a fixed 30% / 100% and Stellar
+// Swirl +10% / +20%, while she's on field): summed CRIT Rate and CRIT DMG of the critRate/critDmg kit buffs for it.
+export function reactionCritFor(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[]): { rate: number; dmg: number } {
+  let rate = 0;
+  let dmg = 0;
+  for (const m of team) {
+    const entry = KIT[m.id];
+    if (!entry || entry.missing) continue;
+    for (const b of buffsAt(entry, m)) {
+      if ((b.kind !== "critRate" && b.kind !== "critDmg") || !b.reactions?.includes(r)) continue;
+      if (b.whileOnField && m !== carry) continue;
+      if (b.kind === "critRate") rate += b.value * (b.uptime ?? 1);
+      else dmg += b.value * (b.uptime ?? 1);
+    }
+  }
+  return { rate, dmg };
+}
 function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[], shares?: BurstShares, exclude?: ScoringCharacter): ReactionBonuses {
   let bonus = 0;
   let additive = 0;
   let once: { flat: number; every: number } | undefined;
   const elements = team.map((m) => m.element);
   const partyEm = partyEmOf(team); // Silken's EM on the members' EM-based bonuses (#306)
-  const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign: 0, partyEm };
+  const moonsign = team.filter((m) => m.families?.includes("moonsign")).length;
+  const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign, partyEm };
   for (const m of team) {
     const entry = KIT[m.id];
-    if (!entry || entry.missing || m === exclude) continue;
+    if (!entry || entry.missing) continue;
     const stats = bufferStats(m, entry.base, entry.buildFor, partyEm);
     for (const b of buffsAt(entry, m)) {
+      if (m === exclude && !b.ownHits) continue; // their own kit is in their damage model, but not this (#450: Zibai's C2)
       if (!b.reactions?.includes(r)) continue;
       if (b.teamOnly && !elements.every((e) => b.teamOnly!.includes(e))) continue;
       if (b.whileOnField && m !== carry) continue;
+      if (b.ascendantGleam && moonsign < 2) continue; // Aino's C6 further +20% (#450)
       const up = (b.uptime ?? 1) * (b.burst ? (shares?.get(m) ?? 1) : 1);
       if (b.kind === "reactionBonus") {
         const others = team.filter((x) => x !== m && x.families?.includes("nightsoul")).length;
