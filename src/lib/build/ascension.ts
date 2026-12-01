@@ -14,3 +14,8 @@ export function ascensionOf(level: number, ascended: boolean): number {
 
 // The level cap at a phase, as the game shows it after the slash: 80/90 is phase 6.
 export const levelCap = (ascension: number) => CAPS[Math.min(ascension, CAPS.length - 1)];
+
+// Ascended at an ascension level (#183): 70/80 rather than 70/70. Unknown (older builds without a phase) or any other
+// level: false, since only these levels look the same before and after.
+export const ascendedAt = (level: number, ascension?: number) =>
+  ascension !== undefined && isAscensionLevel(level) && ascension === ascensionOf(level, true);
