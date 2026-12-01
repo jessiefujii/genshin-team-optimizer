@@ -47,6 +47,7 @@ const COMBAT = { normal: "combat1", skill: "combat2", burst: "combat3" };
 // with Navia's Crystallize and the reactionless Arlecchino, Itto, Noelle and Ningguang teams. Read as: the carry
 // triggers a reaction that grows with EM (not Crystallize, Freeze or Quicken).
 const ALBEDO_BURST_TEAMS = ["vaporize", "melt", "aggravate", "spread", "burning", "bloom", "hyperbloom", "burgeon", "overloaded", "electrocharged", "superconduct", "swirl", "lunar-charged", "lunar-bloom", "lunar-crystallize", "stellar-conduct", "stellar-swirl"];
+const DURIN_C2_REACTIONS = ["vaporize", "melt", "burning", "overloaded", "swirl", "crystallize"];
 const AINO_C6_REACTIONS = ["electrocharged", "bloom", "lunar-charged", "lunar-bloom", "lunar-crystallize"];
 const SPEC = {
   // C6 (#450): "For the next 15s after using the Elemental Burst Precision Hydronic Cooler, DMG from nearby active
@@ -152,6 +153,31 @@ const SPEC = {
     duration: "Dragon of White Flame Duration",
     cd: { talent: "burst", label: "CD" },
     burst: true,
+    // C1 (#450), Principle of Purity (his White Flame Burst): "All other nearby party members gain 20 stacks of Cycle of
+    // Enlightenment lasting 20s. When nearby active characters deal [...] DMG, 1 stack [...] will be consumed to increase
+    // the DMG dealt by 60% of Durin's ATK": in the teams the White Flame shred above reads (estimate, as there). Its
+    // Darkness form adds to his own Burst, which his damage model doesn't read yet. C2: "after nearby party members
+    // trigger Vaporize, Melt, Burning, Overloaded, Pyro Swirl, or Pyro Crystallize reactions [...] all nearby party
+    // members gain a 50% increase to their Pyro DMG and to the corresponding elemental DMG", 6 s per trigger for 20 s
+    // after his Burst: Pyro only (the other element's left out, as above).
+    also: [
+      {
+        from: "c1",
+        constellation: 1,
+        burst: true,
+        values: [{ kind: "flatDmgFromAtk", re: /increase the DMG dealt by (\d+)% of Durin's ATK/, unit: "of Durin's ATK as flat DMG, 20 hits per Burst (C1, White Flame)", percent: true, stacks: 20, carryReactions: ["burning", "overloaded", "swirl", "crystallize"] }],
+        duration: /lasting (\d+)s/,
+        cd: { talent: "burst", label: "CD" },
+      },
+      {
+        from: "c2",
+        constellation: 2,
+        burst: true,
+        values: [{ kind: "dmgBonus", re: /gain a (\d+)% increase to their Pyro DMG/, unit: "Pyro DMG % after Pyro reactions (C2)", percent: true, elements: ["Pyro"], carryReactions: DURIN_C2_REACTIONS }],
+        duration: /For (\d+)s after Durin uses/,
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
   },
   // #358. Hold Skill: "If Grimheart stacks are consumed, surrounding opponents will have their Physical RES and Cryo RES
   // decreased" (her table's Cryo RES Decrease for its RES Decrease Duration, per Hold CD; Physical waits for #206). In
@@ -275,6 +301,30 @@ const SPEC = {
     ],
     duration: "Grace of Kenosis Duration",
     cd: "CD",
+    // C2 (#450): "Grace of Kenosis increases ATK by an additional 300 [...], while Guidance of Theosis decreases nearby
+    // opponents' Elemental RES based on the corresponding character's Elemental Type by 25%". Guidance comes to the
+    // active character after 3 s on field (passive 1): the carry, most of the rotation. C4: Guidance's Pathfinder's
+    // Blessing, "increased by 70% of Nicole's ATK", 8 hits per 20 s, once per 16 s per character.
+    also: [
+      {
+        from: "c2",
+        constellation: 2,
+        values: [
+          { kind: "atkFlat", re: /increases ATK by an additional (\d+)/, unit: "flat ATK (C2)" },
+          { kind: "resShred", re: /Elemental Type by (\d+)%/, unit: "RES of the carry's element (Guidance of Theosis, C2)", percent: true, carryElement: true },
+        ],
+        table: "skill",
+        duration: "Grace of Kenosis Duration",
+        cd: { talent: "skill", label: "CD" },
+      },
+      {
+        from: "c4",
+        constellation: 4,
+        values: [{ kind: "flatDmgFromAtk", re: /increased by (\d+)% of Nicole's ATK/, unit: "of Nicole's ATK as flat DMG, 8 hits per Skill (C4)", percent: true, stacks: 8 }],
+        duration: /effect for (\d+)s/,
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
   },
   Shenhe: {
     talent: "skill",
@@ -350,9 +400,73 @@ const SPEC = {
     values: [{ kind: "resShred", re: /Pyro and Electro RES of the opponent\(s\) affected by this Overloaded reaction will be decreased by (\d+)%/, unit: "Pyro/Electro RES after Overloaded, only when every member is Pyro or Electro", percent: true, elements: ["Pyro", "Electro"], teamOnly: ["Pyro", "Electro"] }],
     duration: /decreased by \d+% for (\d+)s/,
   },
-  Citlali: { from: "passive1", values: [{ kind: "resShred", re: /Pyro and Hydro RES of opponents affected by that reaction decreases by (\d+)%/, unit: "Pyro/Hydro RES after Frozen or Melt", percent: true, elements: ["Pyro", "Hydro"] }], duration: /decreases by \d+% for (\d+)s/ },
+  // C1 (#450): "When a nearby active character other than Citlali deals DMG [...] 1 stack of Stellar Blade will be consumed
+  // to increase the DMG dealt by 200% of Citlali's Elemental Mastery", 10 stacks per Skill (the 3 more after Frozen or
+  // Melt, once per 8 s, left out). C2: "other characters shielded by her Opal Shield, or who have Itzpapa following them,
+  // gain 250 Elemental Mastery" (Itzpapa follows the active character), and her passive 1 shred is "additionally
+  // decreased by 20%". C6: "each point Citlali possesses will grant all nearby party members a 1.5% Pyro and Hydro DMG
+  // Bonus", up to 40 points from Itzpapa's Nightsoul: read at 30 (estimate: they build up over the Skill, as Fanfare).
+  // All while Itzpapa is out (Itzpapa Duration per Skill CD).
+  Citlali: {
+    from: "passive1",
+    values: [{ kind: "resShred", re: /Pyro and Hydro RES of opponents affected by that reaction decreases by (\d+)%/, unit: "Pyro/Hydro RES after Frozen or Melt", percent: true, elements: ["Pyro", "Hydro"] }],
+    duration: /decreases by \d+% for (\d+)s/,
+    also: [
+      {
+        from: "c1",
+        constellation: 1,
+        values: [{ kind: "flatDmgFromEm", re: /increase the DMG dealt by (\d+)% of Citlali's Elemental Mastery/, unit: "of Citlali's EM as flat DMG, 10 hits per Skill (C1)", percent: true, stacks: 10 }],
+        table: "skill",
+        duration: "Itzpapa Duration",
+        cd: { talent: "skill", label: "CD" },
+      },
+      {
+        from: "c2",
+        constellation: 2,
+        values: [
+          { kind: "em", re: /who have Itzpapa following them, gain (\d+) Elemental Mastery/, unit: "EM for the active character (C2)" },
+          { kind: "resShred", re: /Pyro and Hydro RES additionally decreased by (\d+)%/, unit: "Pyro/Hydro RES after Frozen or Melt (C2)", percent: true, elements: ["Pyro", "Hydro"] },
+        ],
+        table: "skill",
+        duration: "Itzpapa Duration",
+        cd: { talent: "skill", label: "CD" },
+      },
+      {
+        from: "c6",
+        constellation: 6,
+        values: [{ kind: "dmgBonus", re: /a ([\d.]+)% Pyro and Hydro DMG Bonus/, unit: "Pyro/Hydro DMG % at 30 of 40 Cifra points (C6, estimate)", percent: true, scale: 30, elements: ["Pyro", "Hydro"] }],
+        table: "skill",
+        duration: "Itzpapa Duration",
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
+  },
   Dahlia: { from: "passive2", values: [{ kind: "atkSpd", re: /up to a maximum of (\d+)%/, unit: "ATK SPD % (max, HP-based)", percent: true, appliesTo: ["normal"] }] },
-  Escoffier: { from: "passive2", values: [{ kind: "resShred", re: /by (\d+)%\/(\d+)%\/(\d+)%\/(\d+)% for/, unit: "Hydro/Cryo RES by the number of Hydro or Cryo members (1-4)", percent: true, elements: ["Hydro", "Cryo"], steps: { count: "members", of: ["Hydro", "Cryo"] } }], duration: /% for (\d+)s/ },
+  // C1 (#450): "When 4 party members are Hydro or Cryo, all nearby party members will have their Cryo DMG CRIT DMG
+  // increased by 60% for 15s after Escoffier uses her Elemental Skill [...] or Elemental Burst": 15 s per Skill (15 s
+  // Press CD). C2: "When nearby active characters apart from Escoffier deal Cryo DMG [...] they will expend 1 Cold Dish
+  // stack to increase their DMG dealt by 240% of Escoffier's ATK", 5 stacks per Cold Storage Mode (her Skill).
+  Escoffier: {
+    from: "passive2",
+    values: [{ kind: "resShred", re: /by (\d+)%\/(\d+)%\/(\d+)%\/(\d+)% for/, unit: "Hydro/Cryo RES by the number of Hydro or Cryo members (1-4)", percent: true, elements: ["Hydro", "Cryo"], steps: { count: "members", of: ["Hydro", "Cryo"] } }],
+    duration: /% for (\d+)s/,
+    also: [
+      {
+        from: "c1",
+        constellation: 1,
+        values: [{ kind: "critDmg", re: /Cryo DMG CRIT DMG increased by (\d+)%/, unit: "CRIT DMG on Cryo DMG, 4 Hydro/Cryo members (C1)", percent: true, elements: ["Cryo"], teamOnly: ["Hydro", "Cryo"] }],
+        duration: /increased by \d+% for (\d+)s after/,
+        cd: { talent: "skill", label: "Press CD" },
+      },
+      {
+        from: "c2",
+        constellation: 2,
+        values: [{ kind: "flatDmgFromAtk", re: /by (\d+)% of Escoffier's ATK/, unit: "of Escoffier's ATK as flat Cryo DMG, 5 hits per Cold Storage Mode (C2)", percent: true, elements: ["Cryo"], stacks: 5 }],
+        duration: /effect for (\d+)s/,
+        cd: { talent: "skill", label: "Press CD" },
+      },
+    ],
+  },
   Ineffa: { from: "passive2", values: [{ kind: "emFromAtk", re: /Elemental Mastery by (\d+)% of Ineffa's ATK/, unit: "of Ineffa's ATK as EM", percent: true }], duration: /for (\d+)s/, cd: { talent: "burst", label: "CD" } },
   "Kaedehara Kazuha": { from: "passive2", values: [{ kind: "dmgBonusPerEm", re: /a ([\d.]+)% Elemental DMG Bonus/, unit: "swirled-element DMG % per point of Kazuha's EM", percent: true }], duration: /for (\d+)s/ },
   // Painted Dome: "All Dendro Cores created by all your own party members through Bloom and Lunar-Bloom reactions will deal
@@ -512,6 +626,14 @@ const SPEC = {
       },
     ],
   },
+  // C2 (#450): "When in the Lunar Phase Shift mode, all nearby party members' Lunar-Crystallize Reaction DMG is increased
+  // by 30%": her on-field mode, so while she's the carry, on her own Lunar-Crystallize hits too (`ownHits`: her damage
+  // model has no constellations). Her Ascendant Gleam Stride upgrade is a change to her own hits: not here.
+  Zibai: {
+    from: "c2",
+    constellation: 2,
+    values: [{ kind: "reactionBonus", re: /Lunar-Crystallize Reaction DMG is increased by (\d+)%/, unit: "Lunar-Crystallize DMG % while she's on field (C2)", percent: true, reactions: ["lunar-crystallize"], whileOnField: true, ownHits: true }],
+  },
   Xianyun: { from: "passive2", values: [{ kind: "flatDmgFromAtk", re: /increased by (\d+)% of Xianyun's ATK/, unit: "of Xianyun's ATK as flat Plunge DMG (max 9,000)", percent: true, appliesTo: ["plunge"], max: 9000 }] },
   Xinyan: { from: "passive2", values: [{ kind: "dmgBonus", re: /deal (\d+)% increased Physical DMG/, unit: "Physical DMG %", percent: true, physical: true }] },
   // C2 (#106): "Decreases the Hydro RES of opponents hit by sword rain attacks by 15% for 4s": while his Burst's swords
@@ -568,7 +690,9 @@ const limits = (v) => ({
   ...(v.perEm ? { perEm: v.perEm } : {}),
   ...(v.weapons ? { weapons: v.weapons } : {}),
   ...(v.perBurstCost ? { perBurstCost: true } : {}),
-  ...(v.ascendantGleam ? { ascendantGleam: true } : {}), // only at Ascendant Gleam (Aino's C6, #450)
+  ...(v.ascendantGleam ? { ascendantGleam: true } : {}),
+  ...(v.carryElement ? { carryElement: true } : {}), // only the carry's element (Nicole's C2 Guidance shred, #450)
+  ...(v.ownHits ? { ownHits: true } : {}), // also on their own hits when they carry (Zibai's C2, #450) // only at Ascendant Gleam (Aino's C6, #450)
   ...(v.stacks ? { stacks: v.stacks } : {}), // a text value's uses per cd, one per hit (Layla's C4 Dawn Star, #450)
 });
 
@@ -4007,7 +4131,8 @@ for (const c of buffers) {
     continue;
   }
   if (IN_LUNAR_BASE.includes(c.id)) {
-    characters[c.id] = { base, buffs: [], inLunarBase: true };
+    // Their buff is in lunarBase; a constellation's other buffs still read (Zibai's C2, #450).
+    characters[c.id] = { base, buffs: SPEC[c.id] ? readBuffs(c.id, SPEC[c.id]) : [], inLunarBase: true };
     continue;
   }
   if (!SPEC[c.id]) throw new Error(`${c.id} is a buffer in tags.json but has no SPEC entry`);

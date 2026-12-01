@@ -34,6 +34,8 @@ export interface KitBuff {
   stacksOnLunar?: boolean; // the stacks are used only by the carry's direct hits of `lunar` (Valeriy in Radiance, #458)
   constellation?: number; // only from that constellation of the buffer's on (#106: Faruzan's C6 CRIT DMG)
   ascendantGleam?: boolean; // only at Ascendant Gleam, two Moonsign members (#450: Aino's C6 further +20%)
+  carryElement?: boolean; // a RES shred of the carry's element only (#450: Nicole's C2 Guidance of Theosis)
+  ownHits?: boolean; // also on the member's own hits when they carry: their damage model doesn't read it (#450: Zibai's C2)
   weapons?: string[]; // only carries with these weapon types (#358: Chongyun's ATK SPD for Sword, Claymore, Polearm)
   perBurstCost?: boolean; // value per Energy of the carry's Burst cost (#358: Raiden's Eye of Stormy Judgment)
   cd?: number | null;
@@ -873,6 +875,12 @@ const PARTY_WIDE: Record<string, { kinds: string[]; elements?: Element[]; needs?
     elements: ["Pyro", "Hydro", "Cryo", "Electro"],
     note: "C2: \"all nearby party members' Pyro, Hydro, Cryo, and Electro DMG Bonuses\" while she's in Dreamdrifter",
   },
+  // #450: Escoffier's C1 ("all nearby party members will have their Cryo DMG CRIT DMG increased"), Durin's C2 ("all
+  // nearby party members gain a 50% increase to their Pyro DMG"), Citlali's C6 ("all nearby party members a 1.5% Pyro
+  // and Hydro DMG Bonus" per point).
+  Escoffier: { kinds: ["critDmg"], elements: ["Cryo"], note: "C1: \"all nearby party members will have their Cryo DMG CRIT DMG increased by 60%\"" },
+  Durin: { kinds: ["dmgBonus"], elements: ["Pyro"], needs: ["vaporize", "melt", "burning", "overloaded", "swirl", "crystallize"], note: "C2: \"all nearby party members gain a 50% increase to their Pyro DMG\"" },
+  Citlali: { kinds: ["dmgBonus"], elements: ["Pyro", "Hydro"], note: "C6: \"all nearby party members a 1.5% Pyro and Hydro DMG Bonus\" per Cifra point" },
   Illuga: { kinds: ["critRate"], elements: ["Geo"], others: true, note: "Lightkeeper's Oath (passive 1): \"other nearby party members\", Geo DMG" },
   Prune: { kinds: ["dmgBonusFromExcessAtk"], others: true, note: "Tolling Rally (passive 2): \"other nearby party members will gain the Tolling Rally effect\"" },
   Sigewinne: {
@@ -914,17 +922,21 @@ export function memberBuffStats(
     // RES and DEF shred are on the enemy: every member's hits of the element they cover get them (#204), their own
     // included (#364: Beidou's C6 shred on her own lightning, Zhongli's on his pillar).
     const shape0 = shapeOf(s, carry, team);
+    // Every matching shred: a constellation's adds to the base kit's (#450: Citlali's C2 on her passive 1).
     for (const kind of ["resShred", "defShred"] as const) {
-      const b = buffsAt(entry, s).find(
+      const matching = buffsAt(entry, s).filter(
         (x) =>
           x.kind === kind &&
           !x.reactions &&
           (!x.elements || x.elements.includes(m.element)) &&
+          (!x.carryElement || m.element === carry.element) &&
           (!x.teamOnly || shape0.elements.every((e) => x.teamOnly!.includes(e))) &&
           (!x.carryReactions || x.carryReactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))),
       );
-      const funded = b?.burst ? (shares?.get(s) ?? 1) : 1;
-      if (b) addBuffStats(b.steps ? { ...b, value: stepValue(b, shape0) } : b, bufferStats(s, entry.base, entry.buildFor, shape0.partyEm), shape0, (b.uptime ?? 1) * funded, out);
+      for (const b of matching) {
+        const funded = b.burst ? (shares?.get(s) ?? 1) : 1;
+        addBuffStats(b.steps ? { ...b, value: stepValue(b, shape0) } : b, bufferStats(s, entry.base, entry.buildFor, shape0.partyEm), shape0, (b.uptime ?? 1) * funded, out);
+      }
     }
     if (!wide || (s === m && wide.others)) continue;
     if (wide.elements && !wide.elements.includes(m.element)) continue;
@@ -1210,9 +1222,10 @@ function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: read
   const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign, partyEm };
   for (const m of team) {
     const entry = KIT[m.id];
-    if (!entry || entry.missing || m === exclude) continue;
+    if (!entry || entry.missing) continue;
     const stats = bufferStats(m, entry.base, entry.buildFor, partyEm);
     for (const b of buffsAt(entry, m)) {
+      if (m === exclude && !b.ownHits) continue; // their own kit is in their damage model, but not this (#450: Zibai's C2)
       if (!b.reactions?.includes(r)) continue;
       if (b.teamOnly && !elements.every((e) => b.teamOnly!.includes(e))) continue;
       if (b.whileOnField && m !== carry) continue;
