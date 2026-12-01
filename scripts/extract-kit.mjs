@@ -47,7 +47,24 @@ const COMBAT = { normal: "combat1", skill: "combat2", burst: "combat3" };
 // with Navia's Crystallize and the reactionless Arlecchino, Itto, Noelle and Ningguang teams. Read as: the carry
 // triggers a reaction that grows with EM (not Crystallize, Freeze or Quicken).
 const ALBEDO_BURST_TEAMS = ["vaporize", "melt", "aggravate", "spread", "burning", "bloom", "hyperbloom", "burgeon", "overloaded", "electrocharged", "superconduct", "swirl", "lunar-charged", "lunar-bloom", "lunar-crystallize", "stellar-conduct", "stellar-swirl"];
+const AINO_C6_REACTIONS = ["electrocharged", "bloom", "lunar-charged", "lunar-bloom", "lunar-crystallize"];
 const SPEC = {
+  // C6 (#450): "For the next 15s after using the Elemental Burst Precision Hydronic Cooler, DMG from nearby active
+  // characters' Electro-Charged, Bloom, Lunar-Charged, Lunar-Bloom, and Lunar-Crystallize reactions is increased by 15%.
+  // Moonsign: Ascendant Gleam: DMG from the aforementioned reactions will be further increased by 20%." 15 s per Burst
+  // (13.5 s CD): always up. Read as every hit of those reactions, as Columbina's Lunar bonus ("active characters'": the
+  // reactions the team triggers, estimate). The +20% only at Ascendant Gleam (two Moonsign members).
+  Aino: {
+    from: "c6",
+    constellation: 6,
+    burst: true,
+    values: [
+      { kind: "reactionBonus", re: /reactions is increased by (\d+)%/, unit: "Electro-Charged/Bloom/Lunar reaction DMG % (C6)", percent: true, reactions: AINO_C6_REACTIONS },
+      { kind: "reactionBonus", re: /further increased by (\d+)%/, unit: "Electro-Charged/Bloom/Lunar reaction DMG % at Ascendant Gleam (C6)", percent: true, reactions: AINO_C6_REACTIONS, ascendantGleam: true },
+    ],
+    duration: /For the next (\d+)s after using/,
+    cd: { talent: "burst", label: "CD" },
+  },
   // #358. Passive 1: "When Aloy receives the Coil effect from Frozen Wilds ... nearby party members' ATK is increased by
   // 8%. This effect lasts 10s": Coil comes from her Skill's bomblets, once per Skill (20s).
   Aloy: { from: "passive1", values: [{ kind: "atkPct", re: /nearby party members' ATK is increased by (\d+)%/, unit: "ATK % (Coil)", percent: true }], duration: /lasts (\d+)s/, cd: { talent: "skill", label: "CD" } },
@@ -156,6 +173,27 @@ const SPEC = {
     ],
     duration: "Duration",
     cd: "CD",
+    // C6 (#450): "For 12s after using Inuzaka All-Round Defense or Juuga: Forward Unto Victory, increases the CRIT DMG of
+    // all nearby party members' Geo DMG based on the buff level of the skill's field": Standing Firm, Impregnable and
+    // Crunch are the field's levels with 1, 2 and 3+ Geo members. 12 s per Skill (10 s CD): always up.
+    also: [
+      {
+        from: "c6",
+        constellation: 6,
+        values: [
+          {
+            kind: "critDmg",
+            re: /"Standing Firm": \+(\d+)% · "Impregnable": \+(\d+)% · "Crunch": \+(\d+)%/,
+            unit: "CRIT DMG on Geo DMG by Geo members (1-3) (C6)",
+            percent: true,
+            elements: ["Geo"],
+            steps: { count: "members", of: ["Geo"] },
+          },
+        ],
+        duration: /For (\d+)s after using/,
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
   },
   Iansan: { talent: "burst", values: [{ kind: "atkFlat", label: "Max ATK Bonus", unit: "flat ATK (max)" }], duration: "Duration", cd: "CD" },
   // Nightingale's Song (#186): 21 stacks per Burst, one used per Geo hit of the active character, each adding a share of
@@ -341,6 +379,27 @@ const SPEC = {
     ],
   },
   Lisa: { from: "passive2", values: [{ kind: "defShred", re: /DEF decreased by (\d+)%/, unit: "DEF", percent: true }], duration: /for (\d+)s/ },
+  // C4 (#450): "When Nights of Formal Focus starts to fire off Shooting Stars, it will grant all nearby party members the
+  // Dawn Star effect, causing their Normal and Charged Attack DMG to increase based on 5% of Layla's Max HP. Dawn Star
+  // can last up to 3s and will be removed 0.05s after dealing Normal or Charged Attack DMG": one buffed hit per wave.
+  // Waves: 1 Night Star every 1.5 s, firing at 4, so about 2 per 12 s shield (estimate; Skills cast under it add more).
+  Layla: {
+    from: "c4",
+    constellation: 4,
+    values: [
+      {
+        kind: "flatDmgFromHp",
+        re: /based on (\d+)% of Layla's Max HP/,
+        unit: "of Layla's Max HP as flat Normal/Charged Attack DMG, one hit per Shooting Star wave (C4)",
+        percent: true,
+        appliesTo: ["normal", "charged"],
+        stacks: 2,
+      },
+    ],
+    table: "skill",
+    duration: "Shield Duration",
+    cd: { talent: "skill", label: "CD" },
+  },
   Lynette: { from: "passive1", values: [{ kind: "atkPct", re: /(\d+)%\/(\d+)%\/(\d+)%\/(\d+)% respectively/, unit: "ATK % by the number of element types (1-4)", percent: true, steps: { count: "elementTypes" } }], duration: /Within (\d+)s/, cd: { talent: "skill", label: "CD" } },
   Mavuika: { from: "passive2", values: [{ kind: "dmgBonus", re: /maximum increase obtainable this way is (\d+)%/, unit: "active character DMG % at 200 Fighting Spirit (0.2% per point)", percent: true, condition: "fightingSpirit" }], duration: /lasts (\d+)s/, cd: { talent: "burst", label: "CD" } },
   Nahida: { from: "passive1", values: [{ kind: "emFromTopEm", re: /increased by (\d+)% of the Elemental Mastery of the party member with the highest/, unit: "of the party's highest EM", percent: true }] },
@@ -509,6 +568,8 @@ const limits = (v) => ({
   ...(v.perEm ? { perEm: v.perEm } : {}),
   ...(v.weapons ? { weapons: v.weapons } : {}),
   ...(v.perBurstCost ? { perBurstCost: true } : {}),
+  ...(v.ascendantGleam ? { ascendantGleam: true } : {}), // only at Ascendant Gleam (Aino's C6, #450)
+  ...(v.stacks ? { stacks: v.stacks } : {}), // a text value's uses per cd, one per hit (Layla's C4 Dawn Star, #450)
 });
 
 // Reads a table label's first parameter at TALENT_LEVEL.

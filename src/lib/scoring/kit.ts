@@ -33,6 +33,7 @@ export interface KitBuff {
   stacks?: number; // used one per hit of the carry's, this many per use (Illuga's Nightingale's Song, #186)
   stacksOnLunar?: boolean; // the stacks are used only by the carry's direct hits of `lunar` (Valeriy in Radiance, #458)
   constellation?: number; // only from that constellation of the buffer's on (#106: Faruzan's C6 CRIT DMG)
+  ascendantGleam?: boolean; // only at Ascendant Gleam, two Moonsign members (#450: Aino's C6 further +20%)
   weapons?: string[]; // only carries with these weapon types (#358: Chongyun's ATK SPD for Sword, Claymore, Polearm)
   perBurstCost?: boolean; // value per Energy of the carry's Burst cost (#358: Raiden's Eye of Stormy Judgment)
   cd?: number | null;
@@ -56,7 +57,8 @@ const KIT = kitJson.characters as Record<string, KitCharacter>;
 const buffsAt = (entry: KitCharacter, m: ScoringCharacter) => entry.buffs.filter((b) => !b.constellation || (m.constellation ?? 0) >= b.constellation);
 // Values of one kind are alternatives and the best counts, but a constellation's adds to the base kit's (#451: Bennett's
 // C1 ATK on top of his Burst's), so each constellation picks its own.
-const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}` : b.kind);
+// An Ascendant Gleam value adds to the same constellation's base one too (#450: Aino's C6 +15%, then +20% more).
+const kindKey = (b: KitBuff) => (b.constellation ? `${b.kind}|c${b.constellation}${b.ascendantGleam ? "|gleam" : ""}` : b.kind);
 
 // A character without a build reads as wearing their KQM guide's 4pc set (#279, #206; supports' party sets #338,
 // extract-kit benchmarkSets): the first option that fits the team (the reaction it triggers, or one of `members` in
@@ -401,6 +403,7 @@ function applicable(buff: KitBuff, carry: ScoringCharacter, carryReactions: read
   if (buff.teamOnly && !team.elements.every((e) => buff.teamOnly!.includes(e))) return null;
   if (buff.carryReactions && !buff.carryReactions.some((r) => carryReactions.includes(r as Reaction))) return null;
   if (buff.notCarryReactions?.some((r) => carryReactions.includes(r as Reaction))) return null;
+  if (buff.ascendantGleam && team.moonsign < 2) return null;
   if (buff.steps) buff = { ...buff, value: stepValue(buff, team) };
   // An attack-type buff reaches a modeled carry whose hits include that type, whatever their key talent (#382: Yun Jin's
   // Normal Attack DMG on Clorinde, whose key talent is her Skill but whose hits in it are Normal Attacks).
@@ -466,6 +469,8 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
       return flat(stats.def * buff.value);
     case "flatDmgFromEm":
       return flat(stats.em * buff.value);
+    case "flatDmgFromHp":
+      return flat(stats.hp * buff.value);
     case "lunarAdditiveFromEm": {
       // Only on a carry's direct Lunar hits of that reaction (Zibai's), as a share of their hits.
       const hits = carryHitCounts(carry, carryReactions, team);
@@ -611,7 +616,7 @@ export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, cr
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
   "atkFromBase", "atkFromAtk", "atkPct", "atkFlat", "dmgBonus", "dmgBonusPerEm", "dmgBonusFromExcessAtk", "critRate", "critDmg",
-  "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
+  "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
 ]);
@@ -678,6 +683,9 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
       break;
     case "flatDmgFromEm":
       into.flat += cap(stats.em * v) * weight;
+      break;
+    case "flatDmgFromHp": // Layla's C4 Dawn Star (#450), on the hits its stacks reach (`weight` has stackShare)
+      into.flat += cap(stats.hp * v) * weight;
       break;
     case "lunarAdditiveFromEm": {
       const r = buff.lunar as Reaction;
@@ -1198,7 +1206,8 @@ function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: read
   let once: { flat: number; every: number } | undefined;
   const elements = team.map((m) => m.element);
   const partyEm = partyEmOf(team); // Silken's EM on the members' EM-based bonuses (#306)
-  const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign: 0, partyEm };
+  const moonsign = team.filter((m) => m.families?.includes("moonsign")).length;
+  const shape = { elements, nightsoulOthers: 0, healersOthers: 0, fightingSpirit: 0, moonsign, partyEm };
   for (const m of team) {
     const entry = KIT[m.id];
     if (!entry || entry.missing || m === exclude) continue;
@@ -1207,6 +1216,7 @@ function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: read
       if (!b.reactions?.includes(r)) continue;
       if (b.teamOnly && !elements.every((e) => b.teamOnly!.includes(e))) continue;
       if (b.whileOnField && m !== carry) continue;
+      if (b.ascendantGleam && moonsign < 2) continue; // Aino's C6 further +20% (#450)
       const up = (b.uptime ?? 1) * (b.burst ? (shares?.get(m) ?? 1) : 1);
       if (b.kind === "reactionBonus") {
         const others = team.filter((x) => x !== m && x.families?.includes("nightsoul")).length;
