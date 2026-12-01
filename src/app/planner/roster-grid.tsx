@@ -125,7 +125,8 @@ export default function RosterGrid({ characters, catalog, roster, onToggle, onSe
                 </span>
               </button>
               {owned && (
-                <div className="mt-2 flex items-center gap-2 text-xs">
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  {/* Wraps on narrow cards (#468): two 2pc sets add an icon, and "Lv90 · Edit" ran past the card. */}
                   <select
                     value={owned.constellation}
                     onChange={(e) => onSetEntry(c.id, { constellation: Number(e.target.value) })}
@@ -146,33 +147,34 @@ export default function RosterGrid({ characters, catalog, roster, onToggle, onSe
                     />
                     Built
                   </label>
-                  {owned.build && (
-                    <WeaponIcon
-                      icon={catalog.weaponIcons[owned.build.weapon.id]}
-                      size={20}
-                      title={`${owned.build.weapon.id} R${owned.build.weapon.refinement}`}
-                      className="ml-auto"
-                    />
-                  )}
-                  {owned.build?.artifactSets.map((s) => (
-                    <ArtifactIcon key={s.set} icon={catalog.setIcons[s.set]} size={20} title={`${s.set} ${s.pieces}pc`} />
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setEditing(c.id)}
-                    className={`${owned.build ? "" : "ml-auto "}text-blue-700 hover:underline dark:text-blue-400`}
-                    aria-label={`${owned.build ? "Edit" : "Add"} ${c.id} build`}
-                  >
-                    {owned.build ? (
-                      <>
-                        Lv{owned.build.level}
-                        {ascendedAt(owned.build.level, owned.build.ascension) && <AscendedMark level={owned.build.level} ascension={owned.build.ascension!} />}
-                        {" · Edit"}
-                      </>
-                    ) : (
-                      "Add build"
+                  <span className="ml-auto flex items-center gap-1 whitespace-nowrap">
+                    {owned.build && (
+                      <WeaponIcon
+                        icon={catalog.weaponIcons[owned.build.weapon.id]}
+                        size={20}
+                        title={`${owned.build.weapon.id} R${owned.build.weapon.refinement}`}
+                      />
                     )}
-                  </button>
+                    {owned.build?.artifactSets.map((s) => (
+                      <ArtifactIcon key={s.set} icon={catalog.setIcons[s.set]} size={20} title={`${s.set} ${s.pieces}pc`} />
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setEditing(c.id)}
+                      className="ml-1 text-blue-700 hover:underline dark:text-blue-400"
+                      aria-label={`${owned.build ? "Edit" : "Add"} ${c.id} build`}
+                    >
+                      {owned.build ? (
+                        <>
+                          Lv{owned.build.level}
+                          {ascendedAt(owned.build.level, owned.build.ascension) && <AscendedMark level={owned.build.level} ascension={owned.build.ascension!} />}
+                          {" · Edit"}
+                        </>
+                      ) : (
+                        "Add build"
+                      )}
+                    </button>
+                  </span>
                 </div>
               )}
               {below.length > 0 && (
