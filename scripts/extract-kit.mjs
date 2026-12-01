@@ -118,7 +118,33 @@ const SPEC = {
       },
     ],
   },
-  Columbina: { talent: "burst", values: [{ kind: "reactionBonus", label: "Lunar Reaction DMG Bonus", unit: "Lunar reaction DMG %", reactions: ["lunar-charged", "lunar-bloom", "lunar-crystallize"] }], duration: "Lunar Domain Duration", cd: "CD" },
+  // C6 (#450): "For 8s after characters in the Lunar Domain trigger a Lunar reaction, based on the elements involved in the
+  // reaction, the CRIT DMG of the corresponding Elemental DMG done by all party members is increased by 80%. The CRIT
+  // DMG-increasing effects for the same Elemental Type do not stack": while her Lunar Domain is out, for the elements of
+  // the carry's Lunar reaction (Lunar-Charged: Electro and Hydro; Lunar-Bloom: Dendro and Hydro; Lunar-Crystallize: Geo
+  // and Hydro). Its "elevated by 7%" (in C2 too) is a multiplier the model doesn't have: left out until sourced. Her C2's
+  // ATK, EM or DEF from her Max HP waits for a Gravity Interference rate.
+  Columbina: {
+    talent: "burst",
+    values: [{ kind: "reactionBonus", label: "Lunar Reaction DMG Bonus", unit: "Lunar reaction DMG %", reactions: ["lunar-charged", "lunar-bloom", "lunar-crystallize"] }],
+    duration: "Lunar Domain Duration",
+    cd: "CD",
+    also: [
+      ...[
+        ["lunar-charged", ["Electro", "Hydro"]],
+        ["lunar-bloom", ["Dendro", "Hydro"]],
+        ["lunar-crystallize", ["Geo", "Hydro"]],
+      ].map(([reaction, elements]) => ({
+        from: "c6",
+        constellation: 6,
+        burst: true,
+        values: [{ kind: "critDmg", re: /done by all party members is increased by (\d+)%/, unit: `CRIT DMG on ${elements.join("/")} DMG with ${reaction} (C6)`, percent: true, elements, carryReactions: [reaction] }],
+        table: "burst",
+        duration: "Lunar Domain Duration",
+        cd: { talent: "burst", label: "CD" },
+      })),
+    ],
+  },
   Faruzan: {
     talent: "burst",
     values: [
@@ -553,6 +579,21 @@ const SPEC = {
         constellation: 2,
         values: [{ kind: "dmgBonusPerEm", re: /DMG Bonuses by ([\d.]+)%/, unit: "Pyro/Hydro/Cryo/Electro DMG % per point of Mizuki's EM (C2)", percent: true, elements: ["Pyro", "Hydro", "Cryo", "Electro"], whileOnField: true }],
         duration: 10,
+      },
+      // C6 (#450): "While Yumemizuki Mizuki is in the Dreamdrifter state, Swirl reaction DMG dealt by nearby party members
+      // can score CRIT Hits, with CRIT Rate fixed at 30%, and CRIT DMG fixed at 100%. Any Stellar Swirl reaction DMG dealt
+      // by these characters will also have its CRIT Rate and CRIT DMG increased by 10% and 20%": reaction CRIT
+      // (score.ts transformativeLines reads it, kit.ts reactionCritFor), while she's on field.
+      {
+        from: "c6",
+        constellation: 6,
+        values: [
+          { kind: "critRate", re: /CRIT Rate fixed at (\d+)%/, unit: "Swirl CRIT Rate (C6)", percent: true, reactions: ["swirl"], whileOnField: true },
+          { kind: "critDmg", re: /CRIT DMG fixed at (\d+)%/, unit: "Swirl CRIT DMG (C6)", percent: true, reactions: ["swirl"], whileOnField: true },
+          { kind: "critRate", re: /CRIT Rate and CRIT DMG increased by (\d+)% and \d+%/, unit: "Stellar Swirl CRIT Rate (C6)", percent: true, reactions: ["stellar-swirl"], whileOnField: true },
+          { kind: "critDmg", re: /CRIT Rate and CRIT DMG increased by \d+% and (\d+)%/, unit: "Stellar Swirl CRIT DMG (C6)", percent: true, reactions: ["stellar-swirl"], whileOnField: true },
+        ],
+        duration: 10,
         cd: { talent: "skill", label: "CD" },
       },
     ],
@@ -625,6 +666,13 @@ const SPEC = {
         cd: { talent: "burst", label: "CD" },
       },
     ],
+  },
+  // C2 (#450), at Ascendant Gleam: "While Flins is on the field, after his Electro attacks hit an opponent, that
+  // opponent's Electro RES will be decreased by 25% for 7s": while he carries, on every Electro hit, his own too.
+  Flins: {
+    from: "c2",
+    constellation: 2,
+    values: [{ kind: "resShred", re: /Electro RES will be decreased by (\d+)%/, unit: "Electro RES while he's on field, at Ascendant Gleam (C2)", percent: true, elements: ["Electro"], ascendantGleam: true, whileOnField: true, ownHits: true }],
   },
   // C2 (#450): "When in the Lunar Phase Shift mode, all nearby party members' Lunar-Crystallize Reaction DMG is increased
   // by 30%": her on-field mode, so while she's the carry, on her own Lunar-Crystallize hits too (`ownHits`: her damage
@@ -1779,9 +1827,21 @@ const SUBDPS = {
       { talent: "burst", label: "Principle of Darkness: As the Stars Smolder DMG", hits: 1, cd: "CD", pickOne: "durin-burst" },
       // Single target, every 1.25s (kit-overrides.json hitRates); Primordial Fusion boosts it too (passive 2).
       { talent: "burst", label: "Dragon of Dark Decay DMG", every: "rate", duration: "Dragon of Dark Decay Duration", cd: "CD", pickOne: "durin-dragon", boost: DURIN_FUSION },
-    ].map((src) => ({
+      // C1 (#450), Principle of Darkness: "Durin gains 20 stacks of Cycle of Enlightenment lasting 20s. When Durin deals
+      // Elemental Burst DMG, 2 stacks of Cycle of Enlightenment will be consumed to increase the DMG dealt by 150% of
+      // Durin's ATK": 10 of his Burst DMG hits per Burst (the dragon's attacks are Burst DMG), as its own hits.
+      {
+        talent: "burst",
+        label: "Dragon of Dark Decay DMG",
+        name: "Cycle of Enlightenment (C1, Darkness)",
+        passive: { from: "c1", re: /2 stacks of Cycle of Enlightenment will be consumed to increase the DMG dealt by (\d+)% of Durin's ATK/, stat: "atk" },
+        hits: 10,
+        cd: "CD",
+        constellation: 1,
+      },
+    ].map(({ constellation, ...src }) => ({
       ...src,
-      when: { reactions: ["vaporize", "melt"], unless: ["burning", "overloaded", "swirl", "crystallize"] },
+      when: { reactions: ["vaporize", "melt"], unless: ["burning", "overloaded", "swirl", "crystallize"], ...(constellation ? { constellation } : {}) },
       reactionBonus: [
         { from: "passive1", re: /Vaporize DMG is increased by (\d+)%/, reactions: ["vaporize", "melt"] },
         { from: "passive1", re: /Vaporize DMG is increased by (\d+)%/, times: { from: "passive4", re: /\(except for Duration\) by (\d+)%/ }, reactions: ["vaporize", "melt"], when: { secretRite: true } },
@@ -2721,6 +2781,9 @@ const CARRIES = {
         { table: "skill", label: "Spirit Steed's Stride 2-Hit DMG", count: 2, type: SK, lunar: "lunar-crystallize", ...w },
       ]),
       { from: "passive1", re: /increased by (\d+)% of Zibai's DEF/, stat: "def", count: 1, type: SK, lunar: "lunar-crystallize", additive: true }, // the first Stride, within 4s of the Skill
+      // C2 (#450), at Ascendant Gleam: "Ascension Talent The Selenic Adeptus Descends is enhanced: the DMG dealt by the 2nd
+      // hit of Spirit Steed's Stride is further increased by 550% of Zibai's DEF": on the same Stride as passive 1.
+      { from: "c2", re: /further increased by (\d+)% of Zibai's DEF/, stat: "def", count: 1, type: SK, lunar: "lunar-crystallize", additive: true, when: { constellation: 2, ascendantGleam: true } },
       { table: "burst", label: "Skill 1-Hit DMG", count: 1, type: BU },
       { table: "burst", label: "Skill 2-Hit DMG", count: 1, type: BU, lunar: "lunar-crystallize" },
     ],
@@ -2816,6 +2879,10 @@ const CARRIES = {
       { table: "skill", label: "3-Hit DMG", count: 3, type: N },
       { table: "skill", label: "4-Hit DMG", count: 3, type: N, instances: 2 },
       { table: "skill", label: "Northland Spearstorm DMG", count: 2, type: SK },
+      // C2 (#450): "For the next 6s after using the special Elemental Skill Northland Spearstorm, when Flins's next Normal
+      // Attack hits an opponent, it will deal an additional 50% of Flins's ATK as AoE Electro DMG. This DMG is considered
+      // Lunar-Charged DMG": one per Spearstorm, each followed by a Normal Attack in his combo.
+      { from: "c2", re: /additional (\d+)% of Flins's ATK as AoE Electro DMG/, stat: "atk", count: 2, type: N, lunar: "lunar-charged", reacting: 0, when: { constellation: 2 } },
       { table: "burst", label: "Thunderous Symphony DMG", count: 2, type: BU, lunar: "lunar-charged" },
       { table: "burst", label: "Thunderous Symphony Additional DMG", count: 2, type: BU, lunar: "lunar-charged", when: { ascendantGleam: true, reaction: "lunar-charged" } },
     ],

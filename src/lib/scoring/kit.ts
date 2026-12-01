@@ -779,13 +779,14 @@ function shapeOf(s: ScoringCharacter, carry: ScoringCharacter, team: readonly Sc
   };
 }
 
-function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions: readonly Reaction[], team: readonly ScoringCharacter[], burst: number): TeamBuffStats {
+// `own`: the carry's own buffs that their damage model doesn't read (`ownHits`, #450: Flins's C2 shred), on their hits.
+function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions: readonly Reaction[], team: readonly ScoringCharacter[], burst: number, own = false): TeamBuffStats {
   const shape = shapeOf(s, carry, team);
   let byCarry = statsCache.get(s);
   if (!byCarry) statsCache.set(s, (byCarry = new WeakMap()));
   let byKey = byCarry.get(carry);
   if (!byKey) byCarry.set(carry, (byKey = new Map()));
-  const key = `${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}`;
+  const key = `${own}|${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}`;
   const cached = byKey.get(key);
   if (cached) return cached;
   const out = { ...NO_TEAM_BUFFS };
@@ -797,7 +798,9 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     // A buff for some reactions only (Lauma's flat Bloom-type DMG) adds to that reaction's damage, not the carry's
     // hits: like Reaction Bonus, buffer points score it.
     if (b.reactions || offFieldOnly(s, b)) continue;
-    const buff = applicable(b, carry, carryReactions, shape);
+    if (own && !b.ownHits) continue;
+    // Their own buff while they're on field: they are (whileOnField otherwise means teammates' hits).
+    const buff = applicable(own ? { ...b, whileOnField: undefined } : b, carry, carryReactions, shape);
     if (!buff) continue;
     const weight = (b.uptime ?? 1) * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, shape);
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
@@ -825,8 +828,9 @@ export function teamBuffStats(
   constellationStats(carry, carry, team, out);
   for (const s of team) {
     const entry = KIT[s.id];
-    if (s === carry || !entry || entry.missing || buffsAt(entry, s).length === 0) continue;
-    const part = bufferPart(s, carry, carryReactions, team, shares?.get(s) ?? 1);
+    if (!entry || entry.missing || buffsAt(entry, s).length === 0) continue;
+    if (s === carry && !buffsAt(entry, s).some((b) => b.ownHits)) continue;
+    const part = bufferPart(s, carry, carryReactions, team, shares?.get(s) ?? 1, s === carry);
     for (const k of Object.keys(NO_TEAM_BUFFS) as NumericBuff[]) out[k] += part[k];
     for (const [t, v] of Object.entries(part.byHit ?? {})) addByHit(out, t, v!.flat, v!.dmgBonus);
     for (const [r, v] of Object.entries(part.lunarAdditive ?? {}) as [Reaction, number][])
@@ -878,6 +882,7 @@ const PARTY_WIDE: Record<string, { kinds: string[]; elements?: Element[]; needs?
   // #450: Escoffier's C1 ("all nearby party members will have their Cryo DMG CRIT DMG increased"), Durin's C2 ("all
   // nearby party members gain a 50% increase to their Pyro DMG"), Citlali's C6 ("all nearby party members a 1.5% Pyro
   // and Hydro DMG Bonus" per point).
+  Columbina: { kinds: ["critDmg"], note: "C6: \"the CRIT DMG of the corresponding Elemental DMG done by all party members is increased by 80%\"" },
   Escoffier: { kinds: ["critDmg"], elements: ["Cryo"], note: "C1: \"all nearby party members will have their Cryo DMG CRIT DMG increased by 60%\"" },
   Durin: { kinds: ["dmgBonus"], elements: ["Pyro"], needs: ["vaporize", "melt", "burning", "overloaded", "swirl", "crystallize"], note: "C2: \"all nearby party members gain a 50% increase to their Pyro DMG\"" },
   Citlali: { kinds: ["dmgBonus"], elements: ["Pyro", "Hydro"], note: "C6: \"all nearby party members a 1.5% Pyro and Hydro DMG Bonus\" per Cifra point" },
@@ -930,6 +935,8 @@ export function memberBuffStats(
           !x.reactions &&
           (!x.elements || x.elements.includes(m.element)) &&
           (!x.carryElement || m.element === carry.element) &&
+          (!x.whileOnField || s === carry) && // Flins's C2: only while he's on field (#450)
+          (!x.ascendantGleam || shape0.moonsign >= 2) &&
           (!x.teamOnly || shape0.elements.every((e) => x.teamOnly!.includes(e))) &&
           (!x.carryReactions || x.carryReactions.some((r) => carry.reactions.includes(r as Reaction) && active.includes(r as Reaction))),
       );
@@ -1211,6 +1218,23 @@ export function reactionBonusesFor(
   if (!byCarry) reactionCache.set(team, (byCarry = new Map()));
   const byReaction = at(at(at(byCarry, carry, () => new Map()), exclude ?? null, () => new Map()), shares ?? null, () => new Map());
   return at(byReaction, r, () => computeReactionBonuses(r, carry, team, shares, exclude));
+}
+// CRIT on a reaction's own damage from the team's kits (#450: Mizuki's C6, Swirl at a fixed 30% / 100% and Stellar
+// Swirl +10% / +20%, while she's on field): summed CRIT Rate and CRIT DMG of the critRate/critDmg kit buffs for it.
+export function reactionCritFor(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[]): { rate: number; dmg: number } {
+  let rate = 0;
+  let dmg = 0;
+  for (const m of team) {
+    const entry = KIT[m.id];
+    if (!entry || entry.missing) continue;
+    for (const b of buffsAt(entry, m)) {
+      if ((b.kind !== "critRate" && b.kind !== "critDmg") || !b.reactions?.includes(r)) continue;
+      if (b.whileOnField && m !== carry) continue;
+      if (b.kind === "critRate") rate += b.value * (b.uptime ?? 1);
+      else dmg += b.value * (b.uptime ?? 1);
+    }
+  }
+  return { rate, dmg };
 }
 function computeReactionBonuses(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[], shares?: BurstShares, exclude?: ScoringCharacter): ReactionBonuses {
   let bonus = 0;
