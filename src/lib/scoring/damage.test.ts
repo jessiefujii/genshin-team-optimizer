@@ -888,6 +888,16 @@ describe("support gear's party effects in damage (#206)", () => {
     expect(itto("Husk of Opulent Dreams") / itto()).toBeGreaterThan(1.24);
   });
 
+  // Gorou's War Banner adds Crunch, +15% Geo DMG Bonus, only with 3 Geo characters in the party (#470). Noelle, Chiori,
+  // Diona and Kirara have no kit buffs, and every pair below has the same resonances.
+  test("Gorou's Crunch needs 3 Geo members (#470)", () => {
+    const itto = get("Arataki Itto");
+    const three = carryGets([itto, bare("Gorou"), bare("Chiori"), bare("Diona")]).dmgBonus - carryGets([itto, bare("Noelle"), bare("Chiori"), bare("Diona")]).dmgBonus;
+    const two = carryGets([itto, bare("Gorou"), bare("Diona"), bare("Kirara")]).dmgBonus - carryGets([itto, bare("Noelle"), bare("Diona"), bare("Kirara")]).dmgBonus;
+    expect(three).toBeCloseTo(0.15, 5);
+    expect(two).toBeCloseTo(0, 5);
+  });
+
   test("Xilonen shreds Geo and party Pyro/Hydro/Cryo/Electro only, not Dendro (#337)", () => {
     const xilonen = [get("Alhaitham"), get("Ineffa"), get("Xilonen"), get("Yelan")];
     const plain = [get("Alhaitham"), get("Ineffa"), get("Bennett"), get("Yelan")];

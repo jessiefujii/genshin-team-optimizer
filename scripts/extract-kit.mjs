@@ -217,10 +217,13 @@ const SPEC = {
     duration: "Duration",
     cd: "CD",
   },
+  // #470. The War Banner's buffs by Geo characters in the party: "1 Geo character: Adds "Standing Firm" - DEF Bonus. · 2
+  // Geo characters: Adds "Impregnable" - Increased resistance to interruption. · 3 Geo characters: Adds "Crunch" - Geo
+  // DMG Bonus." Crunch only from 3 Geo members (`steps.from`).
   Gorou: {
     talent: "skill",
     values: [
-      { kind: "dmgBonus", label: "Geo DMG Bonus", unit: "Geo DMG % (3 Geo members)", elements: ["Geo"] },
+      { kind: "dmgBonus", label: "Geo DMG Bonus", unit: "Geo DMG % (Crunch: 3+ Geo members)", elements: ["Geo"], steps: { count: "members", of: ["Geo"], from: 3 } },
       { kind: "defFlat", label: "DEF Increase", unit: "flat DEF", elements: ["Geo"] },
     ],
     duration: "Duration",
@@ -808,6 +811,8 @@ function readBuffs(id, spec) {
         return Number(m[1]) / 100;
       })(),
     };
+    // `steps.from` (#470): the table value only from that many members on, nothing below (Gorou's Crunch at 3 Geo).
+    const fromSteps = (v, value) => ({ count: v.steps.count, ...(v.steps.of ? { of: v.steps.of } : {}), values: [...Array(v.steps.from - 1).fill(0), value] });
     // `plus`: a passive that adds to the table value by the team's count (Illuga's passive 2, #186): every step is
     // the table value plus that step's number, and `value` is the top one, as for a text value's `steps`.
     const plusSteps = (v, base) => {
@@ -828,7 +833,7 @@ function readBuffs(id, spec) {
     };
     return spec.values.map((v) => {
       const value = round(tableValue(attrs, v.label, id) * (v.times ? tableValue(attrs, v.times, id) : 1) + added(v));
-      const steps = v.plus ? plusSteps(v, value) : null;
+      const steps = v.plus ? plusSteps(v, value) : v.steps?.from ? fromSteps(v, value) : null;
       return {
         kind: v.kind,
         value: steps ? steps.values[steps.values.length - 1] : value,
