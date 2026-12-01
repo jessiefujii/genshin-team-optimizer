@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ascendedAt, levelCap } from "@/lib/build/ascension";
 import { belowMinimum } from "@/lib/build/minimum";
 import { ELEMENTS } from "@/types/tags";
 import { control, elementChip } from "@/lib/ui/elements";
@@ -10,6 +11,17 @@ import type { BuildCatalog, PlannerCharacter } from "./types";
 import type { OwnedEntry, Roster } from "./use-roster";
 
 const WEAPONS = ["Sword", "Claymore", "Polearm", "Bow", "Catalyst"];
+
+// An ascended level (#183): 70/80 looks like 70/70 on the card otherwise. A small up chevron after the level.
+function AscendedMark({ level, ascension }: { level: number; ascension: number }) {
+  const label = `Ascended: ${level}/${levelCap(ascension)}`;
+  return (
+    <svg viewBox="0 0 8 8" width="8" height="8" className="ml-0.5 inline-block align-super" role="img" aria-label={label}>
+      <title>{label}</title>
+      <path d="M1 6 L4 2 L7 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 interface Props {
   characters: PlannerCharacter[];
@@ -151,7 +163,15 @@ export default function RosterGrid({ characters, catalog, roster, onToggle, onSe
                     className={`${owned.build ? "" : "ml-auto "}text-blue-700 hover:underline dark:text-blue-400`}
                     aria-label={`${owned.build ? "Edit" : "Add"} ${c.id} build`}
                   >
-                    {owned.build ? `Lv${owned.build.level} · Edit` : "Add build"}
+                    {owned.build ? (
+                      <>
+                        Lv{owned.build.level}
+                        {ascendedAt(owned.build.level, owned.build.ascension) && <AscendedMark level={owned.build.level} ascension={owned.build.ascension!} />}
+                        {" · Edit"}
+                      </>
+                    ) : (
+                      "Add build"
+                    )}
                   </button>
                 </div>
               )}
