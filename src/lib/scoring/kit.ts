@@ -809,7 +809,10 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     if (!buff) continue;
     const weight = (b.uptime ?? 1) * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, shape);
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
-    if (g > (best.get(kindKey(b))?.g ?? 0)) best.set(kindKey(b), { buff, weight, g });
+    // Flat DEF scores 0 points (the benchmark carry doesn't scale on DEF) but is real damage for a DEF carry, whose model
+    // reads it (#470: Gorou's Standing Firm), so it's kept with nothing to beat.
+    const floor = best.get(kindKey(b))?.g ?? (b.kind === "defFlat" ? -1 : 0);
+    if (g > floor) best.set(kindKey(b), { buff, weight, g });
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);
   byKey.set(key, out);

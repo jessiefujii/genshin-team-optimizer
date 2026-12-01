@@ -907,7 +907,7 @@ describe("support gear's party effects in damage (#206)", () => {
     expect(carryGets([get("Hu Tao"), bare("Gorou"), bare("Diona"), bare("Kirara")]).def).toBeCloseTo(kitDef, 3); // not only Geo
     const dps = (mate: string) => {
       const team = [itto, bare(mate), bare("Diona"), bare("Kirara")];
-      return carryDamage(itto, [], team)!.perSecond;
+      return carryDamage(itto, [], team, carryGets(team))!.perSecond; // with the team's buffs, as the scorer reads it
     };
     expect(dps("Gorou")).toBeGreaterThan(dps("Noelle"));
   });
