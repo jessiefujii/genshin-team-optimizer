@@ -9,7 +9,7 @@ import RosterGrid from "./roster-grid";
 import type { BuildCatalog, MemberGear, PlannerCharacter } from "./types";
 import UidImport from "./uid-import";
 import { useRoster, type Roster } from "./use-roster";
-import { useTeamSearch } from "./use-team-search";
+import { useTeamSearch, type SearchProgress } from "./use-team-search";
 import WorthBuilding from "./worth-building";
 
 function CharacterPicker({
@@ -52,6 +52,19 @@ function CharacterPicker({
     </div>
   );
 }
+
+// The search runs in up to three rounds of worker parts (use-team-search.ts). The first two find the teams: the first
+// wave fills the bar to half, the rest to full; suggestions run after the results show and fill it again.
+const STAGE_LABEL: Record<SearchProgress["stage"], string> = {
+  teams: "Searching teams",
+  rest: "Checking the other carries",
+  candidates: "Finding characters worth building",
+};
+const progressLabel = (p?: SearchProgress) => (p ? `${STAGE_LABEL[p.stage]}… ${p.done} of ${p.total} parts` : "Searching…");
+const progressShare = (p: SearchProgress) => {
+  const share = p.total ? p.done / p.total : 0;
+  return p.stage === "teams" ? share / 2 : p.stage === "rest" ? 0.5 + share / 2 : share;
+};
 
 export default function RosterPlanner({
   characters,
@@ -137,10 +150,27 @@ export default function RosterPlanner({
             Best teams
           </h2>
           <span className="text-sm text-zinc-500" aria-live="polite">
-            {search.status === "searching" && "Searching…"}
+            {search.status === "searching" && progressLabel(search.progress)}
             {search.status === "done" && `Top ${search.teams.length} · ${search.ms} ms`}
+            {search.status === "done" && search.progress && ` · ${progressLabel(search.progress)}`}
           </span>
         </div>
+        {/* A long search (about 10 s for 86 characters) shows how far it is (#469). */}
+        {search.progress && (search.status === "searching" || search.status === "done") && (
+          <div
+            className="mt-2 h-1 overflow-hidden rounded bg-zinc-200 dark:bg-zinc-800"
+            role="progressbar"
+            aria-label={progressLabel(search.progress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progressShare(search.progress) * 100)}
+          >
+            <div
+              className="h-full bg-blue-600 transition-[width] duration-300 dark:bg-blue-500"
+              style={{ width: `${Math.max(4, progressShare(search.progress) * 100)}%` }}
+            />
+          </div>
+        )}
 
         <div className="mt-3 space-y-2">
           <CharacterPicker label="Must include" options={ownedIds} selected={include} onChange={setMustInclude} />
@@ -170,7 +200,7 @@ export default function RosterPlanner({
         ) : search.status === "error" ? (
           <p className="mt-6 text-sm text-red-700 dark:text-red-400">{search.error}</p>
         ) : (
-          <div className={search.status === "searching" ? "opacity-60" : ""}>
+          <div className={search.status === "searching" && !search.partial ? "opacity-60" : ""}>
             <WorthBuilding suggestions={search.suggestions} byId={byId} />
             <ResultsList teams={search.teams} byId={byId} weapons={weapons} />
           </div>
