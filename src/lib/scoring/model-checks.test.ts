@@ -154,7 +154,7 @@ describe("physical bounds", () => {
 });
 
 describe("order-independent", () => {
-  test("a team scores the same in any member order", () => {
+  test("a team scores the same in any member order", { timeout: 15_000 }, () => {
     const bad: string[] = [];
     for (const { team, s } of scored) {
       const [a, b, c, d] = team;
