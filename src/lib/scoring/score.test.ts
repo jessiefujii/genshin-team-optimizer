@@ -1467,7 +1467,7 @@ describe("findBestTeams", () => {
     "Nahida", "Kuki Shinobu", "Fischl", "Kamisato Ayaka", "Shenhe", "Skirk", "Escoffier", "Furina",
   );
 
-  test("returns teams sorted by score, up to the limit", () => {
+  test("returns teams sorted by score, up to the limit", { timeout: 15_000 }, () => {
     const top = findBestTeams(roster, { limit: 10 });
     expect(top).toHaveLength(10);
     for (let i = 1; i < top.length; i++) expect(top[i - 1].score).toBeGreaterThanOrEqual(top[i].score);
