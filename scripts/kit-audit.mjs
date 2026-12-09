@@ -155,6 +155,38 @@ for (const id of ids) {
 const REVIEW = new Set(["Skill", "Burst", "Passive 1", "Passive 2"]);
 const UTILITY = /stamina|mini-?map|expedition|crafting|cooking|forging|dispatch|sprint|climb|swim|gliding|reveal|locat/i;
 const open = rows.filter((r) => !r.addressed && REVIEW.has(r.kind) && !UTILITY.test(r.text));
+
+// First pass (#482): sort each item by what it would change, so the review starts with damage.
+// - decided: already settled (Jessie): Candace's, Yun Jin's and Beidou's Hold shields don't count (PR #431, #481).
+// - damage: buffs, shred, conversions, infusions, stacks and quotas, extra hits, reaction changes.
+// - survival / Energy: heals, shields, HP, Energy and particles (#417, #418 and #208 own these).
+// - no damage effect: cooldowns, durations, charges, movement, CC, interruption, timers.
+const DECIDED = [
+  { ids: ["Candace", "Yun Jin", "Beidou"], re: /shield|absorb|hold cd|charged up|charge level|level 1|level 2|holding|block/i, why: "Hold shield doesn't count (PR #431, #481)" },
+];
+const DAMAGE = /dmg bonus|increase[sd]? .*dmg|dmg .*increase|atk|crit|elemental mastery|\bem\b|\bres\b|res decrease|def (?:ignore|decrease|shred)|ignores? .*def|infus|convert|base dmg|elevat|reaction dmg|additional dmg|bonus dmg|deals? .*dmg|dmg dealt|dmg$|stack|quota|trigger|aura|swirl|bloom|lunar|stellar|nightsoul|moonsign|hexerei|secret rite|radiance|vaporize|melt|electro-charged|crystallize|freeze|shatter|superconduct|overload|burning|quicken|aggravate|spread|hyperbloom|burgeon/i;
+// Modifiers to anyone's damage (the #481 kind): buffs, shred, infusions, conversions, caps. Everything else in DAMAGE is
+// the character's own hits and reactions ("hits"), which their damage profile may already count by table.
+const BUFF = /dmg bonus|increase[sd]? .*(?:dmg|atk|crit|mastery|def\b)|(?:dmg|atk|crit|mastery) .*increase|res decrease|decrease[sd]? .*res\b|def (?:ignore|decrease)|ignores? .*def|infus|convert|base dmg|elevat|reaction dmg|additional dmg|bonus dmg|quota|party members|nearby (?:party|active)|active character|teammates?/i;
+const SURVIVAL = /heal|hp|shield|absorption|regenerat|energy|particle|dmg reduction|resistance to interruption|revive|bond of life/i;
+const NO_DAMAGE = /(?:^|\b)cd\b|cooldown|duration|charges?\b|stamina|interrupt|launch|pull|taunt|movement|move speed|sprint|dash|jump|plunge|range|aim|mark(?:ed)?\b|timer|seconds?\b|\bs\b|once every|can be used|lasts?/i;
+function category(r) {
+  const d = DECIDED.find((x) => x.ids.includes(r.id) && x.re.test(r.text));
+  if (d) return { cat: "decided", why: d.why };
+  if (BUFF.test(r.text)) return { cat: "damage" };
+  if (DAMAGE.test(r.text) && !(r.type === "table" && SURVIVAL.test(r.text))) return { cat: "hits" };
+  if (SURVIVAL.test(r.text)) return { cat: "survival" };
+  if (NO_DAMAGE.test(r.text) || r.type === "table") return { cat: "none" };
+  return { cat: "damage" }; // unsure: kept for review
+}
+for (const r of open) Object.assign(r, category(r));
+const CATS = [
+  ["damage", "Buffs, shred, infusions and caps: review first"],
+  ["hits", "Own hits and reactions (may already be counted by table)"],
+  ["survival", "Survival or Energy (#417, #418, #208)"],
+  ["decided", "Already decided"],
+  ["none", "No damage effect (cooldowns, durations, movement)"],
+];
 const appendix = {};
 for (const r of rows.filter((r) => !r.addressed && !REVIEW.has(r.kind))) appendix[r.kind] = (appendix[r.kind] ?? 0) + 1;
 const byKind = {};
@@ -165,31 +197,36 @@ for (const r of open) (byChar[r.id] ??= []).push(r);
 if (!existsSync(new URL("../.compare/", import.meta.url))) mkdirSync(new URL("../.compare/", import.meta.url));
 writeFileSync(new URL("../.compare/kit-audit.json", import.meta.url), JSON.stringify({ generated: new Date().toISOString(), rows }, null, 2) + "\n");
 
+const section = (cat, title) => {
+  const rs = open.filter((r) => r.cat === cat);
+  const by = {};
+  for (const r of rs) (by[r.id] ??= []).push(r);
+  return [
+    `## ${title} (${rs.length})`,
+    "",
+    ...Object.entries(by)
+      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .flatMap(([id, list]) => [
+        `### ${id} (${list.length})`,
+        "",
+        ...list.map((r) => `- **${r.kind}** ${r.name}${r.type === "table" ? ` — table label "${r.text}"` : `: ${r.text}`}${r.why ? ` _(${r.why})_` : ""}`),
+        "",
+      ]),
+  ];
+};
 const md = [
   "# Kit audit (#482)",
   "",
-  `${ids.length} characters, ${rows.length} numeric sentences and table labels. For review: ${open.length} from Skill, Burst and Passives 1-2 not quoted anywhere in the repo (utility lines left out).`,
+  `${ids.length} characters, ${rows.length} numeric (or infusion) sentences and table labels. For review: ${open.length} from Skill, Burst and Passives 1-2 that the character's own entries don't quote (utility lines left out).`,
   `Not in the review (counts only): ${Object.entries(appendix).map(([k, n]) => `${k} ${n}`).join(", ")}. Constellations are #450 and #473.`,
-  "Heuristic: unaddressed = no run of its words appears in extract-kit.mjs, kit-overrides.json, effects.json, tags.json, kit.json or particles.json.",
   "",
-  "## Unaddressed by kind",
+  "First pass, by keyword (a sorting aid, not a verdict):",
   "",
-  "| Kind | Count |",
-  "|---|---|",
-  ...Object.entries(byKind)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, n]) => `| ${k} | ${n} |`),
+  "| Group | Items | Characters |",
+  "|---|---|---|",
+  ...CATS.map(([c, t]) => `| ${t} | ${open.filter((r) => r.cat === c).length} | ${new Set(open.filter((r) => r.cat === c).map((r) => r.id)).size} |`),
   "",
-  "## By character",
-  "",
-  ...Object.entries(byChar)
-    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-    .flatMap(([id, rs]) => [
-      `### ${id} (${rs.length})`,
-      "",
-      ...rs.map((r) => `- **${r.kind}** ${r.name}${r.type === "table" ? ` — table label "${r.text}"` : `: ${r.text}`}`),
-      "",
-    ]),
+  ...CATS.flatMap(([c, t]) => section(c, t)),
 ].join("\n");
 writeFileSync(new URL("../.compare/kit-audit.md", import.meta.url), md);
-console.log(`${ids.length} characters, ${rows.length} rows, ${open.length} to review. By kind: ${JSON.stringify(byKind)}; ${Object.keys(byChar).length} characters`);
+console.log(`${ids.length} characters, ${rows.length} rows, ${open.length} to review: ${CATS.map(([c]) => `${c} ${open.filter((r) => r.cat === c).length}`).join(", ")}`);
