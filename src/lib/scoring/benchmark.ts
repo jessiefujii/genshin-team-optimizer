@@ -1,3 +1,5 @@
+import kitJson from "../../../data/kit.json";
+
 // Turns a kit value into the extra damage a benchmark carry gets, and that into points (#63, #68).
 // The benchmark is a rough level 90 carry with a typical build; it only has to rank values against
 // each other, not predict real damage.
@@ -39,8 +41,11 @@ export const BENCHMARK = {
 // sands replaces the scale-stat sands (KQM guides recommend ER sands for high-requirement supports like Xiangling and
 // Xingqiu; a rule, not each guide's call: flagged for Jessie). Weapon ER substats are left out, as all weapon substats.
 // Their level 90 ascension stat is added (Jessie, #166, genshin-db); an elemental DMG ascension stat counts only for
-// their own element. Base ATK adds the benchmark weapon's (BENCHMARK.buffer.weaponBaseAtk, an estimate); weapon
-// substats are left out.
+// their own element. Their guide weapon (kit.json benchmarkWeapons, #412) brings its level 90 base ATK and substat:
+// an ER substat counts toward the ER requirement before any ER roll, CRIT, ATK%/HP%/DEF% and EM land on their stat. An
+// EM build is KQMS's 678 EM from artifacts (3 EM main stats and 6 rolls, #158) plus their weapon's EM, in place of
+// #158's 800, which assumed an EM weapon for the rest. Without a guide weapon: base ATK adds
+// BENCHMARK.buffer.weaponBaseAtk (an estimate), no substat, and an EM build keeps 800.
 const KQMS = {
   roll: { hp: 253.94, hpPct: 0.0496, atk: 16.54, atkPct: 0.0496, def: 19.68, defPct: 0.062, em: 19.82, er: 0.0551, critRate: 0.0331, critDmg: 0.0662 },
   main: { hp: 4780, atk: 311, hpPct: 0.466, atkPct: 0.466, defPct: 0.583, em: 186.5, er: 0.518, elementalDmg: 0.466, critRate: 0.311 },
@@ -48,6 +53,21 @@ const KQMS = {
   distributed: 20,
 };
 export type ScaleStat = "atk" | "hp" | "def" | "em";
+
+// A character's guide weapon at level 90 (#412): base ATK and substat (a fraction; EM flat), from genshin-db via
+// `npm run kit`. undefined when kit.json names none for them.
+export interface BenchmarkWeapon {
+  baseAtk: number;
+  substat: { stat: "critRate" | "critDmg" | "er" | "em" | "atkPct" | "hpPct" | "defPct" | "physicalDmg"; value: number };
+}
+const WEAPONS = (kitJson as unknown as { benchmarkWeapons: Record<string, Partial<BenchmarkWeapon>> }).benchmarkWeapons;
+export function benchmarkWeapon(id: string): BenchmarkWeapon | undefined {
+  const w = WEAPONS[id];
+  return w?.baseAtk !== undefined && w.substat ? { baseAtk: w.baseAtk, substat: w.substat } : undefined;
+}
+// Base ATK of a benchmark build: the character's level 90 base plus their guide weapon's, else the estimate.
+export const benchmarkBaseAtk = (id: string, characterAtk: number) =>
+  characterAtk + (benchmarkWeapon(id)?.baseAtk ?? BENCHMARK.buffer.weaponBaseAtk);
 export type Substat = keyof typeof KQMS.roll;
 export interface SubDpsStats {
   atk: number;
@@ -126,31 +146,41 @@ export function distributeRolls(
 }
 
 // `erUntil`: the ER requirement (1.8 = 180%) when their KQM priority puts ER first (#173).
-export function subDpsBenchmark(base: SubDpsBase, scale: ScaleStat, order?: SubDpsPriority, element?: string, erUntil?: number): SubDpsStats {
+export function subDpsBenchmark(
+  base: SubDpsBase,
+  scale: ScaleStat,
+  order?: SubDpsPriority,
+  element?: string,
+  erUntil?: number,
+  weapon?: BenchmarkWeapon,
+): SubDpsStats {
   const { roll, main, fixed } = KQMS;
   const asc = base.ascension;
   const ascOf = (prop: string) => (asc?.stat === prop ? asc.value : 0);
-  // ER before distributed rolls: base 100%, the 2 fixed rolls, their ascension stat (Venti, Kaeya, Alyosha).
-  const erBase = 1 + fixed * roll.er + ascOf("FIGHT_PROP_CHARGE_EFFICIENCY");
+  const wpn = (stat: BenchmarkWeapon["substat"]["stat"]) => (weapon?.substat.stat === stat ? weapon.substat.value : 0);
+  // ER before distributed rolls: base 100%, the 2 fixed rolls, their ascension stat (Venti, Kaeya, Alyosha) and their
+  // weapon's ER substat (Favonius weapons, #412).
+  const erBase = 1 + fixed * roll.er + ascOf("FIGHT_PROP_CHARGE_EFFICIENCY") + wpn("er");
   const rollsFor = (need: number) => Math.max(0, Math.ceil((need - erBase) / roll.er - 1e-9));
   const erSands = erUntil !== undefined && rollsFor(erUntil) > 10;
   const erRolls = erUntil === undefined ? 0 : erSands ? rollsFor(erUntil - main.er) : rollsFor(erUntil);
   const sandsOf = (stat: ScaleStat) => !erSands && scale === stat;
   const pctOf = (stat: "hp" | "atk" | "def", rolls: number) =>
-    1 + (sandsOf(stat) ? main[`${stat}Pct`] : 0) + (fixed + rolls) * roll[`${stat}Pct`] + ascOf(PCT_PROP[stat]);
+    1 + (sandsOf(stat) ? main[`${stat}Pct`] : 0) + (fixed + rolls) * roll[`${stat}Pct`] + ascOf(PCT_PROP[stat]) + wpn(`${stat}Pct`);
   const hpWith = (hpPctRolls: number) => base.hp * pctOf("hp", hpPctRolls) + main.hp + fixed * roll.hp;
-  const emWith = (emRolls: number) => (fixed + emRolls) * roll.em + ascOf("FIGHT_PROP_ELEMENT_MASTERY");
+  const emWith = (emRolls: number) => (fixed + emRolls) * roll.em + ascOf("FIGHT_PROP_ELEMENT_MASTERY") + wpn("em");
   const r = distributeRolls(scale, order, hpWith, erRolls, erSands, emWith);
-  const baseAtk = base.atk + BENCHMARK.buffer.weaponBaseAtk;
-  // EM build: 800 EM (#158); with an ER sands, one EM main stat less.
-  const em = (scale === "em" ? 800 - (erSands ? main.em : 0) : (fixed + r.em) * roll.em) + ascOf("FIGHT_PROP_ELEMENT_MASTERY");
+  const baseAtk = base.atk + (weapon?.baseAtk ?? BENCHMARK.buffer.weaponBaseAtk);
+  // EM build (#158): KQMS's artifact EM plus the weapon's (#412), else 800; with an ER sands, one EM main stat less.
+  const emBuild = weapon ? 3 * main.em + 6 * roll.em + wpn("em") : 800;
+  const em = (scale === "em" ? emBuild - (erSands ? main.em : 0) : (fixed + r.em) * roll.em + wpn("em")) + ascOf("FIGHT_PROP_ELEMENT_MASTERY");
   return {
     atk: baseAtk * pctOf("atk", r.atkPct) + main.atk + (fixed + r.atk) * roll.atk,
     hp: base.hp * pctOf("hp", r.hpPct) + main.hp + (fixed + r.hp) * roll.hp,
     def: base.def * pctOf("def", r.defPct) + (fixed + r.def) * roll.def,
     em,
-    critRate: 0.05 + (scale === "em" ? 0 : main.critRate) + (fixed + r.critRate) * roll.critRate + ascOf("FIGHT_PROP_CRITICAL"),
-    critDmg: 0.5 + (fixed + r.critDmg) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT"),
+    critRate: 0.05 + (scale === "em" ? 0 : main.critRate) + (fixed + r.critRate) * roll.critRate + ascOf("FIGHT_PROP_CRITICAL") + wpn("critRate"),
+    critDmg: 0.5 + (fixed + r.critDmg) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT") + wpn("critDmg"),
     dmgBonus: (scale === "em" ? 0 : main.elementalDmg) + (element ? ascOf(ELEMENT_DMG_PROP[element]) : 0),
     er: erBase + r.er * roll.er + (erSands ? main.er : 0),
   };

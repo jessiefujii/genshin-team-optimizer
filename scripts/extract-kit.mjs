@@ -5157,11 +5157,28 @@ const benchmarkWeapons = {
   "Traveler (Electro)": { weapon: "Favonius Sword", refinement: 1, source: gbOn("2026-10-29", "traveler_electro", "ENERGY SUPPORT build weapons: Favonius Sword (1st)") },
   "Traveler (Geo)": { weapon: "Wolf-Fang", refinement: 1, source: gbOn("2026-10-29", "traveler_geo", "GEO DPS Build weapons: Wolf-Fang, the first non-5-star (9th)") },
 };
+// A benchmark weapon's level 90 (ascended) base ATK and substat (#412), for builds without one: genshin-db's
+// weapon stats; the substat is a fraction (EM flat), keyed as the benchmark builds read it.
+const WEAPON_SUBSTAT = {
+  FIGHT_PROP_CRITICAL: "critRate",
+  FIGHT_PROP_CRITICAL_HURT: "critDmg",
+  FIGHT_PROP_CHARGE_EFFICIENCY: "er",
+  FIGHT_PROP_ELEMENT_MASTERY: "em",
+  FIGHT_PROP_ATTACK_PERCENT: "atkPct",
+  FIGHT_PROP_HP_PERCENT: "hpPct",
+  FIGHT_PROP_DEFENSE_PERCENT: "defPct",
+  FIGHT_PROP_PHYSICAL_ADD_HURT: "physicalDmg",
+};
 for (const [id, b] of Object.entries(benchmarkWeapons)) {
   const w = genshindb.weapons(b.weapon);
   if (!w || w.name !== b.weapon) throw new Error(`${id}: benchmark weapon ${b.weapon} isn't in genshin-db`);
   if (Number(w.rarity) >= 5) throw new Error(`${id}: benchmark weapon ${b.weapon} is ${w.rarity}-star`);
   if (!tags.some((c) => c.id === id)) throw new Error(`${id}: a benchmark weapon for a character not in tags.json`);
+  const s = w.stats(90, "+");
+  const stat = WEAPON_SUBSTAT[w.mainStatType];
+  if (!stat) throw new Error(`${id}: benchmark weapon ${b.weapon} has substat ${w.mainStatType}, not read`);
+  b.baseAtk = Math.round(s.attack * 10) / 10;
+  b.substat = { stat, value: Math.round(s.specialized * 10000) / 10000 };
 }
 for (const [id, options] of Object.entries(benchmarkSets)) {
   for (const b of options) if (!sets[b.set]) throw new Error(`${id}: benchmark set ${b.set} isn't in SETS`);
@@ -5726,7 +5743,7 @@ writeFileSync(
       lunarBase,
       sets,
       benchmarkSets,
-      benchmarkWeapons: Object.fromEntries(Object.entries(benchmarkWeapons).map(([id, { weapon, refinement, source }]) => [id, { weapon, refinement, source }])),
+      benchmarkWeapons: Object.fromEntries(Object.entries(benchmarkWeapons).map(([id, { weapon, refinement, baseAtk, substat, source }]) => [id, { weapon, refinement, baseAtk, substat, source }])),
       holderStates,
       weapons,
       subDps,

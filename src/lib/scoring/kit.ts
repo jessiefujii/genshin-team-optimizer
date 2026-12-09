@@ -3,7 +3,7 @@
 // build; it only has to rank buffs against each other, not predict real damage.
 import kitJson from "../../../data/kit.json";
 import type { Element, Reaction } from "../../types/tags";
-import { BENCHMARK, critGain, defShredGain, dmgBonusGain, emGain, resShredGain } from "./benchmark";
+import { BENCHMARK, benchmarkBaseAtk, critGain, defShredGain, dmgBonusGain, emGain, resShredGain } from "./benchmark";
 import { canTrigger, INDIRECT_DAMAGE, reactionElements, reactionShare, TRANSFORMATIVE } from "./reactions";
 import type { ScoringCharacter } from "./types";
 
@@ -281,11 +281,11 @@ export const FIGHTING_SPIRIT_MIN = FIGHTING_SPIRIT.burstMin;
 const plunges = (c: ScoringCharacter) => c.rotation.actions.some((a) => /plunge/i.test(a) || /(^|\s)[A-Z]*P(\s|$)/.test(a));
 
 // Base ATK (character + weapon), which ATK % buffs are a percent of (#80): the build's when it has one, else
-// the character's level 90 base plus a benchmark weapon (or the benchmark carry's, for a carry not in kit.json).
+// the character's level 90 base plus their guide weapon's (#412; or the benchmark carry's, for a carry not in kit.json).
 export function baseAtkOf(m: ScoringCharacter): number {
   if (m.stats?.baseAtk) return m.stats.baseAtk;
   const base = KIT[m.id]?.base;
-  return base ? base.atk + BENCHMARK.buffer.weaponBaseAtk : BENCHMARK.carryBaseAtk;
+  return base ? benchmarkBaseAtk(m.id, base.atk) : BENCHMARK.carryBaseAtk;
 }
 
 // What +pct ATK % is worth to the carry: a percent of their base ATK, against their total ATK.
@@ -308,7 +308,7 @@ const setDefPct = (s: ScoringCharacter) => setsOf(s, []).reduce((a, { set, piece
 function bufferStats(s: ScoringCharacter, base: KitCharacter["base"], buildFor: KitCharacter["buildFor"], partyEm = 0) {
   const b = BENCHMARK.buffer;
   return {
-    baseAtk: s.stats?.baseAtk ?? (base?.atk ?? 0) + b.weaponBaseAtk,
+    baseAtk: s.stats?.baseAtk ?? (base ? benchmarkBaseAtk(s.id, base.atk) : b.weaponBaseAtk), // guide weapon's base ATK (#412)
     atk: s.stats?.atk ?? buildFor?.atk ?? b.atk,
     hp: s.stats?.hp ?? b.hp,
     def: (s.stats?.def ?? b.def) + setDefPct(s) * (base?.def ?? 0),

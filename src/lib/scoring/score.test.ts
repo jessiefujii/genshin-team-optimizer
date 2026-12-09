@@ -916,23 +916,28 @@ describe("sub-DPS (#96)", () => {
 
   test("a sub-DPS without a build gets a KQM Standards build for the stat they scale on (#158, #164-#167)", () => {
     const stats = (id: string) => subDpsStats(byId.get(id)!)!;
-    // Ineffa scales on ATK: level 90 base 330 + the 500 benchmark weapon, ATK% sands + the 2 fixed ATK% rolls, plume,
-    // 2 ATK rolls. KQM: "ER (until requirement)* > CRIT > ATK% > EM": 8 ER rolls reach her 150% (#173), CRIT takes the rest.
+    // Ineffa scales on ATK: level 90 base 330 + her guide weapon Deathmatch's 454.4 (#412), ATK% sands + the 2 fixed
+    // ATK% rolls, plume, 2 ATK rolls. KQM: "ER (until requirement)* > CRIT > ATK% > EM": 8 ER rolls reach her 150%
+    // (#173), CRIT takes the rest.
     const ineffa = stats("Ineffa");
     expect(ineffa.er).toBeCloseTo(1 + 10 * 0.0551, 3);
-    expect(ineffa.atk).toBeCloseTo(830 * (1 + 0.466 + 2 * 0.0496) + 311 + 2 * 16.54, 0);
+    expect(ineffa.atk).toBeCloseTo(784.4 * (1 + 0.466 + 2 * 0.0496) + 311 + 2 * 16.54, 0);
     expect(ineffa.em).toBeCloseTo(2 * 19.82, 1); // only the 2 fixed EM rolls
-    // CRIT Rate circlet, 2 fixed + 6 rolls, and her level 90 ascension stat, CRIT Rate 24.2% (#166).
-    expect(ineffa.critRate).toBeCloseTo(0.05 + 0.311 + 8 * 0.0331 + 0.242, 3);
+    // CRIT Rate circlet, 2 fixed + 6 rolls, her level 90 ascension stat, CRIT Rate 24.2% (#166), and Deathmatch's
+    // CRIT Rate substat, 36.75% (#412).
+    expect(ineffa.critRate).toBeCloseTo(0.05 + 0.311 + 8 * 0.0331 + 0.242 + 0.3675, 3);
     expect(ineffa.critDmg).toBeCloseTo(0.5 + 8 * 0.0662, 3); // 2 fixed + 6 rolls
     // Columbina scales on HP; after 8 ER rolls, KQM "CRIT = HP%" spreads the other 12: HP% 4, CRIT Rate 4, CRIT DMG 4.
     expect(stats("Columbina").hp).toBeCloseTo(14695 * (1 + 0.466 + 6 * 0.0496) + 4780 + 2 * 253.94, 0);
-    // A 200% requirement is out of reach with 10 ER rolls: ER sands (51.8%) and 7 rolls (Xingqiu, #173).
-    expect(stats("Xingqiu").er).toBeCloseTo(1 + 0.518 + 9 * 0.0551, 3);
+    // Xingqiu's 200%: his Favonius Sword's 61.25% ER (#412) and 6 rolls reach it, without the ER sands (#173) he needed
+    // with no weapon substat.
+    expect(stats("Xingqiu").er).toBeCloseTo(1 + 0.6125 + 8 * 0.0551, 3);
     // No ER in the KQM priority: only the 2 fixed rolls (Chiori: "CRIT > DEF% > ATK%").
     expect(stats("Chiori").er).toBeCloseTo(1 + 2 * 0.0551, 3);
-    // Nahida is hand-tagged EM first (#167): EM sands, goblet and circlet, EM 800 (Jessie) + her 115.2 EM ascension stat.
-    expect(stats("Nahida")).toMatchObject({ em: 915.2, dmgBonus: 0 });
+    // Nahida is hand-tagged EM first (#167): EM sands, goblet and circlet and 6 EM rolls (KQMS, #158), her Sacrificial
+    // Fragments' 220.5 EM (#412) and her 115.2 EM ascension stat.
+    expect(stats("Nahida").em).toBeCloseTo(3 * 186.5 + 6 * 19.82 + 220.512 + 115.2, 1);
+    expect(stats("Nahida").dmgBonus).toBe(0);
     // Albedo's Geo DMG ascension stat adds to the Geo goblet.
     expect(stats("Albedo").dmgBonus).toBeCloseTo(0.466 + 0.288, 3);
     // A build always wins over the benchmark.
