@@ -48,7 +48,7 @@ export const BENCHMARK = {
 // BENCHMARK.buffer.weaponBaseAtk (an estimate), no substat, and an EM build keeps 800.
 const KQMS = {
   roll: { hp: 253.94, hpPct: 0.0496, atk: 16.54, atkPct: 0.0496, def: 19.68, defPct: 0.062, em: 19.82, er: 0.0551, critRate: 0.0331, critDmg: 0.0662 },
-  main: { hp: 4780, atk: 311, hpPct: 0.466, atkPct: 0.466, defPct: 0.583, em: 186.5, er: 0.518, elementalDmg: 0.466, critRate: 0.311 },
+  main: { hp: 4780, atk: 311, hpPct: 0.466, atkPct: 0.466, defPct: 0.583, em: 186.5, er: 0.518, elementalDmg: 0.466, physicalDmg: 0.583, critRate: 0.311, critDmg: 0.622 },
   fixed: 2, // rolls of every substat type
   distributed: 20,
 };
@@ -115,11 +115,12 @@ export function distributeRolls(
   erRolls = 0,
   erSands = false,
   emWith?: (emRolls: number) => number,
+  mainStats?: Substat[], // the substat-type main stats, when the build names them (a carry's guide, #412)
 ): Record<Substat, number> {
   const rolls: Record<Substat, number> = { hp: 0, hpPct: 0, atk: 0, atkPct: 0, def: 0, defPct: 0, em: 0, er: 0, critRate: 0, critDmg: 0 };
   // Substat-type main stats: flower HP, plume ATK, then sands and circlet (EM build: sands, goblet and circlet EM).
   const sands: Substat = erSands ? "er" : scale === "em" ? "em" : (`${scale}Pct` as Substat);
-  const mains: Substat[] = scale === "em" ? ["hp", "atk", sands, "em", "em"] : ["hp", "atk", sands, "critRate"];
+  const mains: Substat[] = mainStats ?? (scale === "em" ? ["hp", "atk", sands, "em", "em"] : ["hp", "atk", sands, "critRate"]);
   const cap = (s: Substat) => 2 * (5 - mains.filter((m) => m === s).length);
   let left = KQMS.distributed;
   const fill = (group: Substat[], stopHpAt?: number, stopEmAt?: number) => {
@@ -183,6 +184,76 @@ export function subDpsBenchmark(
     critDmg: 0.5 + (fixed + r.critDmg) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT") + wpn("critDmg"),
     dmgBonus: (scale === "em" ? 0 : main.elementalDmg) + (element ? ascOf(ELEMENT_DMG_PROP[element]) : 0),
     er: erBase + r.er * roll.er + (erSands ? main.er : 0),
+  };
+}
+
+// A carry's benchmark build without a build (#412): KQM Standards rolls as subDpsBenchmark's, on the main stats and
+// stat priority of their KQM quick guide (data/carry-builds.json), with their guide weapon and level 90 ascension
+// stat, in place of the fixed benchmark carry (BENCHMARK.carry*). A 2pc set bonus to their element (+15%, as
+// BENCHMARK.carryDmgBonus assumed: the sets data leaves plain 2pc DMG bonuses out) or to Physical (+25%) is added.
+export interface CarryMain {
+  sands: "atkPct" | "hpPct" | "defPct" | "em" | "er";
+  goblet: "element" | "physical" | "atkPct" | "hpPct" | "defPct" | "em";
+  circlet: "crit" | "em";
+}
+export interface CarryBenchmarkStats extends Required<SubDpsStats> {
+  baseAtk: number;
+  physicalDmgBonus: number;
+  circlet: "critRate" | "critDmg" | "em"; // the circlet's main stat (expectedCrit's set swap, #279, needs a CRIT Rate one)
+}
+export const CARRY_SET_2PC = { element: 0.15, physical: 0.25 };
+// A "crit" circlet is CRIT Rate or CRIT DMG, whichever gives the higher expected crit (1 + min(CRIT Rate, 1) x CRIT DMG):
+// the guides list both, and a CRIT Rate circlet on a carry whose weapon and rolls pass 100% is wasted.
+export function carryBenchmark(
+  base: SubDpsBase,
+  mainStat: CarryMain,
+  order: SubDpsPriority | undefined,
+  element: string | undefined,
+  erUntil: number | undefined,
+  weapon?: BenchmarkWeapon,
+): CarryBenchmarkStats {
+  if (mainStat.circlet === "em") return buildCarry(base, mainStat, "em", order, element, erUntil, weapon);
+  const [rate, dmg] = (["critRate", "critDmg"] as const).map((c) => buildCarry(base, mainStat, c, order, element, erUntil, weapon));
+  const crit = (b: CarryBenchmarkStats) => 1 + Math.min(b.critRate, 1) * b.critDmg;
+  return crit(dmg) > crit(rate) ? dmg : rate;
+}
+
+function buildCarry(
+  base: SubDpsBase,
+  mainStat: CarryMain,
+  circlet: "critRate" | "critDmg" | "em",
+  order: SubDpsPriority | undefined,
+  element: string | undefined,
+  erUntil: number | undefined,
+  weapon?: BenchmarkWeapon,
+): CarryBenchmarkStats {
+  const { roll, main, fixed } = KQMS;
+  const asc = base.ascension;
+  const ascOf = (prop: string) => (asc?.stat === prop ? asc.value : 0);
+  const wpn = (stat: BenchmarkWeapon["substat"]["stat"]) => (weapon?.substat.stat === stat ? weapon.substat.value : 0);
+  const mains: Substat[] = ["hp", "atk", mainStat.sands, ...(mainStat.goblet === "element" || mainStat.goblet === "physical" ? [] : [mainStat.goblet]), circlet];
+  const mainsOf = (stat: Substat) => mains.slice(2).filter((m) => m === stat).length;
+  const erBase = 1 + fixed * roll.er + ascOf("FIGHT_PROP_CHARGE_EFFICIENCY") + wpn("er") + mainsOf("er") * main.er;
+  const erRolls = erUntil === undefined ? 0 : Math.max(0, Math.ceil((erUntil - erBase) / roll.er - 1e-9));
+  const pctOf = (stat: "hp" | "atk" | "def", rolls: number) =>
+    1 + mainsOf(`${stat}Pct`) * main[`${stat}Pct`] + (fixed + rolls) * roll[`${stat}Pct`] + ascOf(PCT_PROP[stat]) + wpn(`${stat}Pct`);
+  const hpWith = (hpPctRolls: number) => base.hp * pctOf("hp", hpPctRolls) + main.hp + fixed * roll.hp;
+  const emOf = (emRolls: number) => mainsOf("em") * main.em + (fixed + emRolls) * roll.em + wpn("em") + ascOf("FIGHT_PROP_ELEMENT_MASTERY");
+  const r = distributeRolls("atk", order, hpWith, erRolls, false, emOf, mains);
+  const baseAtk = base.atk + (weapon?.baseAtk ?? BENCHMARK.buffer.weaponBaseAtk);
+  const physical = mainStat.goblet === "physical";
+  return {
+    baseAtk,
+    atk: baseAtk * pctOf("atk", r.atkPct) + main.atk + (fixed + r.atk) * roll.atk,
+    hp: base.hp * pctOf("hp", r.hpPct) + main.hp + (fixed + r.hp) * roll.hp,
+    def: base.def * pctOf("def", r.defPct) + (fixed + r.def) * roll.def,
+    em: emOf(r.em),
+    critRate: 0.05 + mainsOf("critRate") * main.critRate + (fixed + r.critRate) * roll.critRate + ascOf("FIGHT_PROP_CRITICAL") + wpn("critRate"),
+    critDmg: 0.5 + mainsOf("critDmg") * main.critDmg + (fixed + r.critDmg) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT") + wpn("critDmg"),
+    circlet,
+    dmgBonus: physical ? 0 : (mainStat.goblet === "element" ? main.elementalDmg : 0) + CARRY_SET_2PC.element + (element ? ascOf(ELEMENT_DMG_PROP[element]) : 0),
+    physicalDmgBonus: physical ? main.physicalDmg + CARRY_SET_2PC.physical + wpn("physicalDmg") + ascOf("FIGHT_PROP_PHYSICAL_ADD_HURT") : 0,
+    er: erBase + r.er * roll.er,
   };
 }
 

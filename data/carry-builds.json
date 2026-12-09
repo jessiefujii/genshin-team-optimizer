@@ -1,0 +1,1072 @@
+{
+  "note": "Benchmark carries' builds without a build (#412): the KeqingMains quick guide's stat priority and main stats, accessed 2026-12-09. priority = groups in order (a group of several stats is a tie, filled one roll at a time); ER (until requirement) is not a group: a quote that starts with ER fills ER rolls first, to the carry's erTarget (#173). main = the first-listed Sands, Goblet and Circlet: element = their element's DMG Bonus goblet, crit = a CRIT Rate circlet. build = the guide's build used, where it lists several (the one the model plays). Vesna has no KQM guide yet: hers is Game8's (read in Chrome 2026-12-09; ATK% sands and goblet for her Stellar-Swirl).",
+  "characters": {
+    "Alhaitham": {
+      "priority": [
+        [
+          "em"
+        ],
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > 200–300 EM > CRIT > EM > ATK%",
+      "source": "https://keqingmains.com/q/alhaitham-quickguide/",
+      "version": "4.7",
+      "emUntil": 250
+    },
+    "Aloy": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT > EM > ATK%",
+      "source": "https://keqingmains.com/q/aloy-quickguide/",
+      "version": "4.5",
+      "build": "Reverse Melt"
+    },
+    "Arataki Itto": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "defPct"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "defPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > DEF% > ATK%",
+      "source": "https://keqingmains.com/q/itto-quickguide/",
+      "version": "5.6"
+    },
+    "Arlecchino": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% ≥ EM (Vaporize)",
+      "source": "https://keqingmains.com/q/arlecchino-quickguide/",
+      "version": "Luna VIII"
+    },
+    "Chasca": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "atkPct",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% > EM > ER%",
+      "source": "https://keqingmains.com/q/chasca-quickguide/",
+      "version": "5.8"
+    },
+    "Clorinde": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT >> ATK% >> (EM) ≥ Flat ATK",
+      "source": "https://keqingmains.com/q/clorinde-quickguide/",
+      "version": "5.7"
+    },
+    "Cyno": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > EM > ATK%",
+      "source": "https://keqingmains.com/q/cyno-quickguide/",
+      "version": "4.2"
+    },
+    "Diluc": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em",
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > EM = ATK%",
+      "source": "https://keqingmains.com/q/diluc-quickguide/",
+      "version": "3.6",
+      "build": "Vaporize / Melt"
+    },
+    "Eula": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "physical",
+        "circlet": "crit"
+      },
+      "quote": "ER until requirement > CRIT > ATK% > Flat ATK",
+      "source": "https://keqingmains.com/q/eula-quickguide/",
+      "version": "3.8"
+    },
+    "Flins": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "atkPct",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK% > EM > Flat ATK",
+      "source": "https://keqingmains.com/q/flins-quickguide/",
+      "version": "Luna VI"
+    },
+    "Freminet": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK% ≥ EM",
+      "source": "https://keqingmains.com/q/freminet-quickguide/",
+      "version": "Luna III"
+    },
+    "Gaming": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT > EM > ATK%",
+      "source": "https://keqingmains.com/q/gaming-quickguide/",
+      "version": "7.1"
+    },
+    "Ganyu": {
+      "priority": [
+        [
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "critRate"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT DMG ≥ ATK% > CRIT Rate",
+      "source": "https://keqingmains.com/q/ganyu-quickguide/",
+      "version": "Luna IV",
+      "build": "Freeze / Support"
+    },
+    "Hu Tao": {
+      "priority": [
+        [
+          "em"
+        ],
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "hpPct"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "hp",
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "EM to ~100 > CRIT > EM to 200-300 > HP% > ATK% > Flat HP = Flat ATK > ER",
+      "source": "https://keqingmains.com/q/hu-tao-quickguide/",
+      "version": "3.3",
+      "emUntil": 100
+    },
+    "Kamisato Ayaka": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/ayaka-quickguide/",
+      "version": "5.8"
+    },
+    "Kamisato Ayato": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "hpPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK% > HP%",
+      "source": "https://keqingmains.com/q/ayato-quickguide/",
+      "version": "Luna I"
+    },
+    "Kaveh": {
+      "priority": [
+        [
+          "critRate"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "critRate",
+          "critDmg"
+        ]
+      ],
+      "main": {
+        "sands": "er",
+        "goblet": "em",
+        "circlet": "em"
+      },
+      "quote": "ER > CRIT Rate (if using Favonius Greatsword) > EM >= ATK% >= CRIT",
+      "source": "https://keqingmains.com/q/kaveh-quickguide/",
+      "version": "5.7"
+    },
+    "Keqing": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct",
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% = EM",
+      "source": "https://keqingmains.com/q/keqing-quickguide/",
+      "version": "Luna I",
+      "build": "Dendro"
+    },
+    "Kinich": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% > ER%",
+      "source": "https://keqingmains.com/q/kinich-quickguide/",
+      "version": "5.6"
+    },
+    "Klee": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirements) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/klee-quickguide/",
+      "version": "Luna IV"
+    },
+    "Lohen": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "(ER until requirement) > CRIT > ATK% ≥ EM",
+      "source": "https://keqingmains.com/q/lohen-quickguide/",
+      "version": "7.1"
+    },
+    "Lyney": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "atk"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% > Flat ATK ≥ ER%",
+      "source": "https://keqingmains.com/q/lyney-quickguide/",
+      "version": "4.0"
+    },
+    "Mavuika": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > EM (Vaporize / Melt) > ATK% > Flat ATK",
+      "source": "https://keqingmains.com/q/mavuika-quickguide/",
+      "version": "5.7"
+    },
+    "Mualani": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "hpPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "hpPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > HP% > EM (Vaporize)",
+      "source": "https://keqingmains.com/q/mualani-quickguide/",
+      "version": "5.8"
+    },
+    "Navia": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/navia-quickguide/",
+      "version": "5.4"
+    },
+    "Nefer": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "em",
+        "circlet": "crit"
+      },
+      "quote": "ER until requirement > CRIT > EM",
+      "source": "https://keqingmains.com/q/nefer-quickguide/",
+      "version": "Luna II"
+    },
+    "Neuvillette": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg",
+          "hpPct"
+        ],
+        [
+          "hp"
+        ]
+      ],
+      "main": {
+        "sands": "hpPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT = HP% > Flat HP",
+      "source": "https://keqingmains.com/q/neuvillette-quickguide/",
+      "version": "Luna IV"
+    },
+    "Ningguang": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirement) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/ningguang-quickguide/",
+      "version": "5.4"
+    },
+    "Noelle": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "defPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT > ATK% > DEF%",
+      "source": "https://keqingmains.com/q/noelle-quickguide/",
+      "version": "Luna VIII",
+      "build": "C0–C5 and Burst Talent Level 9"
+    },
+    "Razor": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "physical",
+        "circlet": "crit"
+      },
+      "quote": "ER until requirement > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/razor-quickguide/",
+      "version": "4.1",
+      "build": "Physical"
+    },
+    "Sandrone": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "atkPct",
+        "circlet": "crit"
+      },
+      "quote": "(ER until requirement) > CRIT > ATK% > EM",
+      "source": "https://keqingmains.com/q/sandrone-quickguide/",
+      "version": "7.1"
+    },
+    "Sethos": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT > EM > ATK%",
+      "source": "https://keqingmains.com/q/sethos-quickguide/",
+      "version": "4.7"
+    },
+    "Shikanoin Heizou": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER (until requirements) > CRIT ≥ ATK% > EM",
+      "source": "https://keqingmains.com/q/heizou-quickguide/",
+      "version": "3.8",
+      "build": "ADC"
+    },
+    "Skirk": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% >>> Flat ATK",
+      "source": "https://keqingmains.com/q/skirk-quickguide/",
+      "version": "7.1"
+    },
+    "Tartaglia": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT Rate / CRIT DMG > ATK% > EM > ER",
+      "source": "https://keqingmains.com/q/tartaglia-quickguide/",
+      "version": "4.0"
+    },
+    "Tighnari": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em",
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT Rate% = CRIT DMG% > EM = ATK%",
+      "source": "https://keqingmains.com/q/tighnari-quickguide/",
+      "version": "4.0"
+    },
+    "Traveler (Hydro)": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct",
+          "em"
+        ],
+        [
+          "hpPct"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% ≈ EM > HP% > ER",
+      "source": "https://keqingmains.com/q/hydro-traveler-quickguide/",
+      "version": "4.8",
+      "build": "DPS"
+    },
+    "Varesa": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "(ER until requirement) > CRIT > ATK% > Flat ATK",
+      "source": "https://keqingmains.com/q/varesa-quickguide/",
+      "version": "7.1"
+    },
+    "Varka": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% (> EM) > Flat ATK",
+      "source": "https://keqingmains.com/q/varka-quickguide/",
+      "version": "7.1"
+    },
+    "Vesna": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "atkPct",
+        "circlet": "crit"
+      },
+      "quote": "Energy Recharge (until requirement) > CRIT DMG >= CRIT Rate >= ATK > Elemental Mastery",
+      "source": "https://game8.co/games/Genshin-Impact/archives/606901",
+      "version": "Game8 (no KQM guide)"
+    },
+    "Wanderer": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "(ER% until requirement) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/wanderer-quickguide/",
+      "version": "4.6",
+      "build": "DPS"
+    },
+    "Wriothesley": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atk"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% ≥ EM > Flat ATK",
+      "source": "https://keqingmains.com/q/wriothesley-quickguide/",
+      "version": "7.0",
+      "build": "Non-Stellar-Conduct"
+    },
+    "Xiao": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "ER% (until requirement) > CRIT > ATK%",
+      "source": "https://keqingmains.com/q/xiao-quickguide/",
+      "version": "4.4"
+    },
+    "Yanfei": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > EM ≥ ATK% > ER%",
+      "source": "https://keqingmains.com/q/yanfei-quickguide/",
+      "version": "4.5",
+      "build": "Pyro DPS"
+    },
+    "Yoimiya": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "atkPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "atkPct",
+        "goblet": "element",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > ATK% ≥ EM (Reactions) > ER",
+      "source": "https://keqingmains.com/q/yoimiya-quickguide/",
+      "version": "Luna I"
+    },
+    "Yumemizuki Mizuki": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "em"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "em",
+        "goblet": "em",
+        "circlet": "crit"
+      },
+      "quote": "CRIT ≥ EM >> ER",
+      "source": "https://keqingmains.com/q/mizuki-quickguide/",
+      "version": "7.0"
+    },
+    "Zibai": {
+      "priority": [
+        [
+          "critRate",
+          "critDmg"
+        ],
+        [
+          "defPct"
+        ],
+        [
+          "em"
+        ],
+        [
+          "er"
+        ]
+      ],
+      "main": {
+        "sands": "defPct",
+        "goblet": "defPct",
+        "circlet": "crit"
+      },
+      "quote": "CRIT > DEF% > EM > ER",
+      "source": "https://keqingmains.com/q/zibai-quickguide/",
+      "version": "Luna VI"
+    }
+  }
+}

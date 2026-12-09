@@ -4,6 +4,7 @@
 import kitJson from "../../../data/kit.json";
 import type { Element, Reaction } from "../../types/tags";
 import { BENCHMARK, benchmarkBaseAtk, critGain, defShredGain, dmgBonusGain, emGain, resShredGain } from "./benchmark";
+import { benchmarkCarry } from "./carry-benchmark";
 import { canTrigger, INDIRECT_DAMAGE, reactionElements, reactionShare, TRANSFORMATIVE } from "./reactions";
 import type { ScoringCharacter } from "./types";
 
@@ -285,13 +286,14 @@ const plunges = (c: ScoringCharacter) => c.rotation.actions.some((a) => /plunge/
 export function baseAtkOf(m: ScoringCharacter): number {
   if (m.stats?.baseAtk) return m.stats.baseAtk;
   const base = KIT[m.id]?.base;
-  return base ? benchmarkBaseAtk(m.id, base.atk) : BENCHMARK.carryBaseAtk;
+  return base ? benchmarkBaseAtk(m.id, base.atk) : (benchmarkCarry(m)?.baseAtk ?? BENCHMARK.carryBaseAtk);
 }
 
 // What +pct ATK % is worth to the carry: a percent of their base ATK, against their total ATK.
 export function atkPctGain(carry: ScoringCharacter, pct: number): number {
-  const atk = carry.stats?.atk ?? BENCHMARK.carryAtk;
-  return ((carry.stats?.baseAtk ?? BENCHMARK.carryBaseAtk) * pct) / atk;
+  const bm = carry.stats ? null : benchmarkCarry(carry); // their guide build (#412)
+  const atk = carry.stats?.atk ?? bm?.atk ?? BENCHMARK.carryAtk;
+  return ((carry.stats?.baseAtk ?? bm?.baseAtk ?? BENCHMARK.carryBaseAtk) * pct) / atk;
 }
 
 // The buffer's own stats: from their build when the player has one, else the benchmark. `partyEm`: party-wide set EM

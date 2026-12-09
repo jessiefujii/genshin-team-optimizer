@@ -8,6 +8,7 @@ import { FAMILY_IN_DAMAGE, FIGHTING_SPIRIT_MIN, NO_TEAM_BUFFS, partyGearModeled,
 import { amplifyGain, hasCarryKit, weaponFlatFromDef, weaponReactionBonus, carryDamage, carryStats, bluntHitsPerSecond, freezeInDamage, infusionOver, setBuffs, shatterHit, setDmgBonus, setsOf, setReactionBonus, sumSet, weaponAtk, weaponBuffs, weaponDmgBonus, weaponSum, LEVEL_MULTIPLIER_90, LUNAR_COEFFICIENT, lunarEmBonus, carryHitRates, carryRotationSeconds, catalyzeDamage, expectedCrit, lunarHit, modelsAscendantGleam, modelsRadiance, modelsReaction, modelsSecretRite, passiveEnabler, TRANSFORMATIVE, transformativeHit, type LunarReaction } from "./damage";
 import { BENCHMARK, benchmarkBaseAtk, benchmarkWeapon, critGain, defShredGain, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
 import type { ScaleStat, SubDpsBase, SubDpsPriority, SubDpsStats } from "./benchmark";
+import { benchmarkCarry } from "./carry-benchmark";
 import kitJson from "../../../data/kit.json";
 import subDpsBuildsJson from "../../../data/subdps-builds.json";
 import referenceJson from "../../../data/team-reference.json";
@@ -1523,7 +1524,7 @@ function subDpsLines(
     const er = base.er ?? (erTargetOf(m) ?? 100) / 100;
     const dmgBonus = stat.dmgBonus + (ownNs?.kind === "dmgBonus" ? ownNs.value : 0);
     // Base ATK, for teammates' ATK% buffs: the build's, else the character's plus their guide weapon's (#412).
-    const baseAtk = m.stats?.baseAtk ?? (entry.base ? benchmarkBaseAtk(m.id, entry.base.atk) : BENCHMARK.carryBaseAtk);
+    const baseAtk = m.stats?.baseAtk ?? (entry.base ? benchmarkBaseAtk(m.id, entry.base.atk) : (benchmarkCarry(m)?.baseAtk ?? BENCHMARK.carryBaseAtk));
     const setAtk = (sumSet(set, "atkPct") + sumSet(set, "atkPctPerSame")) * baseAtk;
     let dps = 0;
     let lunarDps = 0;

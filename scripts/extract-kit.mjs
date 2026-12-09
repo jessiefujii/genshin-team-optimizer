@@ -4279,13 +4279,14 @@ const ONE_COMBO = {
 };
 const carries = {};
 // `baseHp`, `baseDef`: level 90 character base HP and DEF (genshin-db), for HP % buffs on the carry (#186: Soothing
-// Water) and set DEF % (#346: Husk).
+// Water) and set DEF % (#346: Husk); `baseAtk` and `ascension` (character only, as subDps base): the benchmark carry's
+// build without one (#412).
 for (const [id, spec] of Object.entries(CARRIES)) {
   const b = baseStatsOf(id);
   const one = ONE_COMBO[id];
   if (!spec.combos?.length && !one) throw new Error(`${id}: a carry without team combos needs a ONE_COMBO entry (#119)`);
   if (spec.combos?.length && one) throw new Error(`${id}: has team combos, so no ONE_COMBO entry`);
-  carries[id] = { ...readCarry(id, spec), ...(one ? { oneCombo: one } : {}), ...(b ? { baseHp: b.hp, baseDef: b.def } : {}) };
+  carries[id] = { ...readCarry(id, spec), ...(one ? { oneCombo: one } : {}), ...(b ? { baseHp: b.hp, baseDef: b.def, baseAtk: b.atk, ascension: b.ascension } : {}) };
 }
 for (const id of Object.keys(ONE_COMBO)) if (!CARRIES[id]) throw new Error(`ONE_COMBO: ${id} isn't a carry`);
 for (const [id, table] of Object.entries(OVERRIDES.carryIcd ?? {}))

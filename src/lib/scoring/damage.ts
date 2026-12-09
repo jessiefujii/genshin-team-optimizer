@@ -3,6 +3,7 @@
 // RES/DEF (left out on both sides of the comparison), talent level 9, C0. Hits count at expected crit (#152).
 import kitJson from "../../../data/kit.json";
 import { BENCHMARK, defShredGain, resShredGain } from "./benchmark";
+import { benchmarkCarry } from "./carry-benchmark";
 import { burstShare } from "./energy";
 import { FIGHTING_SPIRIT_LIMIT, NO_TEAM_BUFFS, fightingSpirit, partySetBuffs, reactionBonusesFor, setsOf, teamBuffStats, type TeamBuffStats } from "./kit";
 import { mainReactionOf, TRANSFORMATIVE } from "./reactions";
@@ -364,10 +365,26 @@ function modelsWhen(id: string, flag: "ascendantGleam" | "secretRite"): boolean 
   );
 }
 
-// A carry's stats: their build's, else a benchmark carry built for the stat they scale on.
+// A carry's stats: their build's, else their KQM guide's benchmark build (carry-benchmark.ts, #412), else the fixed
+// benchmark carry built for the stat they scale on. ER stays their ER target without a build (a guide build's own ER
+// is left for a later change). A Physical carry whose guide goblet isn't Physical (Freminet) keeps the benchmark's
+// Physical goblet and set.
 export function carryStats(c: ScoringCharacter, goblet?: "Physical") {
   const on = (stat: string) => !!c.scalesOn?.includes(stat as never);
   const b = BENCHMARK.carry;
+  const bm = c.stats ? null : benchmarkCarry(c);
+  if (bm) {
+    return {
+      atk: bm.atk,
+      baseAtk: bm.baseAtk,
+      hp: bm.hp,
+      def: bm.def,
+      em: bm.em,
+      er: (c.erTarget ?? 100) / 100,
+      dmgBonus: goblet ? 0 : bm.dmgBonus,
+      physicalDmgBonus: goblet ? bm.physicalDmgBonus || BENCHMARK.carryPhysicalDmgBonus : 0,
+    };
+  }
   return {
     atk: c.stats?.atk ?? BENCHMARK.carryAtk,
     baseAtk: c.stats?.baseAtk ?? BENCHMARK.carryBaseAtk,
@@ -391,13 +408,19 @@ export function carryStats(c: ScoringCharacter, goblet?: "Physical") {
 // extraDmg: teammates' CRIT DMG (#106: Faruzan's C6).
 export function expectedCrit(c: ScoringCharacter, extraRate = 0, dmgCirclet = false, extraDmg = 0): number {
   if (c.stats) return 1 + critChance(c, extraRate) * (c.stats.critDmg / 100 + extraDmg);
-  const swap = dmgCirclet ? BENCHMARK.circlet : { critRate: 0, critDmg: 0 };
-  return 1 + critChance(c, extraRate, dmgCirclet) * (BENCHMARK.carryCritDmg + swap.critDmg + extraDmg);
+  const swap = dmgCirclet && canSwapCirclet(c) ? BENCHMARK.circlet : { critRate: 0, critDmg: 0 };
+  return 1 + critChance(c, extraRate, dmgCirclet) * ((benchmarkCarry(c)?.critDmg ?? BENCHMARK.carryCritDmg) + swap.critDmg + extraDmg);
 }
 // The carry's CRIT Rate (at most 100%), as expectedCrit reads it.
 function critChance(c: ScoringCharacter, extraRate = 0, dmgCirclet = false): number {
   if (c.stats) return Math.min(c.stats.critRate / 100 + extraRate, 1);
-  return Math.min(BENCHMARK.carryCritRate - (dmgCirclet ? BENCHMARK.circlet.critRate : 0) + extraRate, 1);
+  return Math.min((benchmarkCarry(c)?.critRate ?? BENCHMARK.carryCritRate) - (dmgCirclet && canSwapCirclet(c) ? BENCHMARK.circlet.critRate : 0) + extraRate, 1);
+}
+// The set swap (#279) trades a CRIT Rate circlet for a CRIT DMG one: only a benchmark wearing a CRIT Rate circlet has
+// one to trade (a guide build may already wear CRIT DMG, #412).
+function canSwapCirclet(c: ScoringCharacter): boolean {
+  const bm = benchmarkCarry(c);
+  return !bm || bm.circlet === "critRate";
 }
 
 // Vaporize and Melt multiply the hits that react: 2x for Hydro on Pyro / Pyro on Cryo, 1.5x the other way, plus EM.

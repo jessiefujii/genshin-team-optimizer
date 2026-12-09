@@ -12941,7 +12941,12 @@
         }
       ],
       "baseHp": 15552,
-      "baseDef": 876
+      "baseDef": 876,
+      "baseAtk": 106,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Raiden Shogun": {
       "rotationSeconds": 18,
@@ -13106,7 +13111,12 @@
         }
       ],
       "baseHp": 12907,
-      "baseDef": 789
+      "baseDef": 789,
+      "baseAtk": 337,
+      "ascension": {
+        "stat": "FIGHT_PROP_CHARGE_EFFICIENCY",
+        "value": 0.32
+      }
     },
     "Xiao": {
       "rotationSeconds": 18,
@@ -13212,7 +13222,12 @@
         }
       ],
       "baseHp": 12736,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 349,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Wriothesley": {
       "rotationSeconds": 15,
@@ -13392,7 +13407,12 @@
         }
       ],
       "baseHp": 13593,
-      "baseDef": 763
+      "baseDef": 763,
+      "baseAtk": 311,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Mitya": {
       "rotationSeconds": 18.7,
@@ -13486,7 +13506,12 @@
       ],
       "oneCombo": "genshin-build.com's split combos (Mitya swaps out between Charged Attacks) give no beacon counts (#458)",
       "baseHp": 11634,
-      "baseDef": 792
+      "baseDef": 792,
+      "baseAtk": 263,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Yumemizuki Mizuki": {
       "rotationSeconds": 15,
@@ -13684,7 +13709,12 @@
         }
       ],
       "baseHp": 12736,
-      "baseDef": 757
+      "baseDef": 757,
+      "baseAtk": 215,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 115.2
+      }
     },
     "Vesna": {
       "rotationSeconds": 18.48,
@@ -13880,7 +13910,12 @@
         }
       ],
       "baseHp": 13262,
-      "baseDef": 730
+      "baseDef": 730,
+      "baseAtk": 354,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Wanderer": {
       "rotationSeconds": 20,
@@ -13946,7 +13981,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10164,
-      "baseDef": 607
+      "baseDef": 607,
+      "baseAtk": 328,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Varesa": {
       "rotationSeconds": 18,
@@ -14031,7 +14071,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12699,
-      "baseDef": 782
+      "baseDef": 782,
+      "baseAtk": 356,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Mavuika": {
       "rotationSeconds": 18,
@@ -14312,7 +14357,12 @@
         }
       ],
       "baseHp": 12552,
-      "baseDef": 792
+      "baseDef": 792,
+      "baseAtk": 359,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Zibai": {
       "rotationSeconds": 15,
@@ -14455,7 +14505,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12919,
-      "baseDef": 957
+      "baseDef": 957,
+      "baseAtk": 225,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Skirk": {
       "rotationSeconds": 15,
@@ -14513,7 +14568,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12417,
-      "baseDef": 806
+      "baseDef": 806,
+      "baseAtk": 359,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Nefer": {
       "rotationSeconds": 18,
@@ -14658,7 +14718,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12704,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 344,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Clorinde": {
       "rotationSeconds": 16,
@@ -14736,7 +14801,12 @@
       ],
       "oneCombo": "KQM gives no team-specific hit counts (#119)",
       "baseHp": 12956,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 337,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Flins": {
       "rotationSeconds": 17.5,
@@ -14870,7 +14940,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12491,
-      "baseDef": 809
+      "baseDef": 809,
+      "baseAtk": 352,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Arlecchino": {
       "rotationSeconds": 15,
@@ -15416,7 +15491,12 @@
         }
       ],
       "baseHp": 13103,
-      "baseDef": 765
+      "baseDef": 765,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kinich": {
       "rotationSeconds": 18,
@@ -15532,7 +15612,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 802
+      "baseDef": 802,
+      "baseAtk": 332,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Neuvillette": {
       "rotationSeconds": 26.5,
@@ -15627,7 +15712,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 14695,
-      "baseDef": 576
+      "baseDef": 576,
+      "baseAtk": 208,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kamisato Ayaka": {
       "rotationSeconds": 20,
@@ -15787,7 +15877,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Alhaitham": {
       "rotationSeconds": 23.5,
@@ -15911,7 +16006,12 @@
       ],
       "oneCombo": "KQM changes his Normal Attack strings with Xingqiu, Yelan or C6 Fischl but gives no hit counts for them (#119)",
       "baseHp": 13348,
-      "baseDef": 782
+      "baseDef": 782,
+      "baseAtk": 313,
+      "ascension": {
+        "stat": "FIGHT_PROP_GRASS_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Klee": {
       "rotationSeconds": 15,
@@ -16038,7 +16138,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10287,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 311,
+      "ascension": {
+        "stat": "FIGHT_PROP_FIRE_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Tighnari": {
       "rotationSeconds": 12,
@@ -16113,7 +16218,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10850,
-      "baseDef": 630
+      "baseDef": 630,
+      "baseAtk": 268,
+      "ascension": {
+        "stat": "FIGHT_PROP_GRASS_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Lyney": {
       "rotationSeconds": 15,
@@ -16196,7 +16306,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11021,
-      "baseDef": 538
+      "baseDef": 538,
+      "baseAtk": 318,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Ningguang": {
       "rotationSeconds": 15.5,
@@ -16257,7 +16372,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9787,
-      "baseDef": 573
+      "baseDef": 573,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ROCK_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Sethos": {
       "rotationSeconds": 15,
@@ -16303,7 +16423,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9787,
-      "baseDef": 560
+      "baseDef": 560,
+      "baseAtk": 227,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 96
+      }
     },
     "Yoimiya": {
       "rotationSeconds": 15,
@@ -16386,7 +16511,12 @@
       ],
       "oneCombo": "KQM gives no team-specific hit counts (#119)",
       "baseHp": 10164,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 323,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Ganyu": {
       "rotationSeconds": 15,
@@ -16510,7 +16640,12 @@
         }
       ],
       "baseHp": 9797,
-      "baseDef": 630
+      "baseDef": 630,
+      "baseAtk": 335,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kamisato Ayato": {
       "rotationSeconds": 25,
@@ -16583,7 +16718,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 13715,
-      "baseDef": 769
+      "baseDef": 769,
+      "baseAtk": 299,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Navia": {
       "rotationSeconds": 18,
@@ -16755,7 +16895,12 @@
         }
       ],
       "baseHp": 12650,
-      "baseDef": 793
+      "baseDef": 793,
+      "baseAtk": 352,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Yanfei": {
       "rotationSeconds": 20,
@@ -17054,7 +17199,12 @@
         }
       ],
       "baseHp": 9352,
-      "baseDef": 587
+      "baseDef": 587,
+      "baseAtk": 240,
+      "ascension": {
+        "stat": "FIGHT_PROP_FIRE_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Cyno": {
       "rotationSeconds": 20,
@@ -17275,7 +17425,12 @@
         }
       ],
       "baseHp": 12491,
-      "baseDef": 859
+      "baseDef": 859,
+      "baseAtk": 318,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Mualani": {
       "rotationSeconds": 16,
@@ -17319,7 +17474,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 15185,
-      "baseDef": 570
+      "baseDef": 570,
+      "baseAtk": 182,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Arataki Itto": {
       "rotationSeconds": 22,
@@ -17399,7 +17559,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12858,
-      "baseDef": 959
+      "baseDef": 959,
+      "baseAtk": 227,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Tartaglia": {
       "rotationSeconds": 25.5,
@@ -17473,7 +17638,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 13103,
-      "baseDef": 815
+      "baseDef": 815,
+      "baseAtk": 301,
+      "ascension": {
+        "stat": "FIGHT_PROP_WATER_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Aloy": {
       "rotationSeconds": 13.35,
@@ -17557,7 +17727,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10899,
-      "baseDef": 676
+      "baseDef": 676,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_ICE_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Noelle": {
       "rotationSeconds": 23.5,
@@ -17620,7 +17795,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12071,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 191,
+      "ascension": {
+        "stat": "FIGHT_PROP_DEFENSE_PERCENT",
+        "value": 0.3
+      }
     },
     "Shikanoin Heizou": {
       "rotationSeconds": 12,
@@ -17687,7 +17867,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10657,
-      "baseDef": 684
+      "baseDef": 684,
+      "baseAtk": 225,
+      "ascension": {
+        "stat": "FIGHT_PROP_WIND_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Gaming": {
       "rotationSeconds": 15,
@@ -17777,7 +17962,12 @@
         }
       ],
       "baseHp": 11419,
-      "baseDef": 703
+      "baseDef": 703,
+      "baseAtk": 302,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Diluc": {
       "rotationSeconds": 12,
@@ -17868,7 +18058,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12981,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 335,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Keqing": {
       "rotationSeconds": 12,
@@ -18050,7 +18245,12 @@
         }
       ],
       "baseHp": 13103,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 323,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kaveh": {
       "rotationSeconds": 20,
@@ -18105,7 +18305,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11962,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 96
+      }
     },
     "Traveler (Cryo)": {
       "rotationSeconds": 15,
@@ -18276,7 +18481,12 @@
         }
       ],
       "baseHp": 10875,
-      "baseDef": 683
+      "baseDef": 683,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Traveler (Hydro)": {
       "rotationSeconds": 16,
@@ -18312,7 +18522,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10875,
-      "baseDef": 683
+      "baseDef": 683,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Razor": {
       "rotationSeconds": 20,
@@ -18407,7 +18622,12 @@
       "goblet": "Physical",
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11962,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_PHYSICAL_ADD_HURT",
+        "value": 0.3
+      }
     },
     "Eula": {
       "rotationSeconds": 20,
@@ -18672,7 +18892,12 @@
       ],
       "goblet": "Physical",
       "baseHp": 13226,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Chasca": {
       "rotationSeconds": 15,
@@ -18765,7 +18990,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9797,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 347,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Varka": {
       "rotationSeconds": 13,
@@ -18960,7 +19190,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12613,
-      "baseDef": 795
+      "baseDef": 795,
+      "baseAtk": 353,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Lohen": {
       "rotationSeconds": 20,
@@ -19069,7 +19304,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 344,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Sandrone": {
       "rotationSeconds": 20,
@@ -19297,7 +19537,12 @@
         }
       ],
       "baseHp": 13226,
-      "baseDef": 752
+      "baseDef": 752,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Freminet": {
       "rotationSeconds": 15,
@@ -19419,7 +19664,12 @@
         }
       ],
       "baseHp": 12071,
-      "baseDef": 708
+      "baseDef": 708,
+      "baseAtk": 255,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     }
   },
   "carriesTodo": [
