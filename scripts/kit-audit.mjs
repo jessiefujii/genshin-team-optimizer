@@ -73,7 +73,13 @@ function haystackOf(id) {
       JSON.stringify(tags.find((t) => t.id === id) ?? {}),
       extractBlocks(id),
     ].join(" ");
-    haystacks.set(id, { plain: norm(raw), wild: norm(wild(raw)), raw });
+    // The regexes their kit code reads talent text with (re: /.../, max: /.../, cap: /.../): a sentence one matches is
+    // read by the model, however the code's comments word it.
+    const regexes = [];
+    for (const m of extractBlocks(id).matchAll(/:\s*\/((?:\\.|\[(?:\\.|[^\]])*\]|[^/\\\n])+)\/([dgimsuy]*)/g)) {
+      try { regexes.push(new RegExp(m[1], m[2].replace("g", ""))); } catch { /* not a regex literal */ }
+    }
+    haystacks.set(id, { plain: norm(raw), wild: norm(wild(raw)), raw, regexes });
   }
   return haystacks.get(id);
 }
@@ -119,8 +125,18 @@ function sentences(text) {
 
 // A run of 5 words around the sentence's first number in the character's own haystack; or, with numbers as wildcards
 // (a SPEC regex), any run of 6 with a number and at least 4 other words.
-function addressed(id, sentence) {
+function addressed(id, sentence, talentText = sentence) {
   const h = haystackOf(id);
+  // A kit regex that matches inside this sentence (tested on the whole talent text, since some span two sentences).
+  const text = talentText.replace(/\s+/g, " ");
+  const pos = text.indexOf(sentence);
+  for (const re of h.regexes) {
+    const g = new RegExp(re.source, re.flags + "g");
+    for (const m of text.matchAll(g)) {
+      if (m[0].length < 8) continue;
+      if (pos >= 0 ? m.index < pos + sentence.length && m.index + m[0].length > pos : sentence.includes(m[0])) return true;
+    }
+  }
   const words = norm(sentence).split(" ");
   const at = Math.max(0, words.findIndex((w) => /\d|infus|convert/.test(w)));
   const len = Math.min(5, words.length);
@@ -143,7 +159,7 @@ const rows = [];
 const ids = tags.map((t) => t.id).filter((id) => genshindb.talents(id) || OVERRIDES.characters?.[id]);
 for (const id of ids) {
   for (const src of sourcesOf(id)) {
-    for (const s of sentences(src.text)) rows.push({ id, kind: src.kind, name: src.name, type: "text", text: s, addressed: addressed(id, s) });
+    for (const s of sentences(src.text)) rows.push({ id, kind: src.kind, name: src.name, type: "text", text: s, addressed: addressed(id, s, src.text) });
     if (src.slot === "combat2" || src.slot === "combat3")
       for (const l of src.table.map(labelName).filter((l) => !SKIP_LABELS.test(l)))
         rows.push({ id, kind: src.kind, name: src.name, type: "table", text: l, addressed: labelAddressed(id, l) });
