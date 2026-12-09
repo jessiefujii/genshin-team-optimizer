@@ -5,12 +5,13 @@ import type { Run } from "./history";
 
 // Carries whose guide (or meta) team is in our top 100, per compare run: one series, so no legend. Runs sit evenly
 // spaced in order. A hollow point is a count a PR reported before runs were recorded (2026-10-08 to 10-31); a solid
-// one was recorded by compare-report.mjs. A recorded run that moved a carry in or out is labelled with them; hover or
-// focus any run for its commit and what moved it.
+// one was recorded by compare-report.mjs. A recorded run that moved a carry in or out is labelled with them where the
+// label has room; hover or focus any run for its commit and what moved it.
 const W = 960;
 const H = 220;
 const PAD = { top: 28, right: 56, bottom: 40, left: 36 };
 const MIN_TICK_GAP = 44; // px between date labels
+const LABEL_CHAR_W = 6.2; // average width of an 11px label character, in viewBox px
 
 export default function RunsChart({ runs, title, repo }: { runs: Run[]; title: string; repo: string }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -34,6 +35,19 @@ export default function RunsChart({ runs, title, repo }: { runs: Run[]; title: s
   runs.forEach((r, i) => {
     const prev = dateTicks.at(-1);
     if (prev === undefined || (runs[prev].date !== r.date && x(i) - x(prev) >= MIN_TICK_GAP)) dateTicks.push(i);
+  });
+
+  // A "+carry, −carry" label above a run that moved one, if it clears the label drawn before it (runs that flip the
+  // same carry in and out sit close together); hover or focus shows every run's change.
+  const changeOf = (r: Run) => [...r.gained.map((c) => `+${c}`), ...r.lost.map((c) => `−${c}`)].join(", ");
+  const labelled: { i: number; left: number; right: number }[] = [];
+  runs.forEach((r, i) => {
+    const text = changeOf(r);
+    if (!text) return;
+    const half = (text.length * LABEL_CHAR_W) / 2;
+    const cx = Math.min(Math.max(x(i), PAD.left + half), W - half);
+    const prev = labelled.at(-1);
+    if (!prev || cx - half >= prev.right + 6) labelled.push({ i, left: cx - half, right: cx + half });
   });
 
   return (
@@ -98,13 +112,17 @@ export default function RunsChart({ runs, title, repo }: { runs: Run[]; title: s
             }
           />
         ))}
-        {runs.map((r, i) =>
-          r.gained.length || r.lost.length ? (
-            <text key={`l${r.commit}-${i}`} x={x(i)} y={y(r.found) - 12} textAnchor="middle" className="fill-zinc-700 text-[11px] dark:fill-zinc-300">
-              {[...r.gained.map((c) => `+${c}`), ...r.lost.map((c) => `−${c}`)].join(", ")}
-            </text>
-          ) : null,
-        )}
+        {labelled.map(({ i, left, right }) => (
+          <text
+            key={`l${runs[i].commit}-${i}`}
+            x={(left + right) / 2}
+            y={y(runs[i].found) - 12}
+            textAnchor="middle"
+            className="fill-zinc-700 text-[11px] dark:fill-zinc-300"
+          >
+            {changeOf(runs[i])}
+          </text>
+        ))}
         <text x={x(last) + 10} y={y(runs[last].found)} dy="0.32em" className="fill-zinc-900 text-[12px] font-medium tabular-nums dark:fill-zinc-100">
           {runs[last].found}/{runs[last].total}
         </text>
