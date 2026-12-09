@@ -8,48 +8,22 @@ import particlesJson from "../../../data/particles.json";
 import referenceJson from "../../../data/team-reference.json";
 import jessieRoster from "../../../data/test-rosters/jessie.json";
 import type { CharacterBuild } from "../../types/build";
+import { checkTeams, outlierCeiling, sampleTeams, teamKey } from "./check-teams";
 import { carryDamage, hasCarryKit } from "./damage";
 import { erTargetOf } from "./energy";
 import { kitBuffValue, teamBuffStats } from "./kit";
 import { characterEffects } from "./effects";
-import { KNOWN_TEAMS } from "./known-teams";
 import { loadScoringCharacters } from "./load";
-import { META_TEAMS } from "./meta-teams";
 import { scoreTeam, teamScore } from "./score";
 import type { ScoredTeam, ScoringCharacter } from "./types";
 
 const all = loadScoringCharacters();
 const byId = new Map(all.map((c) => [c.id, c]));
 const SUB_DPS = kitJson.subDps as Record<string, { sources: Record<string, unknown>[] }>;
-const key = (ids: readonly string[]) => [...ids].sort().join("|");
+const key = teamKey;
 
-// A fixed pseudo-random sequence (mulberry32), so the sampled teams are the same on every run.
-function random(seed: number): () => number {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function sampleTeams(pool: readonly ScoringCharacter[], count: number, seed: number): ScoringCharacter[][] {
-  const next = random(seed);
-  const out = new Map<string, ScoringCharacter[]>();
-  while (out.size < count) {
-    const picked = new Set<ScoringCharacter>();
-    while (picked.size < 4) picked.add(pool[Math.floor(next() * pool.length)]);
-    out.set(key([...picked].map((c) => c.id)), [...picked]);
-  }
-  return [...out.values()];
-}
-
-// The guide and meta teams, plus 600 sampled from every character at benchmark builds.
-const guideTeams = new Map<string, ScoringCharacter[]>();
-for (const ids of [...KNOWN_TEAMS.flatMap((k) => k.teams), ...META_TEAMS.flatMap((m) => [m.topPick, ...m.teams])]) {
-  guideTeams.set(key(ids), ids.map((id) => byId.get(id)!));
-}
-const teams = [...guideTeams.values(), ...sampleTeams(all, 600, 201)];
+// The guide and meta teams, plus 600 sampled from every character at benchmark builds (check-teams.ts).
+const teams = checkTeams(all);
 const scored = teams.map((t) => ({ team: t, s: scoreTeam(t) }));
 const names = (t: readonly ScoringCharacter[]) => t.map((m) => m.id).join(", ");
 
@@ -241,8 +215,7 @@ describe("outlier sweep", () => {
   const KNOWN_OUTLIERS: Record<string, string> = {};
 
   test("no unreviewed team above 1.5x the best guide team", () => {
-    const best = Math.max(...Object.values(referenceJson.carries).map((c) => c.value));
-    const ceiling = (1.5 * 100 * best) / referenceJson.median;
+    const ceiling = outlierCeiling(referenceJson);
     const bad = scored
       .filter(({ team, s }) => s.score > ceiling && !KNOWN_OUTLIERS[key(team.map((m) => m.id))])
       .map(({ team, s }) => `${Math.round(s.score)} [${names(team)}]: ${s.breakdown[0].reason}`);
