@@ -32,6 +32,8 @@ export interface KitBuff {
   lunar?: string; // lunarAdditiveFromEm/Atk: the direct Lunar reaction hits it adds to (Illuga's Lunar-Crystallize, #186)
   stacks?: number; // used one per hit of the carry's, this many per use (Illuga's Nightingale's Song, #186)
   stacksOnLunar?: boolean; // the stacks are used only by the carry's direct hits of `lunar` (Valeriy in Radiance, #458)
+  stacksOnTypes?: string[]; // the stacks are a trigger quota used only by the carry's hits of these attack types (#481: Yun Jin's)
+  elementalOnly?: boolean; // only on hits that deal Elemental DMG, not Physical (#481: Candace's Normal Attack bonuses)
   constellation?: number; // only from that constellation of the buffer's on (#106: Faruzan's C6 CRIT DMG)
   ascendantGleam?: boolean; // only at Ascendant Gleam, two Moonsign members (#450: Aino's C6 further +20%)
   carryElement?: boolean; // a RES shred of the carry's element only (#450: Nicole's C2 Guidance of Theosis)
@@ -378,7 +380,12 @@ function carryHitCounts(carry: ScoringCharacter, carryReactions: readonly Reacti
     all += h.count * (h.instances ?? 1);
     if (h.lunar) lunar.set(h.lunar, (lunar.get(h.lunar) ?? 0) + h.count * (h.instances ?? 1));
   }
-  return { all, lunar, rotationSeconds: kit.rotationSeconds };
+  // Hits by attack type, any element (a Normal Attack trigger quota counts Physical hits too, #481).
+  const types = new Map<string, number>();
+  const met = (h: CarryKitHit) =>
+    !h.additive && (!h.when || ((!h.when.reaction || carryReactions.includes(h.when.reaction as Reaction)) && (!h.when.ascendantGleam || team.moonsign >= 2)));
+  for (const h of kit.hits.filter(met)) if (h.type) types.set(h.type, (types.get(h.type) ?? 0) + h.count * (h.instances ?? 1));
+  return { all, lunar, types, rotationSeconds: kit.rotationSeconds };
 }
 
 // A buff with stacks (Illuga's Nightingale's Song, #186: "Illuga gains 21 stacks", one "consumed" per Geo hit of the
@@ -390,6 +397,16 @@ function stackShare(buff: KitBuff, carry: ScoringCharacter, carryReactions: read
   const hits = carryHitCounts(carry, carryReactions, team);
   if (!hits || hits.all === 0) return 1;
   const uses = buff.cd ? hits.rotationSeconds / Math.max(buff.cd, hits.rotationSeconds) : 1;
+  // A trigger quota (#481: Yun Jin's 30 Normal Attack hits per Burst): the buff reaches at most that many of the
+  // carry's hits of those types per use. Its uptime weight already counts the duration, so the share returned is the
+  // quota's limit beyond it: weight x share = min(uptime, quota / hits).
+  // Bursts per rotation here are rotation / CD, not capped at one: the quota refills with each.
+  if (buff.stacksOnTypes) {
+    const typed = buff.stacksOnTypes.reduce((a, t) => a + (hits.types.get(t) ?? 0), 0);
+    if (typed === 0) return 1;
+    const bursts = buff.cd ? hits.rotationSeconds / buff.cd : 1;
+    return Math.min(1, (buff.stacks * bursts) / typed / (buff.uptime ?? 1));
+  }
   // Stacks only direct Lunar hits use (Valeriy's Offensive Directive in Radiance, #458) are shared among those hits.
   const using = buff.stacksOnLunar ? (hits.lunar.get(buff.lunar!) ?? 0) : hits.all;
   if (using === 0) return 1;
@@ -440,6 +457,8 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
       return dmg(buff.condition === "fightingSpirit" ? (buff.value * fs) / FIGHTING_SPIRIT_LIMIT : buff.value);
     case "dmgBonusPerEm":
       return dmg(buff.value * stats.em);
+    case "dmgBonusPerHp":
+      return dmg(buff.value * stats.hp);
     case "reactionBonus":
       if (buff.condition === "rescueEssentials") return dmg(buff.value * rescueEssentials(buff.points!, team));
       return dmg(reactionBonusValue(buff, stats));
@@ -618,7 +637,7 @@ export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, cr
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
-  "atkFromBase", "atkFromAtk", "atkPct", "atkFlat", "dmgBonus", "dmgBonusPerEm", "dmgBonusFromExcessAtk", "critRate", "critDmg",
+  "atkFromBase", "atkFromAtk", "atkPct", "atkFlat", "dmgBonus", "dmgBonusPerEm", "dmgBonusPerHp", "dmgBonusFromExcessAtk", "critRate", "critDmg",
   "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
@@ -636,7 +655,8 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
     into.resShred += part.resShred;
     into.defShred += part.defShred;
     into.normalSpd += part.normalSpd; // ATK SPD for Normal Attacks (Mika's, Dahlia's): damage.ts puts it on those alone
-    for (const t of buff.appliesTo) addByHit(into, t, part.flat, part.dmgBonus);
+    // Elemental DMG only (#481): kept apart as "<type>:elemental", which damage.ts adds to that type's non-Physical hits.
+    for (const t of buff.appliesTo) addByHit(into, buff.elementalOnly ? `${t}:elemental` : t, part.flat, part.dmgBonus);
     return;
   }
   const cap = (n: number) => (buff.max === undefined ? n : Math.min(n, buff.max));
@@ -662,6 +682,9 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
     }
     case "dmgBonusPerEm":
       into.dmgBonus += v * stats.em * weight;
+      break;
+    case "dmgBonusPerHp": // Candace's Celestial Dome of Sand (#481)
+      into.dmgBonus += v * stats.hp * weight;
       break;
     case "dmgBonusFromExcessAtk":
       into.dmgBonus += cap(v * Math.max(0, stats.atk - buff.threshold!)) * weight;

@@ -602,19 +602,29 @@ export function bluntHitsPerSecond(c: ScoringCharacter, active: readonly Reactio
 // Physical hits, and their own infusion's, "almost always" overridden (wiki Elemental Infusion, fetched 2026-11-03:
 // Ayaka's and Keqing's). A carry's own moveset is a Conversion, which "cannot be overridden". Only the damage element
 // changes: which hits react stays as it was (estimate, #449).
+// A teammate's Burst infusion (#481: Candace's Hydro, kit.json characters `infusion`) covers the hits in its Burst's
+// uptime only, a share of them; a gear or constellation one (Bennett's C6 field) all of them, as before.
 const OWN_INFUSION = new Set(["Kamisato Ayaka", "Keqing"]);
 const INFUSABLE_WEAPONS = ["Sword", "Claymore", "Polearm"];
-const teammateInfusion = (c: ScoringCharacter, team: readonly ScoringCharacter[]) =>
-  INFUSABLE_WEAPONS.includes(c.weapon)
-    ? team.filter((m) => m !== c).flatMap((m) => m.effects ?? []).find((e) => e.infusion && e.infusion !== c.element)?.infusion
-    : undefined;
+const KIT_INFUSIONS = kitJson.characters as unknown as Record<string, { infusion?: { element: Element; uptime: number; burst?: boolean } }>;
+function teammateInfusion(c: ScoringCharacter, team: readonly ScoringCharacter[], shares?: ReadonlyMap<ScoringCharacter, number>) {
+  if (!INFUSABLE_WEAPONS.includes(c.weapon)) return undefined;
+  const others = team.filter((m) => m !== c);
+  const effect = others.flatMap((m) => m.effects ?? []).find((e) => e.infusion && e.infusion !== c.element)?.infusion;
+  if (effect) return { element: effect, share: 1 };
+  for (const m of others) {
+    const inf = KIT_INFUSIONS[m.id]?.infusion;
+    if (inf && inf.element !== c.element) return { element: inf.element, share: inf.uptime * (inf.burst ? (shares?.get(m) ?? 1) : 1) };
+  }
+  return undefined;
+}
 const isInfused = (h: CarryHit, c: ScoringCharacter) =>
   (h.type === "normal" || h.type === "charged" || h.type === "plunge") && (h.element === "Physical" || (!h.element && OWN_INFUSION.has(c.id)));
 // The element a teammate's infusion turns some of this carry's hits into, if any, for the breakdown.
 export function infusionOver(c: ScoringCharacter, active: readonly Reaction[], team: readonly ScoringCharacter[]): Element | undefined {
   const infusion = teammateInfusion(c, team);
   if (!infusion || !CARRIES[c.id]) return undefined;
-  return pickCombo(CARRIES[c.id], c, active, team).kit.hits.some((h) => isInfused(h, c)) ? infusion : undefined;
+  return pickCombo(CARRIES[c.id], c, active, team).kit.hits.some((h) => isInfused(h, c)) ? infusion.element : undefined;
 }
 
 // `active` is the team's active reactions: the main reaction only counts when the team can trigger it.
@@ -826,7 +836,10 @@ function computeCarryDamage(
     // Flat DMG and DMG Bonus for some attack types reach only hits of that type (#299: Yun Jin's on Normal Attacks,
     // Xianyun's on plunges). A plunge's collision hit takes the flat team bonuses that aren't by attack type (Shenhe's
     // quills on Cryo DMG, Illuga's on Geo DMG) but not Xianyun's, which is "Plunging Attack shockwave DMG" (wiki, #415).
-    const typeBuffs = t.byHit?.[h.type];
+    // Elemental-only ones (#481: Candace's) on that type's non-Physical hits too.
+    const own = t.byHit?.[h.type];
+    const elemental = el === "Physical" ? undefined : t.byHit?.[`${h.type}:elemental`];
+    const typeBuffs = elemental ? { flat: (own?.flat ?? 0) + elemental.flat, dmgBonus: (own?.dmgBonus ?? 0) + elemental.dmgBonus } : own;
     if (!h.addOn) perHit += (t.flat + (h.collision ? 0 : (typeBuffs?.flat ?? 0))) * (h.instances ?? 1);
     let bonus = t.bonus + (typeBuffs?.dmgBonus ?? 0) + weaponDmgBonus(weapon, h.type) + setDmgBonus(set, h.type, el, s.er); // weapon (#40), set (#206)
     let factor = 1;
@@ -862,7 +875,7 @@ function computeCarryDamage(
     return perHit * scale * (1 + reactingShare(h) * t.amp);
   };
   let total = 0;
-  const infusion = teammateInfusion(c, team);
+  const infusion = teammateInfusion(c, team, teamBuffs.burstShares);
   for (const h of kit.hits) {
     if (fsShare === 0 && h.type === "burst") continue; // can't Burst without the Fighting Spirit
     if (!lands(h)) continue;
@@ -870,12 +883,15 @@ function computeCarryDamage(
     const speed = h.type === "normal" ? 1 + teamBuffs.normalSpd : 1;
     const count = (h.count + teamCount(h)) * speed * (h.type === "burst" ? burstPart : 1) * (h.perCrit ? critChance(c, critRate, dmgCirclet) : 1);
     if (count <= 0) continue;
-    if (infusion && isInfused(h, c)) total += hitTotal(h, infusion, count);
-    else if (h.element === "priority") total += hitTotal(h, priorityEl ?? c.element, count);
-    else if (h.element !== "teammates") total += hitTotal(h, h.element ?? c.element, count);
+    const infused = infusion && isInfused(h, c) ? infusion.share : 0;
+    if (infused > 0) total += hitTotal(h, infusion!.element, count * infused);
+    const rest = count * (1 - infused);
+    if (rest <= 0) continue;
+    if (h.element === "priority") total += hitTotal(h, priorityEl ?? c.element, rest);
+    else if (h.element !== "teammates") total += hitTotal(h, h.element ?? c.element, rest);
     else {
       const types = typesOf(h.byTeammates?.elements ?? []);
-      for (const el of types) total += hitTotal(h, el, count / types.length);
+      for (const el of types) total += hitTotal(h, el, rest / types.length);
     }
   }
   // Masque of the Red Death: each Normal Attack hit adds ATK x ratio x Bond of Life %, and uses `use` of it.

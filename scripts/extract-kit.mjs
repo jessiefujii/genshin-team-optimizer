@@ -99,7 +99,37 @@ const SPEC = {
       },
     ],
   },
-  Candace: { talent: "burst", values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "Normal Attack DMG %", appliesTo: ["normal"] }], duration: "Duration", cd: "CD" },
+  // #481: Prayer of the Crimson Crown, "Characters deal increased Elemental DMG with their Normal Attacks" (not Physical:
+  // elementalOnly), and her passive 2 Celestial Dome of Sand, "0.5% increased DMG ... for every 1,000 points of
+  // Candace's Max HP when they deal Elemental DMG with their Normal Attacks", for the Burst's duration. Its Hydro
+  // Infusion for Sword, Claymore and Polearm is `infusion` (damage.ts teammateInfusion).
+  Candace: {
+    talent: "burst",
+    values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "Normal Attack DMG %", appliesTo: ["normal"], elementalOnly: true }],
+    duration: "Duration",
+    cd: "CD",
+    infusion: { element: "Hydro", re: /Sword, Claymore, and Polearm-wielding characters under this effect will obtain a Hydro Infusion/ },
+    also: [
+      {
+        from: "passive2",
+        burst: true,
+        table: "burst",
+        values: [
+          {
+            kind: "dmgBonusPerHp",
+            re: /deal ([\d.]+)% increased DMG to opponents for every 1,000 points of Candace's Max HP/,
+            percent: true,
+            scale: 0.001,
+            unit: "Normal Attack DMG % per point of Candace's Max HP (Celestial Dome of Sand)",
+            appliesTo: ["normal"],
+            elementalOnly: true,
+          },
+        ],
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
+  },
   // #358. Passive 1: "Sword, Claymore, or Polearm-wielding characters within the field ... have their Normal ATK SPD
   // increased by 8%" while the field lasts; passive 2: when it disappears, a blade hits and "Opponents hit by this blade
   // will have their Cryo RES decreased by 10% for 8s".
@@ -412,7 +442,25 @@ const SPEC = {
     duration: "Source Sample Activation Duration",
     cd: "CD",
   },
-  "Yun Jin": { talent: "burst", values: [{ kind: "flatDmgFromDef", label: "DMG Increase", unit: "of Yun Jin's DEF as flat Normal Attack DMG", appliesTo: ["normal"] }], duration: "Duration", cd: "CD" },
+  // #481: her passive 2 Breaking Conventions adds "2.5%/5%/7.5%/11.5% of Yun Jin's DEF when the party contains characters
+  // of 1/2/3/4 Elemental Types" (plus, by element types), and Flying Cloud Flag Formation ends after its "Trigger Quota"
+  // of Normal Attack hits (stacks, used by the carry's Normal Attack hits only: stacksOnTypes).
+  "Yun Jin": {
+    talent: "burst",
+    values: [
+      {
+        kind: "flatDmgFromDef",
+        label: "DMG Increase",
+        unit: "of Yun Jin's DEF as flat Normal Attack DMG",
+        appliesTo: ["normal"],
+        stacksOnTypes: ["normal"],
+        plus: { from: "passive2", re: /further increased by ([\d.]+)%\/([\d.]+)%\/([\d.]+)%\/([\d.]+)% of Yun Jin's DEF/, steps: { count: "elementTypes" } },
+      },
+    ],
+    duration: "Duration",
+    cd: "CD",
+    stacks: "Trigger Quota",
+  },
 
   // His Burst triggers it (#186): only in the teams he Bursts in (ALBEDO_BURST_TEAMS).
   Albedo: { from: "passive2", values: [{ kind: "em", re: /Elemental Mastery of nearby party members by (\d+)/, unit: "EM", carryReactions: ALBEDO_BURST_TEAMS }], duration: /for (\d+)s/, cd: { talent: "burst", label: "CD" } },
@@ -738,6 +786,8 @@ const limits = (v) => ({
   ...(v.carryReactions ? { carryReactions: v.carryReactions } : {}),
   ...(v.notCarryReactions ? { notCarryReactions: v.notCarryReactions } : {}),
   ...(v.stacksOnLunar ? { stacksOnLunar: true } : {}),
+  ...(v.stacksOnTypes ? { stacksOnTypes: v.stacksOnTypes } : {}),
+  ...(v.elementalOnly ? { elementalOnly: true } : {}),
   ...(v.whileOnField ? { whileOnField: true } : {}),
   ...(v.perEm ? { perEm: v.perEm } : {}),
   ...(v.weapons ? { weapons: v.weapons } : {}),
@@ -791,7 +841,19 @@ function fromBurst(id, from, talents) {
 // spec.also: more specs for the same buffer, from other talents (Shenhe's Burst RES shred, #177).
 // spec.constellation (#106): the values need that constellation (`from: "c6"`); spec.burst: they come from the Burst
 // though their text is a constellation's (Faruzan's C6 needs Prayerful Wind's Benefit).
+// A Burst's Elemental Infusion for teammates' melee attacks (#481: Candace's Hydro), checked against the Burst text, up
+// for the Burst's uptime (damage.ts teammateInfusion).
+function infusionOf(id, spec) {
+  if (!spec.infusion) return {};
+  const talents = talentsOf(id);
+  const text = talents[COMBAT[spec.talent]].description.replace(/\s+/g, " ");
+  if (!spec.infusion.re.test(text)) throw new Error(`${id}: infusion pattern ${spec.infusion.re} not found in ${spec.talent}`);
+  const attrs = talents[COMBAT[spec.talent]].attributes;
+  return { infusion: { element: spec.infusion.element, uptime: uptime(tableValue(attrs, spec.duration, id), tableValue(attrs, spec.cd, id)), burst: true } };
+}
+
 function readBuffs(id, spec) {
+  if (spec.infusion) return readBuffs(id, { ...spec, infusion: undefined });
   if (spec.also) return [...readBuffs(id, { ...spec, also: undefined }), ...spec.also.flatMap((s) => readBuffs(id, s))];
   if (spec.constellation || spec.burst) {
     const { constellation, burst, ...rest } = spec;
@@ -4209,7 +4271,7 @@ for (const c of buffers) {
     continue;
   }
   if (!SPEC[c.id]) throw new Error(`${c.id} is a buffer in tags.json but has no SPEC entry`);
-  characters[c.id] = { base, ...(SPEC[c.id].buildFor ? { buildFor: SPEC[c.id].buildFor } : {}), buffs: readBuffs(c.id, SPEC[c.id]) };
+  characters[c.id] = { base, ...(SPEC[c.id].buildFor ? { buildFor: SPEC[c.id].buildFor } : {}), buffs: readBuffs(c.id, SPEC[c.id]), ...infusionOf(c.id, SPEC[c.id]) };
 }
 
 // Every Moonsign character with an Ascendant Gleam upgrade needs a GLEAM entry, so a new one can't be missed.

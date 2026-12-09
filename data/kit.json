@@ -244,14 +244,34 @@
           "appliesTo": [
             "normal"
           ],
+          "elementalOnly": true,
           "unit": "Normal Attack DMG %",
           "source": "burst talent \"DMG Bonus\", level 9",
           "duration": 9,
           "cd": 15,
           "uptime": 0.6,
           "burst": true
+        },
+        {
+          "kind": "dmgBonusPerHp",
+          "value": 0.000005,
+          "appliesTo": [
+            "normal"
+          ],
+          "elementalOnly": true,
+          "unit": "Normal Attack DMG % per point of Candace's Max HP (Celestial Dome of Sand)",
+          "source": "passive2: \"deal 0.5% increased DMG to opponents for every 1,000 points of Candace's Max HP\"",
+          "duration": 9,
+          "cd": 15,
+          "uptime": 0.6,
+          "burst": true
         }
-      ]
+      ],
+      "infusion": {
+        "element": "Hydro",
+        "uptime": 0.6,
+        "burst": true
+      }
     },
     "Chevreuse": {
       "base": {
@@ -1925,12 +1945,25 @@
       "buffs": [
         {
           "kind": "flatDmgFromDef",
-          "value": 0.54672,
+          "value": 0.66172,
+          "steps": {
+            "count": "elementTypes",
+            "values": [
+              0.57172,
+              0.59672,
+              0.62172,
+              0.66172
+            ]
+          },
+          "stacks": 30,
           "appliesTo": [
             "normal"
           ],
+          "stacksOnTypes": [
+            "normal"
+          ],
           "unit": "of Yun Jin's DEF as flat Normal Attack DMG",
-          "source": "burst talent \"DMG Increase\", level 9",
+          "source": "burst talent \"DMG Increase\", level 9, plus passive2 by the team",
           "duration": 12,
           "cd": 15,
           "uptime": 0.8,
