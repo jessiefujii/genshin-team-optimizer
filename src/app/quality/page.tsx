@@ -66,6 +66,10 @@ function RankTable({ rows, runs, what }: { rows: CarryRow[]; runs: Run[]; what: 
             {shown.map((r) => (
               <th key={r.commit} className="py-1.5 pr-4 text-right font-medium tabular-nums" title={r.commit}>
                 {r.date.slice(5)}
+                {/* Two runs on one day: name the commit so the columns can be told apart. */}
+                {shown.filter((s) => s.date === r.date).length > 1 && (
+                  <span className="block font-mono text-[11px] font-normal">{r.commit.slice(0, 7)}</span>
+                )}
               </th>
             ))}
             <th className="py-1.5 pr-4 text-right font-medium">Change</th>
