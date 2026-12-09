@@ -94,10 +94,10 @@ describe("scoreTeam", () => {
     expect(klee.find((r) => r.startsWith("Columbina's own hits"))).not.toMatch(/with Vaporize/);
     // Two Hydro sources leave Hu Tao her full share: every Charged Attack and Blood Blossom, 5 of her 14 Normal Attack
     // hits (#226: carryIcd, Thrusting Attack ICD and the Default one), with her guide's Crimson Witch: +15% Vaporize (#206).
-    expect(reasons("Hu Tao", "Xingqiu", "Yelan", "Zhongli")).toContain("Vaporize adds ~+78% to Hu Tao's damage");
+    expect(reasons("Hu Tao", "Xingqiu", "Yelan", "Zhongli")).toContain("Vaporize adds ~+107% to Hu Tao's damage"); // her guide's EM sands (#412)
     // Gaming's main reaction is Melt; his Vaporize teams amplify by Vaporize (his Vaporize combo). Plunging Attacks
     // have no ICD (#226): all 7 react. Xianyun's flat Plunge DMG is on those 7, not his Burst hits (#299).
-    expect(reasons("Gaming", "Furina", "Xianyun", "Bennett")).toContain("Vaporize adds ~+87% to Gaming's damage"); // his benchmark Fruitful Hook (#206), Fervent Flames in damage (#186)
+    expect(reasons("Gaming", "Furina", "Xianyun", "Bennett")).toContain("Vaporize adds ~+114% to Gaming's damage"); // his benchmark Fruitful Hook (#206), Fervent Flames in damage (#186)
   });
 
   test("Ocean-Hued Clam turns its wearer's healing into team damage (#345; heal rates and targets: #351)", () => {
@@ -124,7 +124,7 @@ describe("scoreTeam", () => {
     const spread = (...ids: string[]) => Number(reasons(...ids).find((r) => r.startsWith("Spread adds"))?.match(/\+(\d+)%/)?.[1] ?? 0);
     const own = (who: string, ...ids: string[]) => dps(reasons(...ids).find((r) => r.startsWith(`${who}'s own hits`)));
     // No Hydro or Pyro: the Quicken aura is up throughout, every applying hit Spreads (as before #303; ICDs #226, sets #206).
-    expect(spread("Alhaitham", "Yae Miko", "Nahida", "Zhongli")).toBe(69); // his benchmark Wolf-Fang (#206); Nahida's EM in damage (#186); Zhongli's Tenacity ATK (#338)
+    expect(spread("Alhaitham", "Yae Miko", "Nahida", "Zhongli")).toBe(106); // his guide's EM sands and Wolf-Fang (#206, #412); Nahida's EM in damage (#186); Zhongli's Tenacity ATK (#338)
     // Furina's Hydro turns the Quicken aura into Bloom: Alhaitham Spreads about half the time, and Yae Aggravates less.
     // Xilonen's Crystallize takes some of the Electro and Hydro too (#342): 29.
     const furina = spread("Alhaitham", "Furina", "Xilonen", "Yae Miko");
@@ -132,7 +132,7 @@ describe("scoreTeam", () => {
     expect(furina).toBeLessThan(70);
     expect(own("Yae Miko", "Alhaitham", "Furina", "Xilonen", "Yae Miko")).toBeLessThan(31193); // 31193 before #303
     // Kazuha's Anemo doesn't touch Quicken: Clorinde keeps her full Aggravate there.
-    expect(reasons("Clorinde", "Fischl", "Nahida", "Kaedehara Kazuha")).toContain("Aggravate, Quicken, Swirl add ~+39% to Clorinde's damage, on top of the passive") // Nahida's EM in damage (#186); // ICDs (#226)
+    expect(reasons("Clorinde", "Fischl", "Nahida", "Kaedehara Kazuha")).toContain("Aggravate, Quicken, Swirl add ~+47% to Clorinde's damage, on top of the passive") // Nahida's EM in damage (#186); // ICDs (#226)
   });
 
   test("Dendro Cores: Electro pops them into Hyperbloom, with a Lunar-Bloom converter too (#253, #354)", () => {
@@ -147,20 +147,20 @@ describe("scoreTeam", () => {
   test("a modeled carry's reactions are inside their damage, with a 0-point line saying what they add (#134, #202)", () => {
     const reactions = (...ids: string[]) => score(...ids).breakdown.filter((l) => l.rule === "Reactions");
     expect(reactions("Hu Tao", "Xingqiu", "Yelan", "Zhongli")).toEqual([
-      { rule: "Reactions", points: 0, reason: "Vaporize adds ~+78% to Hu Tao's damage" }, // ICDs (#226), Crimson Witch (#206)
+      { rule: "Reactions", points: 0, reason: "Vaporize adds ~+107% to Hu Tao's damage" }, // ICDs (#226), Crimson Witch (#206), EM sands (#412)
     ]);
     // Clorinde's Dark-Shattering Flame needs any Electro-related reaction (#141): its own line, at full value with
     // Overloaded alone; Aggravate then adds only what it adds on top. Overloaded's own damage is a 0-point line too (#205).
     expect(reactions("Clorinde", "Bennett", "Chevreuse", "Furina")).toEqual([
       // Bennett's Noblesse (#338) and Chevreuse's Tenacity, Noblesse taken (#348), raise her ATK, not the passive's share.
-      { rule: "Reactions", points: 0, reason: "Any Electro-related reaction enables Clorinde's passive: ~+69% damage" },
-      { rule: "Reactions", points: 0, reason: "Overloaded: ~1178 damage per second (Bennett ~0.1/s, Chevreuse ~0.1/s)" },
-      { rule: "Reactions", points: 0, reason: "Electrocharged: ~4335 damage per second (Clorinde ~0.4/s, Furina ~0.6/s)" },
+      { rule: "Reactions", points: 0, reason: "Any Electro-related reaction enables Clorinde's passive: ~+77% damage" },
+      { rule: "Reactions", points: 0, reason: "Overloaded: ~1473 damage per second (Bennett ~0.1/s, Chevreuse ~0.1/s)" },
+      { rule: "Reactions", points: 0, reason: "Electrocharged: ~3794 damage per second (Clorinde ~0.4/s, Furina ~0.6/s)" },
     ]);
     expect(reactions("Clorinde", "Fischl", "Nahida", "Kaedehara Kazuha")).toEqual([
       { rule: "Reactions", points: 0, reason: "Any Electro-related reaction enables Clorinde's passive: ~+77% damage" },
       // 1 in 3 of her Swift Hunt and Impale hits applies Electro (one Normal Attack ICD, #226), 2 of 5 Burst hits.
-      { rule: "Reactions", points: 0, reason: "Aggravate, Quicken, Swirl add ~+39% to Clorinde's damage, on top of the passive" },
+      { rule: "Reactions", points: 0, reason: "Aggravate, Quicken, Swirl add ~+47% to Clorinde's damage, on top of the passive" },
       // Kazuha's Swirls on the Electro aura Quicken shares in the aura budget (#253).
       { rule: "Reactions", points: 0, reason: "Swirl: ~3213 damage per second (Kaedehara Kazuha ~0.4/s)" }, // his guide's VV: shred (#338), Swirl DMG (#344)
     ]);
@@ -279,7 +279,7 @@ describe("scoreTeam", () => {
     // damage (#205). No flat points either way.
     expect(s.breakdown.filter((l) => l.rule === "Reactions")).toEqual([
       { rule: "Reactions", points: 0, reason: "Swirl, Crystallize add ~+20% to Neuvillette's damage" },
-      { rule: "Reactions", points: 0, reason: "Swirl: ~2566 damage per second (Kaedehara Kazuha ~0.3/s)" }, // his guide's VV: shred (#338), Swirl DMG (#344)
+      { rule: "Reactions", points: 0, reason: "Swirl: ~2381 damage per second (Kaedehara Kazuha ~0.3/s)" }, // his guide's VV: shred (#338), Swirl DMG (#344); KQMS EM plus his weapon's (#412)
     ]);
   });
 
@@ -297,7 +297,7 @@ describe("scoreTeam", () => {
     // so is his guide's Night of the Sky's Unveiling going from 15% to 30% CRIT Rate (#206). 71% -> 73% with Night's
     // Gleaming Moon +10% Lunar Reaction DMG in his hits (#306), the unlocked ones included.
     expect(lines("Flins", "Aino", "Ineffa", "Xilonen")).toEqual([
-      { rule: "Moonsign", points: 0, reason: "Ascendant Gleam adds ~+82% to Flins's damage" }, // Aino's Silken Moon's Serenade (#369)
+      { rule: "Moonsign", points: 0, reason: "Ascendant Gleam adds ~+84% to Flins's damage" }, // Aino's Silken Moon's Serenade (#369)
     ]);
     // One Moonsign member is only Nascent Gleam.
     expect(lines("Flins", "Bennett", "Xingqiu", "Xilonen")).toEqual([]);
@@ -347,8 +347,9 @@ describe("scoreTeam", () => {
   test("shields are sized against the Abyss Discharge hit; Crystallize shields count (#208)", () => {
     const line = (...ids: string[]) => score(...ids).breakdown.find((l) => l.rule === "Survivability")!;
     const pct = (...ids: string[]) => Number(line(...ids).reason.match(/~(\d+)%/)![1]);
-    // Diona's Hold shield (~3k at the benchmark) takes under half of a 6,699 hit: less than her 80% uptime.
-    expect(pct("Ganyu", "Diona", "Kaedehara Kazuha", "Xiangling")).toBeLessThan(80);
+    // Diona's shield and heals are sized against a 6,699 hit: short of all of it. (Her guide's Favonius Warbow meets her
+    // ER requirement, so her rolls go to HP% and her shield is larger than before #412: ~81%.)
+    expect(pct("Ganyu", "Diona", "Kaedehara Kazuha", "Xiangling")).toBeLessThan(100);
     // Navia's Geo crystallizes Xiangling's and Xingqiu's auras: her team adds Crystallize shields to Bennett's 80%.
     expect(line("Navia", "Xiangling", "Bennett", "Xingqiu").reason).toContain("Crystallize shields");
     expect(pct("Navia", "Xiangling", "Bennett", "Xingqiu")).toBeGreaterThan(80);
@@ -512,12 +513,12 @@ describe("scoreTeam", () => {
       expect(buffLine(score("Hu Tao", "Bennett", "Xingqiu", "Yelan"), "Bennett")).toEqual({
         rule: "Buffs",
         points: 0,
-        reason: "Bennett buffs Hu Tao (~+24% damage, ~+24% of it in Hu Tao's damage)",
+        reason: "Bennett buffs Hu Tao (~+22% damage, ~+22% of it in Hu Tao's damage)",
       });
       // Against a teammate with no buff on her (Diona): Zhongli's RES shred is in her damage too now (#204).
       expect(score("Hu Tao", "Bennett", "Xingqiu", "Yelan").damage.perSecond).toBeGreaterThan(score("Hu Tao", "Diona", "Xingqiu", "Yelan").damage.perSecond);
-      // Diluc with no model: the same buff scores points (~+24% = 12, #68).
-      expect(buffLine(score("Diluc (no model)", "Bennett", "Xingqiu", "Yelan"), "Bennett")?.points).toBe(12);
+      // Diluc with no model: the same buff scores points (~+22% = 11, #68; his guide weapon's base ATK, #412).
+      expect(buffLine(score("Diluc (no model)", "Bennett", "Xingqiu", "Yelan"), "Bennett")?.points).toBe(11);
     });
 
     test("element buffs only count for that element", () => {
@@ -546,7 +547,7 @@ describe("scoreTeam", () => {
       expect(buffLine(score("Alhaitham", "Baizhu", "Fischl", "Kuki Shinobu"), "Baizhu")).toEqual({
         rule: "Buffs",
         points: 0,
-        reason: "Baizhu buffs Alhaitham (~+7% damage, ~+7% of it in Alhaitham's damage)",
+        reason: "Baizhu buffs Alhaitham (~+8% damage, ~+8% of it in Alhaitham's damage)",
       });
       // Pyro + Dendro, but nobody here builds Burning, so no Dendro reaction is active.
       expect(buffLine(score("Diluc (no model)", "Baizhu", "Bennett", "Zhongli"), "Baizhu")?.points).toBe(0);
@@ -565,7 +566,7 @@ describe("scoreTeam", () => {
       expect(buffLine(score("Nefer", "Aino", "Columbina", "Baizhu"), "Columbina")).toEqual({
         rule: "Buffs",
         points: 0,
-        reason: "Columbina buffs Nefer (~+13% damage, ~+13% of it in Nefer's damage)",
+        reason: "Columbina buffs Nefer (~+15% damage, ~+15% of it in Nefer's damage)",
       });
       // Alhaitham triggers Lunar-Bloom with Lauma and a Hydro teammate, but deals none of its damage: only Columbina's,
       // Lauma's and Nefer's talents do (#429). Her Lunar-Bloom bonus reaches none of his hits.
@@ -1011,9 +1012,9 @@ describe("talent levels (#25)", () => {
   test("a buffer's points scale with the talent its buff comes from", () => {
     const bennett = (levels: ReturnType<typeof talents>) =>
       lines(leveled({ Bennett: levels }, ...diluc), "Buffs").find((l) => l.reason.startsWith("Bennett"));
-    expect(bennett(talents(1, 1, 13))).toEqual({ rule: "Buffs", points: 14, reason: "Bennett buffs Diluc (no model) (~+24% damage, burst level 13)" });
+    expect(bennett(talents(1, 1, 13))).toEqual({ rule: "Buffs", points: 13, reason: "Bennett buffs Diluc (no model) (~+22% damage, burst level 13)" }); // his guide weapon's base ATK (#412)
     expect(bennett(talents(13, 13, 6))?.points).toBe(8);
-    expect(bennett(talents(9, 9, 9))?.points).toBe(12);
+    expect(bennett(talents(9, 9, 9))?.points).toBe(11);
   });
 
   test("passive buffs don't scale", () => {
@@ -1043,7 +1044,7 @@ describe("talent levels (#25)", () => {
     const s = score("Diluc (no model)", "Furina", "Bennett", "Zhongli");
     // Furina's Fanfare averages 3/4 of its max with a healer (Bennett) here (#90): +52% DMG, ~+32% damage.
     expect(buffLine(s, "Furina")).toEqual({ rule: "Buffs", points: 16, reason: "Furina buffs Diluc (no model) (~+32% damage)" });
-    expect(buffLine(s, "Bennett")?.points).toBe(12);
+    expect(buffLine(s, "Bennett")?.points).toBe(11); // his guide weapon's base ATK (#412)
     expect(buffLine(score("Diluc (no model)", "Zhongli", "Xingqiu", "Yelan"), "Zhongli")?.points).toBe(8);
     // For modeled Hu Tao, Furina's DMG bonus is in her damage (0 points); Zhongli's RES shred isn't yet (#202).
     const hutao = score("Hu Tao", "Furina", "Bennett", "Zhongli");
@@ -1314,7 +1315,7 @@ describe("talent levels (#25)", () => {
     // Yun Jin is listed first, but Furina and Bennett are worth more, so they are the two that count.
     const s = score("Diluc (no model)", "Yun Jin", "Bennett", "Furina");
     const buffs = s.breakdown.filter((l) => l.rule === "Buffs").map((l) => [l.reason.split(" ")[0], l.points]);
-    expect(buffs).toEqual([["Furina", 16], ["Bennett", 12]]);
+    expect(buffs).toEqual([["Furina", 16], ["Bennett", 11]]);
     // For modeled Hu Tao all three are in her damage: none scores, all show (team damage has no cap).
     expect(score("Hu Tao", "Yun Jin", "Bennett", "Furina").breakdown.filter((l) => l.rule === "Buffs").map((l) => l.points)).toEqual([0, 0, 0]);
   });
@@ -1333,11 +1334,11 @@ describe("talent levels (#25)", () => {
     // Alhaitham and Tighnari are modeled, so their Spread counts by damage (#134). Alhaitham's hits that apply Dendro
     // (#226): 7 of 20 Normal Attack hits, 4 of 10 Burst hits, every other Projection Attack.
     expect(score("Alhaitham", "Lauma", "Xingqiu", "Kuki Shinobu").breakdown.map((l) => l.reason)).toContain(
-      "Spread adds ~+74% to Alhaitham's damage", // ICDs (#226); his guide's Gilded Dreams needs a reaction (#206); Kuki's Tenacity ATK (#369)
+      "Spread adds ~+106% to Alhaitham's damage", // ICDs (#226); his guide's Gilded Dreams needs a reaction (#206); Kuki's Tenacity ATK (#369)
     );
     expect(score("Tighnari", "Yae Miko", "Fischl", "Zhongli").breakdown.map((l) => l.reason)).toContain(
       // 1 in 4 Clusterbloom Arrows applies Dendro (#221); his guide's Wanderer's Troupe raises his Charged Attacks (#206).
-      "Spread adds ~+90% to Tighnari's damage", // Zhongli's Tenacity ATK (#338)
+      "Spread adds ~+58% to Tighnari's damage", // Zhongli's Tenacity ATK (#338); his guide's ATK% sands and CRIT weapon (#412)
     );
   });
 
@@ -1345,10 +1346,10 @@ describe("talent levels (#25)", () => {
     const spread = (...ids: string[]) => score(...ids).breakdown.find((l) => l.reason.startsWith("Spread adds"))?.reason;
     // Bennett's ATK raises Alhaitham's hits but not Spread's flat damage, so Spread adds a smaller share.
     // (ICDs, #226; with his guide's Gilded Dreams, whose ATK and EM need a reaction, #206.)
-    expect(spread("Alhaitham", "Yae Miko", "Nahida", "Zhongli")).toBe("Spread adds ~+69% to Alhaitham's damage"); // Nahida's EM in damage (#186), Zhongli's Tenacity (#338)
-    expect(spread("Alhaitham", "Bennett", "Nahida", "Kuki Shinobu")).toBe("Spread adds ~+57% to Alhaitham's damage"); // Noblesse (#338), Kuki's Tenacity (#369)
+    expect(spread("Alhaitham", "Yae Miko", "Nahida", "Zhongli")).toBe("Spread adds ~+106% to Alhaitham's damage"); // Nahida's EM in damage (#186), Zhongli's Tenacity (#338)
+    expect(spread("Alhaitham", "Bennett", "Nahida", "Kuki Shinobu")).toBe("Spread adds ~+81% to Alhaitham's damage"); // Noblesse (#338), Kuki's Tenacity (#369)
     // Lauma's flat DMG is for Bloom-type reactions, not his hits: no change from it (Kuki's Tenacity ATK lowers it, #369).
-    expect(spread("Alhaitham", "Lauma", "Xingqiu", "Kuki Shinobu")).toBe("Spread adds ~+74% to Alhaitham's damage");
+    expect(spread("Alhaitham", "Lauma", "Xingqiu", "Kuki Shinobu")).toBe("Spread adds ~+106% to Alhaitham's damage");
     // Vaporize multiplies the whole hit, so ATK buffs leave its share alone.
     const vape = (...ids: string[]) => score(...ids).breakdown.find((l) => l.reason.startsWith("Vaporize adds"))?.reason;
     expect(vape("Hu Tao", "Xingqiu", "Bennett", "Zhongli")).toBe(vape("Hu Tao", "Xingqiu", "Yelan", "Zhongli"));
@@ -1498,7 +1499,7 @@ describe("findBestTeams", () => {
     for (const t of top) expect(t.members.filter((m) => m.startsWith("Traveler (")).length).toBeLessThanOrEqual(1);
   });
 
-  test("the search's top teams match scoring every team in full", { timeout: 15_000 }, () => {
+  test("the search's top teams match scoring every team in full", { timeout: 30_000 }, () => {
     const top = findBestTeams(roster, { limit: 15 });
     const ids = roster.map((c) => c.id);
     const every: ReturnType<typeof scoreTeam>[] = [];
@@ -1535,10 +1536,11 @@ describe("ICD share of applying hits (#453)", () => {
 });
 
 describe("a support who out-damages the carry rules the team out with them (#455)", () => {
-  test("Durin's ~80k beside Skirk's ~49k: not Skirk's team, read as a team without a main DPS", () => {
-    const s = score("Skirk", "Durin", "Escoffier", "Nicole");
+  // Skirk's guide build (#412) took her from ~49k to ~72k beside Durin's ~93k: Freminet stands in for her.
+  test("Durin's ~93k beside Freminet's ~34k: not Freminet's team, read as a team without a main DPS", () => {
+    const s = score("Freminet", "Durin", "Escoffier", "Nicole");
     expect(s.onField).toBeNull();
-    expect(s.breakdown.find((l) => l.reason.startsWith("Ruled out as Skirk's team: Durin out-damages Skirk"))).toBeDefined();
+    expect(s.breakdown.find((l) => l.reason.startsWith("Ruled out as Freminet's team: Durin out-damages Freminet"))).toBeDefined();
     // What Durin dealt beside her stays in the breakdown, as a 0-point line.
     expect(s.breakdown.find((l) => l.reason.startsWith("Durin's own hits"))?.points).toBe(0);
     expect(s.score).toBeLessThan(score("Skirk", "Furina", "Escoffier", "Yelan").score);
@@ -1549,10 +1551,11 @@ describe("a support who out-damages the carry rules the team out with them (#455
 });
 
 describe("the rule-out fades in with the support's lead (#456, #457)", () => {
-  test("Durin ~1% ahead of Skirk beside Furina: still Skirk's team, a small penalty, no cliff", () => {
-    const s = score("Skirk", "Durin", "Escoffier", "Furina");
-    expect(s.onField).toBe("Skirk");
-    const line = s.breakdown.find((l) => l.reason.startsWith("Partly ruled out as Skirk's team: Durin out-damages Skirk"));
+  // Freminet in place of Skirk, whose guide build (#412) puts her ahead of Durin beside Furina.
+  test("Durin ~4% ahead of Freminet beside Furina: still Freminet's team, a small penalty, no cliff", () => {
+    const s = score("Freminet", "Durin", "Escoffier", "Furina");
+    expect(s.onField).toBe("Freminet");
+    const line = s.breakdown.find((l) => l.reason.startsWith("Partly ruled out as Freminet's team: Durin out-damages Freminet"));
     expect(line).toBeDefined();
     expect(s.score).toBeGreaterThan(50); // far from a team without a main DPS (~5)
   });

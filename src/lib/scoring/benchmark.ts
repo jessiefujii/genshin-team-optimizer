@@ -53,6 +53,8 @@ const KQMS = {
   distributed: 20,
 };
 export type ScaleStat = "atk" | "hp" | "def" | "em";
+// One KQMS CRIT Rate and one CRIT DMG roll, for moving rolls between them (damage.ts benchmarkCrit, #412).
+export const CRIT_ROLL = { rate: KQMS.roll.critRate, dmg: KQMS.roll.critDmg };
 
 // A character's guide weapon at level 90 (#412): base ATK and substat (a fraction; EM flat), from genshin-db via
 // `npm run kit`. undefined when kit.json names none for them.
@@ -116,6 +118,7 @@ export function distributeRolls(
   erSands = false,
   emWith?: (emRolls: number) => number,
   mainStats?: Substat[], // the substat-type main stats, when the build names them (a carry's guide, #412)
+  critRateWith?: (critRateRolls: number) => number, // CRIT Rate with this many rolls: no roll that passes 100% (#412)
 ): Record<Substat, number> {
   const rolls: Record<Substat, number> = { hp: 0, hpPct: 0, atk: 0, atkPct: 0, def: 0, defPct: 0, em: 0, er: 0, critRate: 0, critDmg: 0 };
   // Substat-type main stats: flower HP, plume ATK, then sands and circlet (EM build: sands, goblet and circlet EM).
@@ -127,7 +130,8 @@ export function distributeRolls(
     const open = (s: Substat) =>
       rolls[s] < cap(s) &&
       !(s === "hpPct" && stopHpAt && hpWith && hpWith(rolls.hpPct) >= stopHpAt) &&
-      !(s === "em" && stopEmAt && emWith && emWith(rolls.em) >= stopEmAt);
+      !(s === "em" && stopEmAt && emWith && emWith(rolls.em) >= stopEmAt) &&
+      !(s === "critRate" && critRateWith && critRateWith(rolls.critRate + 1) > 1);
     while (left > 0 && group.some(open)) {
       for (const s of group) {
         if (left > 0 && open(s)) {
@@ -239,7 +243,21 @@ function buildCarry(
     1 + mainsOf(`${stat}Pct`) * main[`${stat}Pct`] + (fixed + rolls) * roll[`${stat}Pct`] + ascOf(PCT_PROP[stat]) + wpn(`${stat}Pct`);
   const hpWith = (hpPctRolls: number) => base.hp * pctOf("hp", hpPctRolls) + main.hp + fixed * roll.hp;
   const emOf = (emRolls: number) => mainsOf("em") * main.em + (fixed + emRolls) * roll.em + wpn("em") + ascOf("FIGHT_PROP_ELEMENT_MASTERY");
-  const r = distributeRolls("atk", order, hpWith, erRolls, false, emOf, mains);
+  const critRateOf = (rolls: number) =>
+    0.05 + mainsOf("critRate") * main.critRate + (fixed + rolls) * roll.critRate + ascOf("FIGHT_PROP_CRITICAL") + wpn("critRate");
+  // No CRIT Rate roll past 100% (a CRIT Rate weapon, Hu Tao's Deathmatch: 106% with an even split): it goes to CRIT DMG,
+  // or the guide's next stat once CRIT DMG is full, so CRIT Rate buffs keep their worth (#412).
+  const r = distributeRolls("atk", order, hpWith, erRolls, false, emOf, mains, critRateOf);
+  const critDmgOf = (rolls: number) =>
+    0.5 + mainsOf("critDmg") * main.critDmg + (fixed + rolls) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT") + wpn("critDmg");
+  // Below 100%, the even split can still favour CRIT Rate too much: move rolls to CRIT DMG while that raises the
+  // expected crit (1 + min(CRIT Rate, 1) x CRIT DMG), within CRIT DMG's roll cap (#412).
+  const avgCrit = (rate: number, dmg: number) => 1 + Math.min(critRateOf(rate), 1) * critDmgOf(dmg);
+  const critDmgCap = 2 * (5 - mains.filter((m) => m === "critDmg").length);
+  while (r.critRate > 0 && r.critDmg < critDmgCap && avgCrit(r.critRate - 1, r.critDmg + 1) > avgCrit(r.critRate, r.critDmg)) {
+    r.critRate--;
+    r.critDmg++;
+  }
   const baseAtk = base.atk + (weapon?.baseAtk ?? BENCHMARK.buffer.weaponBaseAtk);
   const physical = mainStat.goblet === "physical";
   return {
@@ -248,8 +266,8 @@ function buildCarry(
     hp: base.hp * pctOf("hp", r.hpPct) + main.hp + (fixed + r.hp) * roll.hp,
     def: base.def * pctOf("def", r.defPct) + (fixed + r.def) * roll.def,
     em: emOf(r.em),
-    critRate: 0.05 + mainsOf("critRate") * main.critRate + (fixed + r.critRate) * roll.critRate + ascOf("FIGHT_PROP_CRITICAL") + wpn("critRate"),
-    critDmg: 0.5 + mainsOf("critDmg") * main.critDmg + (fixed + r.critDmg) * roll.critDmg + ascOf("FIGHT_PROP_CRITICAL_HURT") + wpn("critDmg"),
+    critRate: critRateOf(r.critRate),
+    critDmg: critDmgOf(r.critDmg),
     circlet,
     dmgBonus: physical ? 0 : (mainStat.goblet === "element" ? main.elementalDmg : 0) + CARRY_SET_2PC.element + (element ? ascOf(ELEMENT_DMG_PROP[element]) : 0),
     physicalDmgBonus: physical ? main.physicalDmg + CARRY_SET_2PC.physical + wpn("physicalDmg") + ascOf("FIGHT_PROP_PHYSICAL_ADD_HURT") : 0,

@@ -27,9 +27,12 @@ function defaultMain(c: ScoringCharacter): CarryMain {
   return scale === "em" ? { sands: "em", goblet: "em", circlet: "em" } : { sands: `${scale}Pct`, goblet: "element", circlet: "crit" };
 }
 
-const cache = new WeakMap<ScoringCharacter, CarryBenchmarkStats | null>();
+// Keyed by what the build reads, not the object: scoring makes views of a character (another element, #187; Moonsign
+// families) that would each rebuild it.
+const cache = new Map<string, CarryBenchmarkStats | null>();
 export function benchmarkCarry(c: ScoringCharacter): CarryBenchmarkStats | null {
-  if (cache.has(c)) return cache.get(c)!;
+  const key = `${c.id}|${c.element}|${c.erTarget}|${c.scalesOn?.[0] ?? ""}`;
+  if (cache.has(key)) return cache.get(key)!;
   const k = CARRY_BASE[c.id];
   let out: CarryBenchmarkStats | null = null;
   if (k?.baseAtk !== undefined && k.baseHp !== undefined && k.baseDef !== undefined) {
@@ -46,6 +49,6 @@ export function benchmarkCarry(c: ScoringCharacter): CarryBenchmarkStats | null 
       benchmarkWeapon(c.id),
     );
   }
-  cache.set(c, out);
+  cache.set(key, out);
   return out;
 }

@@ -15,6 +15,18 @@ describe("benchmark carries from their KQM guide (#412)", () => {
     expect(carries.length).toBeGreaterThanOrEqual(50);
   });
 
+  test("no CRIT Rate roll past 100%: it goes to CRIT DMG or the next stat, so CRIT Rate buffs still count", () => {
+    // Hu Tao's Deathmatch (36.8% CRIT Rate) put an even CRIT split at 106%; Wriothesley's weapon at 97%.
+    expect(carry("Hu Tao").critRate).toBeLessThan(1);
+    const wrio = carry("Wriothesley");
+    expect(wrio.critRate).toBeLessThan(0.97);
+    expect(wrio.critDmg).toBeGreaterThan(2.178); // the rolls moved to CRIT DMG
+    for (const c of all.filter((x) => x.roles.includes("main-dps"))) {
+      const b = benchmarkCarry(c);
+      if (b) expect(b.critRate, c.id).toBeLessThanOrEqual(1);
+    }
+  });
+
   test("the guide's main stats: Zibai's DEF% sands and goblet, no DMG Bonus goblet", () => {
     const z = carry("Zibai");
     // Two DEF% main stats (58.3% each) on top of the DEF% rolls: more than double her base DEF.

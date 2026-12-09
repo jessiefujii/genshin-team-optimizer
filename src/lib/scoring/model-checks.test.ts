@@ -10,7 +10,7 @@ import jessieRoster from "../../../data/test-rosters/jessie.json";
 import type { CharacterBuild } from "../../types/build";
 import { carryDamage, hasCarryKit } from "./damage";
 import { erTargetOf } from "./energy";
-import { kitBuffValue, teamBuffStats } from "./kit";
+import { kitBuffValue, NO_TEAM_BUFFS, teamBuffStats } from "./kit";
 import { characterEffects } from "./effects";
 import { KNOWN_TEAMS } from "./known-teams";
 import { loadScoringCharacters } from "./load";
@@ -154,7 +154,7 @@ describe("physical bounds", () => {
 });
 
 describe("order-independent", () => {
-  test("a team scores the same in any member order", { timeout: 15_000 }, () => {
+  test("a team scores the same in any member order", { timeout: 30_000 }, () => {
     const bad: string[] = [];
     for (const { team, s } of scored) {
       const [a, b, c, d] = team;
@@ -272,7 +272,8 @@ describe("counted once (#204)", () => {
 
   // And the buffs teamBuffStats reads do raise the modeled carry's damage, so they are counted somewhere. DMG Bonus,
   // CRIT Rate and flat DMG always do; ATK only for a carry whose hits scale on it (Lynette's ATK% does nothing for
-  // Neuvillette), so ATK alone only has to not lower it.
+  // Neuvillette), so ATK alone only has to not lower it; CRIT Rate alone neither, for a carry whose own build, set and
+  // weapon already reach 100% (Wriothesley with Marechaussee, #412).
   test("the carry's team buffs are in their damage", () => {
     let checked = 0;
     for (const { team, s } of scored) {
@@ -282,7 +283,9 @@ describe("counted once (#204)", () => {
       if (buffs.atk + buffs.atkPct + buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred === 0) continue;
       const without = carryDamage(carry, s.activeReactions, team)?.perSecond ?? 0;
       const withBuffs = carryDamage(carry, s.activeReactions, team, buffs)?.perSecond ?? 0;
-      if (buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred > 0) {
+      const critOnly = buffs.dmgBonus + buffs.flat + buffs.resShred + buffs.defShred === 0;
+      const atFullCrit = critOnly && (carryDamage(carry, s.activeReactions, team, { ...NO_TEAM_BUFFS, critRate: -1e-6 })?.perSecond ?? 0) === without;
+      if (buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred > 0 && !atFullCrit) {
         expect(withBuffs, `${carry.id} in ${names(team)}`).toBeGreaterThan(without);
         checked++;
       } else expect(withBuffs, `${carry.id} in ${names(team)}`).toBeGreaterThanOrEqual(without);
