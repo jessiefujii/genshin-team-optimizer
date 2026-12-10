@@ -4,7 +4,8 @@ import { carryDamage, expectedCrit, hasCarryKit, modelsAscendantGleam, modelsRea
 import { NO_TEAM_BUFFS, memberBuffStats, partySetBuffs, teamBuffStats } from "./kit";
 import { characterEffects } from "./effects";
 import { scoreTeam } from "./score";
-import { resShredGain } from "./benchmark";
+import { CRIT_ROLL, resShredGain } from "./benchmark";
+import { benchmarkCarry } from "./carry-benchmark";
 import { GENSHIN_BUILDS_TEAMS, KNOWN_TEAMS } from "./known-teams";
 import { loadScoringCharacters } from "./load";
 import type { Reaction, ScoringCharacter } from "./types";
@@ -237,16 +238,23 @@ describe("carry damage (#101)", () => {
     });
 
     test("Flins' passive 2 EM counts for an imported build too (#149)", () => {
-      // A build with the benchmark's own stats (ATK 2200, EM 100, 60% DMG bonus), set and weapon (his guides' Night of the
-      // Sky's Unveiling and Deathmatch, #206) deals what no build does: Enka's EM leaves the passive out, so it's added
-      // either way.
+      // A build with the benchmark's own stats (his KQM guide build, #412), set and weapon (his guides' Night of the Sky's
+      // Unveiling and Deathmatch, #206) deals what no build does: Enka's EM leaves the passive out, so it's added either way.
       const ids = ["Flins", "Ineffa", "Xingqiu", "Bennett"];
+      const bm = benchmarkCarry(byId.get("Flins")!)!;
+      const stats = {
+        atk: bm.atk, baseAtk: bm.baseAtk, hp: bm.hp, def: bm.def, elementalMastery: bm.em,
+        energyRecharge: 100 * bm.er, elementalDmgBonus: 100 * bm.dmgBonus, critRate: 100 * bm.critRate, critDmg: 100 * bm.critDmg,
+      };
       for (const active of [[], ["lunar-charged"]] as Reaction[][]) {
         const night = [{ set: "Night of the Sky's Unveiling", pieces: 4 as const }];
-        // The benchmark wears a CRIT DMG circlet when its set's CRIT Rate is up (a Lunar reaction, #279): 60 - 31.1 CRIT
-        // Rate, 120 + 62.2 CRIT DMG.
-        const crit = active.length ? { critRate: 28.9, critDmg: 182.2 } : {};
-        expect(dps(ids, active, { elementalDmgBonus: 60, ...crit }, night, benchWeapon("Flins"))).toBeCloseTo(dps(ids, active), 6);
+        // His guide build already wears a CRIT DMG circlet (Deathmatch's CRIT Rate). With a Lunar reaction the set's 30%
+        // CRIT Rate (Ascendant Gleam, with Ineffa) would pass 100%, so the benchmark is built with those rolls as CRIT DMG
+        // (#412): 3 of them here. An import is what it is, so this one is built that way too.
+        const moved = active.length ? Math.floor((bm.critRate + 0.3 - 1) / CRIT_ROLL.rate + 1e-9) : 0;
+        expect(moved).toBe(active.length ? 3 : 0);
+        const crit = { critRate: 100 * (bm.critRate - moved * CRIT_ROLL.rate), critDmg: 100 * (bm.critDmg + moved * CRIT_ROLL.dmg) };
+        expect(dps(ids, active, { ...stats, ...crit }, night, benchWeapon("Flins"))).toBeCloseTo(dps(ids, active), 6);
       }
     });
 
@@ -423,7 +431,10 @@ describe("carry damage (#101)", () => {
   test("hits count at expected crit: the build's, else the benchmark's (#152)", () => {
     const raiden = byId.get("Raiden Shogun")!;
     const stats = { atk: 2200, baseAtk: 950, hp: 20000, def: 900, energyRecharge: 100, elementalMastery: 100, elementalDmgBonus: 60 };
-    expect(expectedCrit(raiden)).toBeCloseTo(1.72); // benchmark 60% / 120%
+    // Without a build: her KQM guide build's (#412), 65.9% / 129.4%.
+    const bm = benchmarkCarry(raiden)!;
+    expect(expectedCrit(raiden)).toBeCloseTo(1 + Math.min(bm.critRate, 1) * bm.critDmg);
+    expect(expectedCrit(raiden)).toBeCloseTo(1.853);
     expect(expectedCrit({ ...raiden, stats: { ...stats, critRate: 80, critDmg: 200 } })).toBeCloseTo(2.6);
     expect(expectedCrit({ ...raiden, stats: { ...stats, critRate: 130, critDmg: 100 } })).toBeCloseTo(2); // rate caps at 100%
     // Same ATK and DMG bonus, better crit: damage grows by the crit ratio alone.
