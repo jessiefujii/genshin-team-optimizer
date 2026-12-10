@@ -1,0 +1,253 @@
+{
+  "commit": "68f8aa6",
+  "dirty": false,
+  "date": "2026-12-09",
+  "checks": [
+    {
+      "group": "coverage gate",
+      "name": "every character has a damage profile (#203)",
+      "status": "passed"
+    },
+    {
+      "group": "coverage gate",
+      "name": "hasCarryKit agrees with the scorer on who is modeled (#227)",
+      "status": "passed"
+    },
+    {
+      "group": "coverage gate",
+      "name": "every main DPS has a carry kit (#137, #203)",
+      "status": "passed"
+    },
+    {
+      "group": "coverage gate",
+      "name": "every Energy-Burst character has a particle count (#198)",
+      "status": "passed"
+    },
+    {
+      "group": "coverage gate",
+      "name": "every healer and shielder has a sustain coverage (#192, #208)",
+      "status": "passed"
+    },
+    {
+      "group": "physical bounds",
+      "name": "kit buffs: uptime in [0, 1], duration and value not negative, cooldown above 0",
+      "status": "passed"
+    },
+    {
+      "group": "physical bounds",
+      "name": "sub-DPS sources: cooldown above 0, hits and rates positive, a field no longer than its cooldown allows",
+      "status": "passed"
+    },
+    {
+      "group": "physical bounds",
+      "name": "carry rotations: positive length, hit counts not negative",
+      "status": "passed"
+    },
+    {
+      "group": "physical bounds",
+      "name": "scores and lines are finite numbers",
+      "status": "passed"
+    },
+    {
+      "group": "order-independent",
+      "name": "a team scores the same in any member order",
+      "status": "passed"
+    },
+    {
+      "group": "monotonic",
+      "name": "a stronger member never lowers the score (#202)",
+      "status": "passed"
+    },
+    {
+      "group": "same hits, same damage",
+      "name": "a sub-DPS whose hits get the same reactions and Energy deals the same damage with any carry (#199)",
+      "status": "passed"
+    },
+    {
+      "group": "flat points",
+      "name": "no new rule scores flat points (#202, #200)",
+      "status": "passed"
+    },
+    {
+      "group": "outlier sweep",
+      "name": "no unreviewed team above 1.5x the best guide team",
+      "status": "passed"
+    },
+    {
+      "group": "counted once (#204)",
+      "name": "a buff inside team damage scores no points",
+      "status": "passed"
+    },
+    {
+      "group": "counted once (#204)",
+      "name": "the carry's team buffs are in their damage",
+      "status": "passed"
+    }
+  ],
+  "outliers": {
+    "teams": 907,
+    "ceiling": 237.4,
+    "top": [
+      {
+        "members": [
+          "Varka",
+          "Prune",
+          "Nicole",
+          "Durin"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 158.2,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Nicole heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Wriothesley",
+          "Escoffier",
+          "Furina",
+          "Yelan"
+        ],
+        "mainDps": "Wriothesley",
+        "onField": "Wriothesley",
+        "score": 143.6,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Venti",
+          "Nicole",
+          "Durin"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 143,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Nicole heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Wriothesley",
+          "Escoffier",
+          "Furina",
+          "Shenhe"
+        ],
+        "mainDps": "Wriothesley",
+        "onField": "Wriothesley",
+        "score": 141.7,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Prune",
+          "Nicole",
+          "Bennett"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 139.9,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Bennett, Nicole heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Kamisato Ayaka",
+          "Escoffier",
+          "Furina",
+          "Shenhe"
+        ],
+        "mainDps": "Kamisato Ayaka",
+        "onField": "Kamisato Ayaka",
+        "score": 136.9,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Prune",
+          "Escoffier",
+          "Shenhe"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 136.5,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 6,
+          "reason": "Escoffier heal or shield ~60% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Kamisato Ayaka",
+          "Escoffier",
+          "Furina",
+          "Yelan"
+        ],
+        "mainDps": "Kamisato Ayaka",
+        "onField": "Kamisato Ayaka",
+        "score": 135.3,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Venti",
+          "Bennett",
+          "Durin"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 128.8,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 8,
+          "reason": "Bennett heal or shield ~80% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Venti",
+          "Nicole",
+          "Bennett"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 128.5,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Bennett, Nicole heal or shield ~100% of an Abyss hit per rotation"
+        }
+      }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ const PAGES = [
   { href: "/", label: "Planner" },
   { href: "/tags", label: "Tags" },
   { href: "/effects", label: "Effects" },
+  { href: "/quality", label: "Model quality" },
 ];
 
 export default function SiteNav() {
