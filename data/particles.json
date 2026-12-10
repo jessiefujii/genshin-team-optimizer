@@ -1,6 +1,6 @@
 {
   "_source": "Genshin Impact Wiki, Energy/Data § Elemental Skills (fandom API, fetched 2026-10-14), unless a note says otherwise. Skill cooldowns: genshin-db press CD unless the table here sets one. Built by a one-off script (#37); edit by hand.",
-  "_missing": "Vesna, Vodyanitsa, Valeriy: no particle count on the wiki (checked 2026-10-14; Valeriy 2026-11-16), not in gcsim, and guides disagree or give none (web search 2026-12-09, rechecked 2026-12-10: Mobalytics says 1 per hit every 2.5-3s for both, ERQuickCalc 4 per cast for Vesna and 1 for Vodyanitsa; left unsourced by Jessie, #417, #465); scored as a standard teammate. Ineffa, Varesa and Traveler (Cryo) sourced 2026-12-09 (#417).",
+  "_missing": "Vesna, Vodyanitsa: no particle count on the wiki (checked 2026-10-14), not in gcsim, and guides disagree or give none (web search 2026-12-09, rechecked 2026-12-10: Mobalytics says 1 per hit every 2.5-3s for both, ERQuickCalc 4 per cast for Vesna and 1 for Vodyanitsa; left unsourced by Jessie, #417, #465); scored as a standard teammate. Ineffa, Varesa and Traveler (Cryo) sourced 2026-12-09 (#417); Valeriy 2026-12-10, Jessie in game (#465).",
   "characters": {
     "Aino": {
       "perUse": 3,
@@ -672,6 +672,12 @@
       "cd": 18,
       "timing": "field",
       "note": "wiki Energy/Data: 1 per Threshold hit, 2.9s CD; ~3 per use (estimate)"
+    },
+    "Valeriy": {
+      "perUse": 3,
+      "cd": 10,
+      "timing": "cast",
+      "note": "Jessie, 2026-12-10 (in game): 3 Electro particles per Skill; 10s CD from genshin-db (#465)"
     },
     "Varesa": {
       "perUse": 2.5,
