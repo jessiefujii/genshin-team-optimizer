@@ -5112,646 +5112,1291 @@
     "Alhaitham": {
       "weapon": "Wolf-Fang",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM alhaitham quick guide (keqingmains.com/q/alhaitham-quickguide, accessed 2026-10-21): \"best 4-star option, performing similarly to Mistsplitter Reforged\""
     },
     "Aloy": {
       "weapon": "Sacrificial Bow",
       "refinement": 4,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM aloy quick guide (keqingmains.com/q/aloy-quickguide, accessed 2026-10-21): \"At high refinements (R4+), Sacrificial Bow can allow for a second Skill cast\""
     },
     "Arataki Itto": {
       "weapon": "Serpent Spine",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM itto quick guide (keqingmains.com/q/itto-quickguide, accessed 2026-10-21): \"Serpent Spine is a strong option for its CRIT Rate secondary stat and DMG% passive\""
     },
     "Arlecchino": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM arlecchino quick guide (keqingmains.com/q/arlecchino-quickguide, accessed 2026-10-21): \"A good option from the Battle Pass, particularly in single-target scenarios.\""
     },
     "Chasca": {
       "weapon": "Flower-Wreathed Feathers",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM chasca quick guide (keqingmains.com/q/chasca-quickguide, accessed 2026-10-21): \"This banner-exclusive weapon is a very strong option for Chasca, but refinements are hard to acquire.\""
     },
     "Clorinde": {
       "weapon": "The Black Sword",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM clorinde quick guide (keqingmains.com/q/clorinde-quickguide, accessed 2026-10-21): \"A strong 4-star option, especially in teams where ATK buffs are plentiful\""
     },
     "Cyno": {
       "weapon": "Ballad of the Fjords",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM cyno quick guide (keqingmains.com/q/cyno-quickguide, accessed 2026-10-21): \"Ballad of the Fjords is Cyno's second-best option in Quickbloom teams, even at R1.\""
     },
     "Diluc": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM diluc quick guide (keqingmains.com/q/diluc-quickguide, accessed 2026-10-21): \"If you can keep up the stacks on its passive, Serpent Spine is Diluc's best 4-star option.\""
     },
     "Eula": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM eula quick guide (keqingmains.com/q/eula-quickguide, accessed 2026-10-21): \"The quintessential 4-star Claymore, offering CRIT Rate and additional DMG% to top it off.\""
     },
     "Flins": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM flins quick guide (keqingmains.com/q/flins-quickguide, accessed 2026-10-21): \"Flins's general best 4-star option, especially at high refinement where it can even compete with his other 5-star choices.\""
     },
     "Freminet": {
       "weapon": "Tidal Shadow",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM freminet quick guide (keqingmains.com/q/freminet-quickguide, accessed 2026-10-21): \"R5 Tidal Shadow is one of Freminet's best 4-star options\""
     },
     "Gaming": {
       "weapon": "Fruitful Hook",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM gaming quick guide (keqingmains.com/q/gaming-quickguide, accessed 2026-10-21): \"Fruitful Hook is an extremely powerful option for Gaming.\""
     },
     "Ganyu": {
       "weapon": "Prototype Crescent",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM ganyu quick guide (keqingmains.com/q/ganyu-quickguide, accessed 2026-10-21): \"Its 72% ATK buff at R5 is extremely valuable in Freeze teams\""
     },
     "Hu Tao": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM hu-tao quick guide (keqingmains.com/q/hu-tao-quickguide, accessed 2026-10-21): \"Deathmatch is a strong and reliable option due to the healthy amount of CRIT Rate it provides\""
     },
     "Kamisato Ayaka": {
       "weapon": "Finale of the Deep",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM ayaka quick guide (keqingmains.com/q/ayaka-quickguide, accessed 2026-10-21): \"Finale of the Deep is Ayaka's strongest free-to-play weapon.\""
     },
     "Kamisato Ayato": {
       "weapon": "Calamity of Eshu",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM ayato quick guide (keqingmains.com/q/ayato-quickguide, accessed 2026-10-21): \"Calamity of Eshu is a strong option, beating out Black Sword in shielded teams.\""
     },
     "Kaveh": {
       "weapon": "Favonius Greatsword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM kaveh quick guide (keqingmains.com/q/kaveh-quickguide, accessed 2026-10-21): \"Favonius Greatsword shows considerable synergy with Kaveh's kit due to his high ER needs and his on-field playstyle.\""
     },
     "Keqing": {
       "weapon": "Lion's Roar",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM keqing quick guide (keqingmains.com/q/keqing-quickguide, accessed 2026-10-21): \"Keqing's trademark 4-star option.\""
     },
     "Kinich": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM kinich quick guide (keqingmains.com/q/kinich-quickguide, accessed 2026-10-21): \"a superb option at higher refinements and with a strong shielder\""
     },
     "Klee": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM klee quick guide (keqingmains.com/q/klee-quickguide, accessed 2026-10-21): \"Klee's best generalist 4-star.\""
     },
     "Lyney": {
       "weapon": "Song of Stillness",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM lyney quick guide (keqingmains.com/q/lyney-quickguide, accessed 2026-10-21): \"Song of Stillness works well with Lyney, who needs healers in his team.\""
     },
     "Mavuika": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM mavuika quick guide (keqingmains.com/q/mavuika-quickguide, accessed 2026-10-21): \"high-refinement Serpent Spine can compete against 5-star CRIT weapons.\""
     },
     "Mualani": {
       "weapon": "Sacrificial Jade",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM mualani quick guide (keqingmains.com/q/mualani-quickguide, accessed 2026-10-21): \"Sacrificial Jade offers CRIT Rate, HP%, and EM, all stats Mualani appreciates\""
     },
     "Navia": {
       "weapon": "Serpent Spine",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM navia quick guide (keqingmains.com/q/navia-quickguide, accessed 2026-10-21): \"An excellent choice for Navia since it provides an abundance of DMG%.\""
     },
     "Mitya": {
       "weapon": "Dawning Frost",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "genshin-build.com (genshin-build.com/characters/mitya/build, from prydwen.gg's guide, accessed 2026-11-28): \"Best F2P weapon: Dawning Frost (R5)\""
     },
     "Nefer": {
       "weapon": "Dawning Frost",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM nefer quick guide (keqingmains.com/q/nefer-quickguide, accessed 2026-10-21): \"Dawning Frost is a banner-exclusive weapon.\""
     },
     "Neuvillette": {
       "weapon": "Sacrificial Jade",
       "refinement": 5,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM neuvillette quick guide (keqingmains.com/q/neuvillette-quickguide, accessed 2026-10-21): \"Obtained from the Battle Pass, it is Neuvillette's second-best weapon.\""
     },
     "Ningguang": {
       "weapon": "Solar Pearl",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM ningguang quick guide (keqingmains.com/q/ningguang-quickguide, accessed 2026-10-21): \"The most consistent 4-star option.\""
     },
     "Noelle": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM noelle quick guide (keqingmains.com/q/noelle-quickguide, accessed 2026-10-21): \"It performs well at R1 and benefits from refinements.\""
     },
     "Raiden Shogun": {
       "weapon": "\"The Catch\"",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "KQM raiden quick guide (keqingmains.com/q/raiden-quickguide, accessed 2026-10-21): \"Refinement Rank 5 is worth the pain of fishing.\""
     },
     "Razor": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM razor quick guide (keqingmains.com/q/razor-quickguide, accessed 2026-10-21): \"Razor's best 4-star option, especially with high refinements.\""
     },
     "Sethos": {
       "weapon": "Slingshot",
       "refinement": 1,
+      "baseAtk": 354.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3124
+      },
       "source": "KQM sethos quick guide (keqingmains.com/q/sethos-quickguide, accessed 2026-10-21): \"Slingshot is a powerhouse on Sethos, as it provides CRIT Rate and a huge amount of Charged Attack DMG%.\""
     },
     "Shikanoin Heizou": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM heizou quick guide (keqingmains.com/q/heizou-quickguide, accessed 2026-10-21): \"The Widsith is Heizou's best 4-star weapon.\""
     },
     "Skirk": {
       "weapon": "Calamity of Eshu",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM skirk quick guide (keqingmains.com/q/skirk-quickguide, accessed 2026-10-21): \"Eshu is an excellent free-to-play option for Skirk if she can activate the passive.\""
     },
     "Tartaglia": {
       "weapon": "The Viridescent Hunt",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM tartaglia quick guide (keqingmains.com/q/tartaglia-quickguide, accessed 2026-10-21): \"One of the strongest 4* options for Childe\""
     },
     "Tighnari": {
       "weapon": "The Viridescent Hunt",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM tighnari quick guide (keqingmains.com/q/tighnari-quickguide, accessed 2026-10-21): \"Stat sticks; their passives offer little.\""
     },
     "Traveler (Cryo)": {
       "weapon": "Wolf-Fang",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "game8 Traveler (Cryo) best builds (https://game8.co/games/Genshin-Impact/archives/613906, accessed 2026-10-21): \"Good generalist option from the battlepass that improves the Traveler's Elemental Skill performance.\""
     },
     "Traveler (Hydro)": {
       "weapon": "Wolf-Fang",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM hydro-traveler quick guide (keqingmains.com/q/hydro-traveler-quickguide, accessed 2026-10-21): \"A powerful Battle Pass option with a CRIT Rate secondary stat and buffs to Hydro Traveler's Skill and Burst.\""
     },
     "Varesa": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM varesa quick guide (keqingmains.com/q/varesa-quickguide, accessed 2026-10-21): \"At high refinements, this weapon performs similarly to Kagura's Verity.\""
     },
     "Vesna": {
       "weapon": "Emberwell",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "em",
+        "value": 165.384
+      },
       "source": "game8 Vesna best builds (https://game8.co/games/Genshin-Impact/archives/606901, accessed 2026-10-21): \"Vesna's best F2P option.\""
     },
     "Wanderer": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM wanderer quick guide (keqingmains.com/q/wanderer-quickguide, accessed 2026-10-21): \"he sadly doesn't benefit from the EM buff as much as other Catalyst users do.\""
     },
     "Wriothesley": {
       "weapon": "Clash of Kings",
       "refinement": 5,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM wriothesley quick guide (keqingmains.com/q/wriothesley-quickguide, accessed 2026-10-21): \"Clash of Kings is Wriothesley's best 4-star weapon\""
     },
     "Xiao": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM xiao quick guide (keqingmains.com/q/xiao-quickguide, accessed 2026-10-21): \"A Battle Pass weapon and Xiao's best 4-star option.\""
     },
     "Yanfei": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM yanfei quick guide (keqingmains.com/q/yanfei-quickguide, accessed 2026-10-21): \"Yanfei's strongest 4-star option, and often surpassing many of her 5-star options at high refinements.\""
     },
     "Yoimiya": {
       "weapon": "Slingshot",
       "refinement": 1,
+      "baseAtk": 354.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3124
+      },
       "source": "KQM yoimiya quick guide (keqingmains.com/q/yoimiya-quickguide, accessed 2026-10-21): \"Slingshot is a 3-star Bow that performs better than every 4-star Bow\""
     },
     "Yumemizuki Mizuki": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM mizuki quick guide (keqingmains.com/q/mizuki-quickguide, accessed 2026-10-21): \"Mizuki's best accessible option in general.\""
     },
     "Zibai": {
       "weapon": "Harbinger of Dawn",
       "refinement": 1,
+      "baseAtk": 401.3,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.4686
+      },
       "source": "KQM zibai quick guide (keqingmains.com/q/zibai-quickguide, accessed 2026-10-21): \"Her best non-5-star weapon, provided its passive CRIT Rate buff remains active.\""
     },
     "Kaedehara Kazuha": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Sucrose": {
       "weapon": "Sacrificial Fragments",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "em",
+        "value": 220.512
+      },
       "source": "Jessie, 2026-10-24 (#349 review): Sucrose on Sacrificial Fragments"
     },
     "Lynette": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM lynette quick guide (keqingmains.com/q/lynette-quickguide, accessed 2026-10-24): \"Favonius Sword\""
     },
     "Prune": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Xianyun": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "KQM xianyun quick guide (keqingmains.com/q/xianyun-quickguide, accessed 2026-10-24): \"Favonius Codex\""
     },
     "Faruzan": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM faruzan quick guide (keqingmains.com/q/faruzan-quickguide, accessed 2026-10-24): \"Favonius Warbow\""
     },
     "Bennett": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Chevreuse": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM chevreuse quick guide (keqingmains.com/q/chevreuse-quickguide, accessed 2026-10-24): \"Favonius Lance\""
     },
     "Shenhe": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Mika": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM mika quick guide (keqingmains.com/q/mika-quickguide, accessed 2026-10-24): \"Favonius Lance\""
     },
     "Kujou Sara": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM sara quick guide (keqingmains.com/q/sara-quickguide, accessed 2026-10-24): \"Favonius Warbow\""
     },
     "Dahlia": {
       "weapon": "Fleuve Cendre Ferryman",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "KQM dahlia quick guide (keqingmains.com/q/dahlia-quickguide, accessed 2026-10-24): \"Fleuve Cendre Ferryman\""
     },
     "Valeriy": {
       "weapon": "Finale of the Deep",
       "refinement": 5,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "genshin-build.com (genshin-build.com/characters/valeriy/build, from prydwen.gg's guide, accessed 2026-11-16): \"Best in slot Finale of the Deep 565 ATK 27.6% ATK R5 tested\""
     },
     "Vodyanitsa": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Xilonen": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Citlali": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Iansan": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM iansan quick guide (keqingmains.com/q/iansan-quickguide, accessed 2026-10-24): \"Favonius Lance\""
     },
     "Gorou": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM gorou quick guide (keqingmains.com/q/gorou-quickguide, accessed 2026-10-24): \"Favonius Warbow\""
     },
     "Zhongli": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM zhongli quick guide (keqingmains.com/q/zhongli-quickguide, accessed 2026-10-24): \"Favonius Lance\""
     },
     "Nahida": {
       "weapon": "Sacrificial Fragments",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "em",
+        "value": 220.512
+      },
       "source": "KQM nahida quick guide (keqingmains.com/q/nahida-quickguide, accessed 2026-10-24): \"Sacrificial Fragments\""
     },
     "Baizhu": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Furina": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM furina quick guide (keqingmains.com/q/furina-quickguide, accessed 2026-10-24): \"Favonius Sword\""
     },
     "Escoffier": {
       "weapon": "Prospector's Drill",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM escoffier quick guide (keqingmains.com/q/escoffier-quickguide, accessed 2026-10-24): \"Prospector's Drill\""
     },
     "Yelan": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM yelan quick guide (keqingmains.com/q/yelan-quickguide, accessed 2026-10-24): \"Favonius Warbow\""
     },
     "Ineffa": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM ineffa quick guide (keqingmains.com/q/ineffa-quickguide, accessed 2026-10-24): \"Deathmatch\""
     },
     "Linnea": {
       "weapon": "Snare Hook",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "Jessie, 2026-10-24 (#349 review): Linnea on Snare Hook"
     },
     "Albedo": {
       "weapon": "Cinnabar Spindle",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "defPct",
+        "value": 0.6897
+      },
       "source": "KQM albedo quick guide (keqingmains.com/q/albedo-quickguide, accessed 2026-10-24): \"Cinnabar Spindle\""
     },
     "Rosaria": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Nicole": {
       "weapon": "Royal Grimoire",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM nicole quick guide (keqingmains.com/q/nicole-quickguide, accessed 2026-10-24): \"Royal Grimoire\""
     },
     "Mona": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Alyosha": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM alyosha quick guide (keqingmains.com/q/alyosha-quickguide, accessed 2026-10-24): \"Favonius Lance\""
     },
     "Lauma": {
       "weapon": "Favonius Codex",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "er",
+        "value": 0.4594
+      },
       "source": "Jessie, 2026-10-24 (#349): Favonius for a support without a guide pick"
     },
     "Columbina": {
       "weapon": "Sacrificial Jade",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM columbina quick guide (keqingmains.com/q/columbina-quickguide, accessed 2026-10-24): \"Sacrificial Jade\""
     },
     "Illuga": {
       "weapon": "Dragon's Bane",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "em",
+        "value": 220.512
+      },
       "source": "KQM illuga quick guide (keqingmains.com/q/illuga-quickguide, accessed 2026-10-24): \"Dragon's Bane\""
     },
     "Nilou": {
       "weapon": "The Dockhand's Assistant",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM nilou quick guide (keqingmains.com/q/nilou-quickguide, accessed 2026-10-24): \"The Dockhand's Assistant\""
     },
     "Aino": {
       "weapon": "Favonius Greatsword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM aino quick guide (keqingmains.com/q/aino-quickguide, accessed 2026-10-29): \"Best option for general use.\""
     },
     "Amber": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM amber quick guide (keqingmains.com/q/amber-quickguide, accessed 2026-10-29): \"Ensures Amber meets her ER requirement and reduces teammates' ER needs; build CRIT Rate on Amber to reliably trigger the passive.\""
     },
     "Barbara": {
       "weapon": "Prototype Amber",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM barbara quick guide (keqingmains.com/q/barbara-quickguide, accessed 2026-10-29): \"F2P weapon that mirrors the Everlasting Moonglow.\""
     },
     "Beidou": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM beidou quick guide (keqingmains.com/q/beidou-quickguide, accessed 2026-10-29): \"A fully stacked Serpent Spine can be Beidou's best weapon, especially at high refinements, with Bennett, or in Aggravate.\""
     },
     "Candace": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM candace quick guide (keqingmains.com/q/candace-quickguide, accessed 2026-10-29): \"Favonius Lance is the go-to option for Candace as it reduces ER requirements for the whole team.\""
     },
     "Charlotte": {
       "weapon": "Prototype Amber",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM charlotte quick guide (keqingmains.com/q/charlotte-quickguide, accessed 2026-10-29): \"Charlotte's best weapon for healing by a large margin.\""
     },
     "Chiori": {
       "weapon": "Cinnabar Spindle",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "defPct",
+        "value": 0.6897
+      },
       "source": "KQM chiori quick guide (keqingmains.com/q/chiori-quickguide, accessed 2026-10-29): \"Cinnabar Spindle and Flute of Ezpitzal perform very similarly.\""
     },
     "Chongyun": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM chongyun quick guide (keqingmains.com/q/chongyun-quickguide, accessed 2026-10-29): \"Serpent Spine\""
     },
     "Collei": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM collei quick guide (keqingmains.com/q/collei-quickguide, accessed 2026-10-29): \"One can be acquired for free by completing Mondstadt's story quest.\""
     },
     "Dehya": {
       "weapon": "Akuoumaru",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.4135
+      },
       "source": "KQM dehya quick guide (keqingmains.com/q/dehya-quickguide, accessed 2026-10-29): \"Akuoumaru is a strong weapon with variable performance based on refinements.\""
     },
     "Diona": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM diona quick guide (keqingmains.com/q/diona-quickguide, accessed 2026-10-29): \"Favonius Warbow is Diona's default weapon option.\""
     },
     "Dori": {
       "weapon": "Favonius Greatsword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM dori quick guide (keqingmains.com/q/dori-quickguide, accessed 2026-10-29): \"[Flexible] One of Dori's most competitive options for all of her playstyles thanks to its battery capabilities.\""
     },
     "Durin": {
       "weapon": "Xiphos' Moonlight",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "em",
+        "value": 165.384
+      },
       "source": "KQM durin quick guide (keqingmains.com/q/durin-quickguide, accessed 2026-10-29): \"Xiphos' Moonlight is a gacha-exclusive Sword that leads to higher personal DPS than Favonius Sword.\""
     },
     "Emilie": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM emilie quick guide (keqingmains.com/q/emilie-quickguide, accessed 2026-10-29): \"Emilie's best 4-star option.\""
     },
     "Fischl": {
       "weapon": "Alley Hunter",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM fischl quick guide (keqingmains.com/q/fischl-quickguide, accessed 2026-10-29): \"A strong 4-star option for off-field DPS builds due to its easily obtainable stacks.\""
     },
     "Ifa": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM ifa quick guide (keqingmains.com/q/ifa-quickguide, accessed 2026-10-29): \"Best 4-star Catalyst with averaged buffs, and can outperform the lower-tier 5-star options at R5.\""
     },
     "Jahoda": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM jahoda quick guide (keqingmains.com/q/jahoda-quickguide, accessed 2026-10-29): \"Default option due to its advantageous Energy generation passive, which helps many teammates.\""
     },
     "Jean": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM jean quick guide (keqingmains.com/q/jean-quickguide, accessed 2026-10-29): \"Favonius practically meets all of Jean's ER requirements while lowering the ER requirements for the rest of the team.\""
     },
     "Kachina": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM kachina quick guide (keqingmains.com/q/kachina-quickguide, accessed 2026-10-29): \"Due to Kachina's low personal damage, the particles provided by Favonius Lance yield the most utility for her team.\""
     },
     "Kaeya": {
       "weapon": "Moonweaver's Dawn",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM kaeya quick guide (keqingmains.com/q/kaeya-quickguide, accessed 2026-10-29): \"Moonweaver's Dawn is a freely obtained weapon from a Nod-Krai World Quest, and its copies are only obtained from exclusive weapon banners.\""
     },
     "Kirara": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM kirara quick guide (keqingmains.com/q/kirara-quickguide, accessed 2026-10-29): \"Kirara's most recommended option.\""
     },
     "Kuki Shinobu": {
       "weapon": "The Dockhand's Assistant",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM shinobu quick guide (keqingmains.com/q/shinobu-quickguide, accessed 2026-10-29): \"The Dockhand's Assistant\""
     },
     "Lan Yan": {
       "weapon": "Thrilling Tales of Dragon Slayers",
       "refinement": 1,
+      "baseAtk": 401.3,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.3519
+      },
       "source": "KQM lan-yan quick guide (keqingmains.com/q/lan-yan-quickguide, accessed 2026-10-29): \"(TTDS) Her best general option, providing a strong 48% ATK buff.\""
     },
     "Layla": {
       "weapon": "The Dockhand's Assistant",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM layla quick guide (keqingmains.com/q/layla-quickguide, accessed 2026-10-29): \"The next best option for Layla's shield.\""
     },
     "Lisa": {
       "weapon": "The Widsith",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critDmg",
+        "value": 0.5513
+      },
       "source": "KQM lisa quick guide (keqingmains.com/q/lisa-quickguide, accessed 2026-10-29): \"Widsith often will be Lisa's best-in-slot 4-star weapon; it can be similar to 5-star weapons as well.\""
     },
     "Lohen": {
       "weapon": "Deathmatch",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.3675
+      },
       "source": "KQM lohen quick guide (keqingmains.com/q/lohen-quickguide, accessed 2026-10-29): \"Deathmatch is Lohen's default 4-star option.\""
     },
     "Odette": {
       "weapon": "Finale of the Deep",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "KQM odette quick guide (keqingmains.com/q/odette-quickguide, accessed 2026-10-29): \"The best 4 star weapon for Odette if you can clear the BoL, and remains one of her best 4-star weapons even if BoL cannot be cleared.\""
     },
     "Ororon": {
       "weapon": "Favonius Warbow",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM ororon quick guide (keqingmains.com/q/ororon-quickguide, accessed 2026-10-29): \"Favonius Warbow reduces Ororon's and his teammates' ER requirements.\""
     },
     "Qiqi": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM qiqi quick guide (keqingmains.com/q/qiqi-quickguide, accessed 2026-10-29): \"Favonius Sword is the best option for decreasing both Qiqi's and her teammates' ER requirements.\""
     },
     "Sandrone": {
       "weapon": "Forged by the Golden Melody",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM sandrone quick guide (keqingmains.com/q/sandrone-quickguide, accessed 2026-10-29): \"Forged by the Golden Melody is a Battle Pass-exclusive Claymore released in Version 7.0.\""
     },
     "Sangonomiya Kokomi": {
       "weapon": "Sacrificial Fragments",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "em",
+        "value": 220.512
+      },
       "source": "KQM kokomi quick guide (keqingmains.com/q/kokomi-quickguide, accessed 2026-10-29): \"Not only does Sacrificial Fragments have an EM secondary stat, it also allows Kokomi to reposition her Bake-Kurage via extra Skill casts to maintain Hydro application.\""
     },
     "Sayu": {
       "weapon": "Favonius Greatsword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM sayu quick guide (keqingmains.com/q/sayu-quickguide, accessed 2026-10-29): \"Although Favonius requires Sayu to build some CRIT Rate, it makes Bursting every rotation significantly more achievable and is one of her best choices for off-field Burst support.\""
     },
     "Sigewinne": {
       "weapon": "Recurve Bow",
       "refinement": 1,
+      "baseAtk": 354.4,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4692
+      },
       "source": "KQM sigewinne quick guide (keqingmains.com/q/sigewinne-quickguide, accessed 2026-10-29): \"The HP% secondary stat is very useful for Sigewinne's damage and buff, even though the passive is useless.\""
     },
     "Thoma": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM thoma quick guide (keqingmains.com/q/thoma-quickguide, accessed 2026-10-29): \"Favonius as a useful ER% main stat.\""
     },
     "Traveler (Dendro)": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM dendro-traveler quick guide (keqingmains.com/q/dendro-traveler-quickguide, accessed 2026-10-29): \"Generally DMC's BiS for most situations due to their massive Energy Recharge requirements across various team archetypes, even when intentionally building for personal damage.\""
     },
     "Traveler (Pyro)": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM pyro-traveler quick guide (keqingmains.com/q/pyro-traveler-quickguide, accessed 2026-10-29): \"Pyro Traveler's best general-use weapon, providing them with a high ER secondary stat and a useful passive to help with meeting team ER requirements 4★ Sacrificial Sword At R5, Sacrificial ...\""
     },
     "Varka": {
       "weapon": "Serpent Spine",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "KQM varka quick guide (keqingmains.com/q/varka-quickguide, accessed 2026-10-29): \"Varka's best 4-star option.\""
     },
     "Venti": {
       "weapon": "The Stringless",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "em",
+        "value": 165.384
+      },
       "source": "KQM venti quick guide (keqingmains.com/q/venti-quickguide, accessed 2026-10-29): \"Unconditional EM stat stick that also gives a massive Skill and Burst DMG Bonus.\""
     },
     "Xiangling": {
       "weapon": "Favonius Lance",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "er",
+        "value": 0.3063
+      },
       "source": "KQM xiangling quick guide (keqingmains.com/q/xiangling-quickguide, accessed 2026-10-29): \"Favonius Lance is a great option when Xiangling and her teammates have high ER requirements.\""
     },
     "Xingqiu": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "KQM xingqiu quick guide (keqingmains.com/q/xingqiu-quickguide, accessed 2026-10-29): \"One of Xingqiu's best 4-star weapon choices.\""
     },
     "Xinyan": {
       "weapon": "Prototype Rancour",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "physicalDmg",
+        "value": 0.3449
+      },
       "source": "KQM xinyan2 quick guide (keqingmains.com/q/xinyan2-quickguide, accessed 2026-10-29): \"Prototype Rancour\""
     },
     "Yaoyao": {
       "weapon": "Dialogues of the Desert Sages",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "hpPct",
+        "value": 0.4135
+      },
       "source": "KQM yaoyao quick guide (keqingmains.com/q/yaoyao-quickguide, accessed 2026-10-29): \"Yaoyao can reliably proc the Energy passive twice per rotation with her constant healing from her Radishes and A4 Passive's healing over time.\""
     },
     "Yun Jin": {
       "weapon": "Footprint of the Rainbow",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "defPct",
+        "value": 0.5173
+      },
       "source": "KQM yunjin quick guide (keqingmains.com/q/yunjin-quickguide, accessed 2026-10-29): \"Footprint of the Rainbow is a craftable weapon and the only DEF% Polearm.\""
     },
     "Yae Miko": {
       "weapon": "Oathsworn Eye",
       "refinement": 1,
+      "baseAtk": 564.8,
+      "substat": {
+        "stat": "atkPct",
+        "value": 0.2756
+      },
       "source": "genshin-builds (genshin-builds.com/en/character/yae_miko, accessed 2026-10-29): OFF-FIELD DPS Build weapons: Oathsworn Eye, the first non-5-star (7th)"
     },
     "Traveler (Anemo)": {
       "weapon": "Sacrificial Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "genshin-builds (genshin-builds.com/en/character/traveler_anemo, accessed 2026-10-29): ANEMO DPS Build weapons: Sacrificial Sword, the first non-5-star (4th)"
     },
     "Traveler (Electro)": {
       "weapon": "Favonius Sword",
       "refinement": 1,
+      "baseAtk": 454.4,
+      "substat": {
+        "stat": "er",
+        "value": 0.6125
+      },
       "source": "genshin-builds (genshin-builds.com/en/character/traveler_electro, accessed 2026-10-29): ENERGY SUPPORT build weapons: Favonius Sword (1st)"
     },
     "Traveler (Geo)": {
       "weapon": "Wolf-Fang",
       "refinement": 1,
+      "baseAtk": 509.6,
+      "substat": {
+        "stat": "critRate",
+        "value": 0.2756
+      },
       "source": "genshin-builds (genshin-builds.com/en/character/traveler_geo, accessed 2026-10-29): GEO DPS Build weapons: Wolf-Fang, the first non-5-star (9th)"
     }
   },
@@ -12296,7 +12941,12 @@
         }
       ],
       "baseHp": 15552,
-      "baseDef": 876
+      "baseDef": 876,
+      "baseAtk": 106,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Raiden Shogun": {
       "rotationSeconds": 18,
@@ -12461,7 +13111,12 @@
         }
       ],
       "baseHp": 12907,
-      "baseDef": 789
+      "baseDef": 789,
+      "baseAtk": 337,
+      "ascension": {
+        "stat": "FIGHT_PROP_CHARGE_EFFICIENCY",
+        "value": 0.32
+      }
     },
     "Xiao": {
       "rotationSeconds": 18,
@@ -12567,7 +13222,12 @@
         }
       ],
       "baseHp": 12736,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 349,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Wriothesley": {
       "rotationSeconds": 15,
@@ -12747,7 +13407,12 @@
         }
       ],
       "baseHp": 13593,
-      "baseDef": 763
+      "baseDef": 763,
+      "baseAtk": 311,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Mitya": {
       "rotationSeconds": 18.7,
@@ -12841,7 +13506,12 @@
       ],
       "oneCombo": "genshin-build.com's split combos (Mitya swaps out between Charged Attacks) give no beacon counts (#458)",
       "baseHp": 11634,
-      "baseDef": 792
+      "baseDef": 792,
+      "baseAtk": 263,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Yumemizuki Mizuki": {
       "rotationSeconds": 15,
@@ -13039,7 +13709,12 @@
         }
       ],
       "baseHp": 12736,
-      "baseDef": 757
+      "baseDef": 757,
+      "baseAtk": 215,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 115.2
+      }
     },
     "Vesna": {
       "rotationSeconds": 18.48,
@@ -13235,7 +13910,12 @@
         }
       ],
       "baseHp": 13262,
-      "baseDef": 730
+      "baseDef": 730,
+      "baseAtk": 354,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Wanderer": {
       "rotationSeconds": 20,
@@ -13301,7 +13981,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10164,
-      "baseDef": 607
+      "baseDef": 607,
+      "baseAtk": 328,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Varesa": {
       "rotationSeconds": 18,
@@ -13386,7 +14071,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12699,
-      "baseDef": 782
+      "baseDef": 782,
+      "baseAtk": 356,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Mavuika": {
       "rotationSeconds": 18,
@@ -13667,7 +14357,12 @@
         }
       ],
       "baseHp": 12552,
-      "baseDef": 792
+      "baseDef": 792,
+      "baseAtk": 359,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Zibai": {
       "rotationSeconds": 15,
@@ -13810,7 +14505,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12919,
-      "baseDef": 957
+      "baseDef": 957,
+      "baseAtk": 225,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Skirk": {
       "rotationSeconds": 15,
@@ -13868,7 +14568,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12417,
-      "baseDef": 806
+      "baseDef": 806,
+      "baseAtk": 359,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Nefer": {
       "rotationSeconds": 18,
@@ -14013,7 +14718,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12704,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 344,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Clorinde": {
       "rotationSeconds": 16,
@@ -14091,7 +14801,12 @@
       ],
       "oneCombo": "KQM gives no team-specific hit counts (#119)",
       "baseHp": 12956,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 337,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Flins": {
       "rotationSeconds": 17.5,
@@ -14225,7 +14940,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12491,
-      "baseDef": 809
+      "baseDef": 809,
+      "baseAtk": 352,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Arlecchino": {
       "rotationSeconds": 15,
@@ -14771,7 +15491,12 @@
         }
       ],
       "baseHp": 13103,
-      "baseDef": 765
+      "baseDef": 765,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kinich": {
       "rotationSeconds": 18,
@@ -14887,7 +15612,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 802
+      "baseDef": 802,
+      "baseAtk": 332,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Neuvillette": {
       "rotationSeconds": 26.5,
@@ -14982,7 +15712,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 14695,
-      "baseDef": 576
+      "baseDef": 576,
+      "baseAtk": 208,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kamisato Ayaka": {
       "rotationSeconds": 20,
@@ -15142,7 +15877,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Alhaitham": {
       "rotationSeconds": 23.5,
@@ -15266,7 +16006,12 @@
       ],
       "oneCombo": "KQM changes his Normal Attack strings with Xingqiu, Yelan or C6 Fischl but gives no hit counts for them (#119)",
       "baseHp": 13348,
-      "baseDef": 782
+      "baseDef": 782,
+      "baseAtk": 313,
+      "ascension": {
+        "stat": "FIGHT_PROP_GRASS_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Klee": {
       "rotationSeconds": 15,
@@ -15393,7 +16138,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10287,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 311,
+      "ascension": {
+        "stat": "FIGHT_PROP_FIRE_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Tighnari": {
       "rotationSeconds": 12,
@@ -15468,7 +16218,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10850,
-      "baseDef": 630
+      "baseDef": 630,
+      "baseAtk": 268,
+      "ascension": {
+        "stat": "FIGHT_PROP_GRASS_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Lyney": {
       "rotationSeconds": 15,
@@ -15551,7 +16306,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11021,
-      "baseDef": 538
+      "baseDef": 538,
+      "baseAtk": 318,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Ningguang": {
       "rotationSeconds": 15.5,
@@ -15612,7 +16372,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9787,
-      "baseDef": 573
+      "baseDef": 573,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ROCK_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Sethos": {
       "rotationSeconds": 15,
@@ -15658,7 +16423,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9787,
-      "baseDef": 560
+      "baseDef": 560,
+      "baseAtk": 227,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 96
+      }
     },
     "Yoimiya": {
       "rotationSeconds": 15,
@@ -15741,7 +16511,12 @@
       ],
       "oneCombo": "KQM gives no team-specific hit counts (#119)",
       "baseHp": 10164,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 323,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Ganyu": {
       "rotationSeconds": 15,
@@ -15865,7 +16640,12 @@
         }
       ],
       "baseHp": 9797,
-      "baseDef": 630
+      "baseDef": 630,
+      "baseAtk": 335,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kamisato Ayato": {
       "rotationSeconds": 25,
@@ -15938,7 +16718,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 13715,
-      "baseDef": 769
+      "baseDef": 769,
+      "baseAtk": 299,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Navia": {
       "rotationSeconds": 18,
@@ -16110,7 +16895,12 @@
         }
       ],
       "baseHp": 12650,
-      "baseDef": 793
+      "baseDef": 793,
+      "baseAtk": 352,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Yanfei": {
       "rotationSeconds": 20,
@@ -16409,7 +17199,12 @@
         }
       ],
       "baseHp": 9352,
-      "baseDef": 587
+      "baseDef": 587,
+      "baseAtk": 240,
+      "ascension": {
+        "stat": "FIGHT_PROP_FIRE_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Cyno": {
       "rotationSeconds": 20,
@@ -16630,7 +17425,12 @@
         }
       ],
       "baseHp": 12491,
-      "baseDef": 859
+      "baseDef": 859,
+      "baseAtk": 318,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Mualani": {
       "rotationSeconds": 16,
@@ -16674,7 +17474,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 15185,
-      "baseDef": 570
+      "baseDef": 570,
+      "baseAtk": 182,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Arataki Itto": {
       "rotationSeconds": 22,
@@ -16754,7 +17559,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12858,
-      "baseDef": 959
+      "baseDef": 959,
+      "baseAtk": 227,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Tartaglia": {
       "rotationSeconds": 25.5,
@@ -16828,7 +17638,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 13103,
-      "baseDef": 815
+      "baseDef": 815,
+      "baseAtk": 301,
+      "ascension": {
+        "stat": "FIGHT_PROP_WATER_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Aloy": {
       "rotationSeconds": 13.35,
@@ -16912,7 +17727,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10899,
-      "baseDef": 676
+      "baseDef": 676,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_ICE_ADD_HURT",
+        "value": 0.288
+      }
     },
     "Noelle": {
       "rotationSeconds": 23.5,
@@ -16975,7 +17795,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12071,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 191,
+      "ascension": {
+        "stat": "FIGHT_PROP_DEFENSE_PERCENT",
+        "value": 0.3
+      }
     },
     "Shikanoin Heizou": {
       "rotationSeconds": 12,
@@ -17042,7 +17867,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10657,
-      "baseDef": 684
+      "baseDef": 684,
+      "baseAtk": 225,
+      "ascension": {
+        "stat": "FIGHT_PROP_WIND_ADD_HURT",
+        "value": 0.24
+      }
     },
     "Gaming": {
       "rotationSeconds": 15,
@@ -17132,7 +17962,12 @@
         }
       ],
       "baseHp": 11419,
-      "baseDef": 703
+      "baseDef": 703,
+      "baseAtk": 302,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Diluc": {
       "rotationSeconds": 12,
@@ -17223,7 +18058,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12981,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 335,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Keqing": {
       "rotationSeconds": 12,
@@ -17405,7 +18245,12 @@
         }
       ],
       "baseHp": 13103,
-      "baseDef": 799
+      "baseDef": 799,
+      "baseAtk": 323,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Kaveh": {
       "rotationSeconds": 20,
@@ -17460,7 +18305,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11962,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_ELEMENT_MASTERY",
+        "value": 96
+      }
     },
     "Traveler (Cryo)": {
       "rotationSeconds": 15,
@@ -17631,7 +18481,12 @@
         }
       ],
       "baseHp": 10875,
-      "baseDef": 683
+      "baseDef": 683,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Traveler (Hydro)": {
       "rotationSeconds": 16,
@@ -17667,7 +18522,12 @@
       "buffs": [],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 10875,
-      "baseDef": 683
+      "baseDef": 683,
+      "baseAtk": 212,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     },
     "Razor": {
       "rotationSeconds": 20,
@@ -17762,7 +18622,12 @@
       "goblet": "Physical",
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 11962,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 234,
+      "ascension": {
+        "stat": "FIGHT_PROP_PHYSICAL_ADD_HURT",
+        "value": 0.3
+      }
     },
     "Eula": {
       "rotationSeconds": 20,
@@ -18027,7 +18892,12 @@
       ],
       "goblet": "Physical",
       "baseHp": 13226,
-      "baseDef": 751
+      "baseDef": 751,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Chasca": {
       "rotationSeconds": 15,
@@ -18120,7 +18990,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 9797,
-      "baseDef": 615
+      "baseDef": 615,
+      "baseAtk": 347,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Varka": {
       "rotationSeconds": 13,
@@ -18315,7 +19190,12 @@
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
       "baseHp": 12613,
-      "baseDef": 795
+      "baseDef": 795,
+      "baseAtk": 353,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Lohen": {
       "rotationSeconds": 20,
@@ -18424,7 +19304,12 @@
         }
       ],
       "baseHp": 12858,
-      "baseDef": 784
+      "baseDef": 784,
+      "baseAtk": 344,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL_HURT",
+        "value": 0.884
+      }
     },
     "Sandrone": {
       "rotationSeconds": 20,
@@ -18652,7 +19537,12 @@
         }
       ],
       "baseHp": 13226,
-      "baseDef": 752
+      "baseDef": 752,
+      "baseAtk": 342,
+      "ascension": {
+        "stat": "FIGHT_PROP_CRITICAL",
+        "value": 0.242
+      }
     },
     "Freminet": {
       "rotationSeconds": 15,
@@ -18774,7 +19664,12 @@
         }
       ],
       "baseHp": 12071,
-      "baseDef": 708
+      "baseDef": 708,
+      "baseAtk": 255,
+      "ascension": {
+        "stat": "FIGHT_PROP_ATTACK_PERCENT",
+        "value": 0.24
+      }
     }
   },
   "carriesTodo": [

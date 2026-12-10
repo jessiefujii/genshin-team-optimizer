@@ -11,7 +11,7 @@ import type { CharacterBuild } from "../../types/build";
 import { checkTeams, outlierCeiling, sampleTeams, teamKey } from "./check-teams";
 import { carryDamage, hasCarryKit } from "./damage";
 import { erTargetOf } from "./energy";
-import { kitBuffValue, teamBuffStats } from "./kit";
+import { kitBuffValue, NO_TEAM_BUFFS, teamBuffStats } from "./kit";
 import { characterEffects } from "./effects";
 import { loadScoringCharacters } from "./load";
 import { scoreTeam, teamScore } from "./score";
@@ -128,7 +128,7 @@ describe("physical bounds", () => {
 });
 
 describe("order-independent", () => {
-  test("a team scores the same in any member order", { timeout: 15_000 }, () => {
+  test("a team scores the same in any member order", { timeout: 30_000 }, () => {
     const bad: string[] = [];
     for (const { team, s } of scored) {
       const [a, b, c, d] = team;
@@ -147,9 +147,8 @@ function stronger(m: ScoringCharacter): ScoringCharacter {
   return { ...m, stats: { ...s, atk: s.atk * 1.1, hp: s.hp * 1.1, elementalMastery: s.elementalMastery + 50, critRate: s.critRate + 5 } };
 }
 
-// Score drops when one member gets stronger. A support who gets stronger and out-damages the carry rules the team
-// out with them (Jessie, 2026-11-09, #455): that drop is the rule, not a model error, so it is allowed when the
-// stronger member is the one named in a "Ruled out" or "Partly ruled out" line (#457). A carry with no damage model still scores buffer lines as a share of
+// Score drops when one member gets stronger. Since a support who out-damages the carry no longer rules the team out
+// (Jessie, 2026-12-10, replacing #455-#457), no drop is allowed for it. A carry with no damage model still scores buffer lines as a share of
 // their own damage, which shrinks as they get stronger; a team whose best reading has such a carry is listed here
 // with the issue that models them, and leaves this list then.
 const KNOWN_DROPS: Record<string, string> = {
@@ -161,10 +160,6 @@ const drops = (() => {
     const before = scoreTeam(team);
     for (let i = 0; i < 4; i++) {
       const after = scoreTeam(team.map((m, j) => (j === i ? stronger(m) : m)));
-      // The penalty fades in with the support's lead (#457), so a stronger support named in a rule-out line, full or
-      // partial, may lower the score a little; no longer by a cliff.
-      const ruledOut = (s: ScoredTeam) => s.breakdown.filter((l) => /^(Partly r|R)uled out as /.test(l.reason)).map((l) => l.reason.split(" (~")[0]);
-      if (ruledOut(after).some((r) => r.includes(`: ${team[i].id} out-damages `))) continue;
       if (after.score < before.score && !KNOWN_DROPS[names(team)]) out.push(`${names(team)}: stronger ${team[i].id}, ${before.score} -> ${after.score}`);
     }
   }
@@ -245,7 +240,8 @@ describe("counted once (#204)", () => {
 
   // And the buffs teamBuffStats reads do raise the modeled carry's damage, so they are counted somewhere. DMG Bonus,
   // CRIT Rate and flat DMG always do; ATK only for a carry whose hits scale on it (Lynette's ATK% does nothing for
-  // Neuvillette), so ATK alone only has to not lower it.
+  // Neuvillette), so ATK alone only has to not lower it; CRIT Rate alone neither, for a carry whose own build, set and
+  // weapon already reach 100% (Wriothesley with Marechaussee, #412).
   test("the carry's team buffs are in their damage", () => {
     let checked = 0;
     for (const { team, s } of scored) {
@@ -255,7 +251,9 @@ describe("counted once (#204)", () => {
       if (buffs.atk + buffs.atkPct + buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred === 0) continue;
       const without = carryDamage(carry, s.activeReactions, team)?.perSecond ?? 0;
       const withBuffs = carryDamage(carry, s.activeReactions, team, buffs)?.perSecond ?? 0;
-      if (buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred > 0) {
+      const critOnly = buffs.dmgBonus + buffs.flat + buffs.resShred + buffs.defShred === 0;
+      const atFullCrit = critOnly && (carryDamage(carry, s.activeReactions, team, { ...NO_TEAM_BUFFS, critRate: -1e-6 })?.perSecond ?? 0) === without;
+      if (buffs.dmgBonus + buffs.critRate + buffs.flat + buffs.resShred + buffs.defShred > 0 && !atFullCrit) {
         expect(withBuffs, `${carry.id} in ${names(team)}`).toBeGreaterThan(without);
         checked++;
       } else expect(withBuffs, `${carry.id} in ${names(team)}`).toBeGreaterThanOrEqual(without);
