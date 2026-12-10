@@ -717,6 +717,20 @@
           "burst": true
         },
         {
+          "kind": "flatDmgFromBaseAtk",
+          "value": 0.32,
+          "elements": [
+            "Anemo"
+          ],
+          "stacks": 15,
+          "unit": "of Faruzan's base ATK as flat Anemo DMG, once per 0.8s (Hurricane Guard)",
+          "source": "passive2: \"based on 32% of Faruzan's Base ATK\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
+        },
+        {
           "kind": "critDmg",
           "value": 0.4,
           "elements": [
@@ -1724,8 +1738,8 @@
           "unit": "EM for a Pyro/Hydro/Electro/Cryo carry (Swirl)",
           "source": "passive1: \"Elemental Mastery increased by 50 for\"",
           "duration": 8,
-          "cd": null,
-          "uptime": null
+          "cd": 15,
+          "uptime": 0.533333
         },
         {
           "kind": "dmgBonus",
@@ -1743,6 +1757,21 @@
           "uptime": 0.3,
           "burst": true,
           "constellation": 6
+        }
+      ]
+    },
+    "Traveler (Dendro)": {
+      "base": null,
+      "buffs": [
+        {
+          "kind": "em",
+          "value": 32.5,
+          "unit": "EM (Lea Lotus Lamp, average stacks)",
+          "source": "passive1: \"within its AoE by 6\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
         }
       ]
     },
@@ -8587,7 +8616,8 @@
           "talent": "skill",
           "label": "Grass Ring of Sanctification DMG",
           "scaling": {
-            "atk": 0.42908
+            "atk": 0.42908,
+            "em": 0.25
           },
           "every": 1.5,
           "duration": 12,
@@ -8801,6 +8831,21 @@
             "atk": 1.9584
           },
           "hits": 1,
+          "when": {
+            "unless": [
+              "overloaded"
+            ]
+          },
+          "cd": 15
+        },
+        {
+          "talent": "skill",
+          "label": "Overcharged Ball DMG",
+          "scaling": {
+            "atk": 4.8008
+          },
+          "hits": 1,
+          "whenReaction": "overloaded",
           "cd": 15
         },
         {
@@ -8933,6 +8978,10 @@
           "scaling": {
             "atk": 0.544
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 4,
           "cd": 12,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Mirror_Reflection_of_Doom, fetched 2026-10-16 (Gameplay Notes): \"It deals Hydro DMG every second (DoT) for a total of 4 times, followed by a final AoE Hydro DMG Explosion.\""
@@ -8943,6 +8992,10 @@
           "scaling": {
             "atk": 2.2576
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 1,
           "cd": 12
         },
@@ -8952,6 +9005,10 @@
           "scaling": {
             "atk": 7.5208
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 1,
           "cd": 15
         }
@@ -9659,7 +9716,8 @@
           "talent": "burst",
           "label": "Fiery Collapse DMG",
           "scaling": {
-            "atk": 0.986
+            "atk": 0.986,
+            "hp": 0.022
           },
           "every": 1,
           "duration": 15,
@@ -10041,6 +10099,10 @@
           "scaling": {
             "atk": 4.87424
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "hits": 1,
           "cd": 15,
           "icd": "none"
@@ -10051,6 +10113,10 @@
           "scaling": {
             "atk": 1.27432
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "every": 2,
           "duration": 14,
           "cd": 18,
@@ -10065,6 +10131,10 @@
           "scaling": {
             "atk": 0.853794
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "every": 2,
           "duration": 14,
           "cd": 18,
@@ -11174,7 +11244,7 @@
           "talent": "skill",
           "label": "Turbo Twirly Independent DMG",
           "scaling": {
-            "def": 1.08392
+            "def": 1.28392
           },
           "every": 2,
           "duration": 12,
@@ -12022,6 +12092,13 @@
       ],
       "missing": [
         "Ice Crystal DMG: the Frostpierce Star's ice crystal interval isn't in genshin-db, on the wiki or in KQM's library page (all: 'periodically'), and guides disagree: every 2s (bittopup) vs every 3s (Prydwen, search summary only)"
+      ],
+      "ownStats": [
+        {
+          "kind": "emFromAtk",
+          "value": 0.08,
+          "max": 160
+        }
       ]
     },
     "Venti": {
@@ -12150,6 +12227,8 @@
           "scaling": {
             "atk": 6.1064
           },
+          "ownBonus": 0.2,
+          "panelBonus": true,
           "hits": 1,
           "cd": 21,
           "icd": "none"
@@ -12160,6 +12239,8 @@
           "scaling": {
             "atk": 0.922624
           },
+          "ownBonus": 0.2,
+          "panelBonus": true,
           "hits": 2.5,
           "every": 1,
           "duration": 15,
@@ -14100,6 +14181,29 @@
               "stat": "atk",
               "perPoint": 0.00007,
               "max": 0.14
+            },
+            {
+              "kind": "statByMembers",
+              "stat": "atkPct",
+              "value": 0.06,
+              "elements": [
+                "Cryo",
+                "Anemo"
+              ],
+              "self": true
+            },
+            {
+              "kind": "statByMembers",
+              "stat": "em",
+              "value": 25,
+              "elements": [
+                "Pyro",
+                "Hydro",
+                "Electro",
+                "Dendro",
+                "Geo"
+              ],
+              "self": true
             }
           ]
         }

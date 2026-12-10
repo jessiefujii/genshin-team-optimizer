@@ -495,6 +495,8 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
       return em(Math.min(stats.em * buff.value, 250)); // Nahida's passive caps at 250 EM
     case "flatDmgFromAtk":
       return flat(stats.atk * buff.value);
+    case "flatDmgFromBaseAtk": // Faruzan's Hurricane Guard (#482)
+      return flat(stats.baseAtk * buff.value);
     case "flatDmgFromDef":
       return flat(stats.def * buff.value);
     case "flatDmgFromEm":
@@ -648,7 +650,7 @@ export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, cr
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
   "atkFromBase", "atkFromAtk", "atkPct", "atkFlat", "dmgBonus", "dmgBonusPerEm", "dmgBonusPerHp", "dmgBonusFromExcessAtk", "critRate", "critDmg",
-  "flatDmgFromAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
+  "flatDmgFromAtk", "flatDmgFromBaseAtk", "flatDmgFromDef", "flatDmgFromEm", "flatDmgFromHp", "flatDmg", "resShred", "defShred", "lunarAdditiveFromEm", "lunarAdditiveFromAtk",
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
   "defFlat", // #470: Gorou's Standing Firm, on DEF-scaling hits
@@ -718,6 +720,9 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
       break;
     case "flatDmgFromAtk":
       into.flat += cap(stats.atk * v) * weight;
+      break;
+    case "flatDmgFromBaseAtk": // Faruzan's Hurricane Guard (#482), on the hits its quota reaches (`weight` has stackShare)
+      into.flat += cap(stats.baseAtk * v) * weight;
       break;
     case "flatDmgFromDef":
       into.flat += cap(stats.def * v) * weight;

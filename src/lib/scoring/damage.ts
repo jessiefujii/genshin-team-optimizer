@@ -55,7 +55,7 @@ type CarryBuff =
   | { kind: "dmgBonusByTypes"; values: number[]; elements: Element[]; labels: string[] } // by teammates' types (#233)
   | { kind: "dmgBonusByMembers"; values: number[]; elements: Element[]; unless?: Reaction[] } // by teammates of those elements (#230)
   // A stat per teammate of those elements, up to `max` of them (#482: Navia's ATK %, Zibai's DEF % and EM)
-  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em"; value: number; elements: Element[]; max?: number }
+  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em"; value: number; elements: Element[]; max?: number; self?: boolean } // self: the carry counts too (Vesna)
   // A factor on some hits by the number of teammates of those elements, 1 to values.length (#482: Skirk's Death's Crossing)
   | { kind: "factorByMembers"; values: number[]; elements: Element[]; types: HitType[] }
   | { kind: "resShred"; value: number; elements: (Element | "Physical")[]; labels: string[] } // their own (Eula's Skill, #204)
@@ -728,9 +728,9 @@ function computeCarryDamage(
   const dmgCirclet = critCirclet(c, set);
   const own = carryStats(c, kit.goblet);
   // Teammates of some elements (the carry left out), for kit buffs that count them (#482).
-  const membersOf = (els: readonly Element[]) => team.filter((m) => m.id !== c.id && els.includes(m.element)).length;
+  const membersOf = (els: readonly Element[], self = false) => team.filter((m) => (self || m.id !== c.id) && els.includes(m.element)).length;
   const byMembers = (stat: "atkPct" | "defPct" | "em") =>
-    kit.buffs.reduce((a, b) => (b.kind === "statByMembers" && b.stat === stat ? a + b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)) : a), 0);
+    kit.buffs.reduce((a, b) => (b.kind === "statByMembers" && b.stat === stat ? a + b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)) : a), 0);
   // Team buffs (#157): ATK (flat, and % of base ATK) and DMG bonus on top of the carry's own stats.
   const s = {
     ...own,
@@ -745,7 +745,7 @@ function computeCarryDamage(
   for (const b of kit.buffs) {
     if (b.kind === "atkFromHp") atk += Math.min(b.value * s.hp, b.capOfBase * s.baseAtk);
     if (b.kind === "atkPct") atk += b.value * s.baseAtk;
-    if (b.kind === "statByMembers" && b.stat === "atkPct") atk += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)) * s.baseAtk; // Navia (#482)
+    if (b.kind === "statByMembers" && b.stat === "atkPct") atk += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)) * s.baseAtk; // Navia, Vesna (#482)
     if (b.kind === "atkFromDef") atk += b.value * s.def; // Noelle's Burst
   }
   // Set ATK% (Vermillion Hereafter, Gilded Dreams per same-element member): of base ATK, not on the character screen.
@@ -772,7 +772,7 @@ function computeCarryDamage(
   for (const b of buffs) {
     if (b.kind === "emFromAtk") em += Math.min(b.max, b.value * own.atk); // own ATK: no team buffs (#157)
     if (b.kind === "emBonus") em += b.value; // Nefer at 3 Veil of Falsehood stacks (#148)
-    if (b.kind === "statByMembers" && b.stat === "em") em += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)); // Zibai (#482)
+    if (b.kind === "statByMembers" && b.stat === "em") em += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)); // Zibai, Vesna (#482)
   }
   const main = reaction ?? mainReactionOf(c);
   // Teammates' Reaction Bonus and flat reaction DMG on the carry's hits of that reaction (#420): their kits' (Columbina's

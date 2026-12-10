@@ -764,9 +764,11 @@ interface SubDpsSource {
   // Other rates for teams that fit: the first whose `when` matches replaces hits/every/duration (Jahoda, #175).
   alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
   perRotation?: boolean; // cast once per rotation: the cd is at least the carry's rotation (Yae's totems before her quest, #304)
-  dmgBonusPerStat?: Partial<Record<ScaleStat, number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172)
+  dmgBonusPerStat?: Partial<Record<ScaleStat | "er", number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172); er: a ratio (#482)
+  ownBonus?: number; // a flat DMG Bonus of their own (#482: Xingqiu's 20% Hydro)
+  panelBonus?: boolean; // ownBonus and dmgBonusPerStat show on the character screen: only without a build (#482: Mona, Xingqiu)
   dmgBonusMax?: number; // the cap on dmgBonusPerStat's sum (#482: Furina's Salon Members, 28%)
-  statOver?: Partial<Record<ScaleStat, number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
+  statOver?: Partial<Record<ScaleStat | "er", number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
   // CRIT Rate per point of a stat past `over`, capped (#482: Nahida's Tri-Karma, 0.03% per EM beyond 200, up to 24%)
   critRatePer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
   // A Burst field's bonus by teammates of some elements, 1 or 2+ (#482: Nahida's Shrine of Maya): DMG Bonus by `elements`,
@@ -801,7 +803,9 @@ type SourceWhen = {
 // to it (teammatesLunarBase, #88).
 type SubDpsLunarBase = { stat: "atk" | "hp" | "def" | "em"; perPoint: number; max: number; reactions: Reaction[] };
 // base: level 90 character base stats from genshin-db, for the benchmark build (#158).
-type SubDpsEntry = { base: SubDpsBase | null; sources: SubDpsSource[]; missing?: string[]; lunarBaseBonus?: SubDpsLunarBase };
+// ownStats (#482): their own stats off field from a passive: EM from a share of their own ATK, capped (Cryo Traveler).
+type SubDpsOwnStat = { kind: "emFromAtk"; value: number; max: number };
+type SubDpsEntry = { base: SubDpsBase | null; sources: SubDpsSource[]; missing?: string[]; lunarBaseBonus?: SubDpsLunarBase; ownStats?: SubDpsOwnStat[] };
 const SUB_DPS = kitJson.subDps as Record<string, SubDpsEntry>;
 
 // Moonsign Benediction (#88): every Lunar converter in the party raises the Base DMG of their Lunar reactions by their
@@ -1522,9 +1526,11 @@ function subDpsLines(
     // Their own set on their own hits (#346, #347), as the carry's (damage.ts): DEF%, ATK%, EM, CRIT Rate and DMG Bonus
     // by hit type and element (Golden Troupe's Skill DMG, Husk's Geo DMG; Emblem at their build's ER, else ER target).
     const set = extras.set;
+    // Their own passive's EM (#482): Cryo Traveler's, from her own ATK.
+    const ownEm = (entry.ownStats ?? []).reduce((a, o) => a + Math.min(o.max, o.value * base.atk), 0);
     const stat = {
       ...base,
-      em: base.em + extras.em + whole.em + sumSet(set, "emPerOther") + (ownNs?.kind === "em" ? ownNs.value : 0), // party set and weapon EM (#306)
+      em: base.em + ownEm + extras.em + whole.em + sumSet(set, "emPerOther") + (ownNs?.kind === "em" ? ownNs.value : 0), // party set and weapon EM (#306)
       def: base.def + ((ownNs?.kind === "defPct" ? ownNs.value : 0) + sumSet(set, "defPct") + weaponSum(extras.weapon, "defPct")) * (entry.base?.def ?? 0),
     };
     const er = base.er ?? (erTargetOf(m) ?? 100) / 100;
@@ -1596,10 +1602,12 @@ function subDpsLines(
         // Additive Base DMG Bonus from teammates (Shenhe's quills): per hit, before DMG Bonus and crit, as on the carry.
         const base = perHit + team.flat;
         // DMG Bonus per point of a stat on this hit (Dendro Traveler's 0.15% per EM, #172).
-        const perStat = Math.min(
-          s.dmgBonusMax ?? Infinity,
-          Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * Math.max(0, stat[k as ScaleStat] - (s.statOver?.[k as ScaleStat] ?? 0)), 0),
-        );
+        const point = (k: string) => (k === "er" ? er : stat[k as ScaleStat]);
+        const perStat =
+          s.panelBonus && m.stats
+            ? 0
+            : Math.min(s.dmgBonusMax ?? Infinity, Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * Math.max(0, point(k) - (s.statOver?.[k as ScaleStat] ?? 0)), 0)) +
+              (s.ownBonus ?? 0);
         // A reacting hit (#153): the extra damage of the best reaction, on the hits that react.
         let extra = 0;
         let best: Reaction | null = null;
