@@ -9,6 +9,13 @@ export const PARTS = 8;
 // Every PARTS-th carry from `part` (1-based): neighbors in the list go to different parts, which spreads the slow ones.
 export const inPart = (index: number, part: number) => index % PARTS === part - 1;
 
+// The carry's own team, for both reports' top 100: no other main DPS out-damages them (#96: a flex DPS such as Mavuika
+// is a support in someone else's team). A support who out-damages them still leaves it theirs (Jessie, 2026-12-10:
+// with power creep, Furina or Yelan out-damaging an older carry is a strong team for that carry).
+export function carriesTeam(t: { mainDps: string | null }, carry: string, byId: Map<string, { roles: string[] }>): boolean {
+  return t.mainDps === carry || !byId.get(t.mainDps ?? "")?.roles.includes("main-dps");
+}
+
 export interface PartRow {
   index: number; // the carry's place in the list, for the merged table's order
   row: string;

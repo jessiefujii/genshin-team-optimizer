@@ -7,7 +7,7 @@ import { loadScoringCharacters } from "../load";
 import { META_TEAMS } from "../meta-teams";
 import { scoreTeam } from "../score";
 import { findBestTeams } from "../search";
-import { inPart, writePart, type PartRow } from "./report";
+import { carriesTeam, inPart, writePart, type PartRow } from "./report";
 
 const key = (ids: readonly string[]) => [...ids].sort().join("|");
 const short = (ids: readonly string[], carry: string) => ids.filter((id) => id !== carry).join(", ");
@@ -22,9 +22,9 @@ export function compareMetaTeams(part: number) {
       const listed = [topPick, ...teams.filter((t) => key(t) !== key(topPick))];
       for (const t of listed) for (const id of t) expect(byId.has(id), `${id} is not in tags.json`).toBe(true);
 
-      // Same filter as `npm run compare`: only teams where this character is on-field and the main DPS (#96).
+      // Same filter as `npm run compare`: on-field and their own team (carriesTeam, #96).
       const top = findBestTeams(all, { mustInclude: [carry], limit: 400 })
-        .filter((t) => t.onField === carry && t.mainDps === carry)
+        .filter((t) => t.onField === carry && carriesTeam(t, carry, byId))
         .slice(0, 100);
       const rank = (t: readonly string[]) => top.findIndex((s) => key(s.members) === key(t)) + 1 || null;
       const at = (t: readonly string[]) => {

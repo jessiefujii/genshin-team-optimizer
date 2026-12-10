@@ -5,7 +5,7 @@ import { GENSHIN_BUILDS_TEAMS, KNOWN_TEAMS } from "../known-teams";
 import { loadScoringCharacters } from "../load";
 import { scoreTeam } from "../score";
 import { findBestTeams } from "../search";
-import { inPart, writePart, type PartRow } from "./report";
+import { carriesTeam, inPart, writePart, type PartRow } from "./report";
 
 const key = (ids: readonly string[]) => [...ids].sort().join("|");
 const short = (ids: readonly string[], carry: string) => ids.filter((id) => id !== carry).join(", ");
@@ -25,10 +25,9 @@ export function compareKnownTeams(part: number) {
       const constellationTeams = [...kqmConstellations, ...(gb?.constellationTeams ?? [])];
       for (const t of [...teams, ...constellationTeams.map((c) => c.team)]) for (const id of t) expect(byId.has(id), `${id} is not in tags.json`).toBe(true);
 
-      // Only teams where this character is on-field and the main DPS: a flex DPS (Mavuika) can also be a support in
-      // someone else's team, and an off-field DPS who out-damages them makes it that DPS's team (#96).
+      // Only teams where this character is on-field and their own (carriesTeam: no other main DPS out-damages them).
       const top = findBestTeams(all, { mustInclude: [carry], limit: 400 })
-        .filter((t) => t.onField === carry && t.mainDps === carry)
+        .filter((t) => t.onField === carry && carriesTeam(t, carry, byId))
         .slice(0, 100);
       const rank = (t: readonly string[]) => top.findIndex((s) => key(s.members) === key(t)) + 1 || null;
       const guide = teams.map((t) => {

@@ -4279,13 +4279,14 @@ const ONE_COMBO = {
 };
 const carries = {};
 // `baseHp`, `baseDef`: level 90 character base HP and DEF (genshin-db), for HP % buffs on the carry (#186: Soothing
-// Water) and set DEF % (#346: Husk).
+// Water) and set DEF % (#346: Husk); `baseAtk` and `ascension` (character only, as subDps base): the benchmark carry's
+// build without one (#412).
 for (const [id, spec] of Object.entries(CARRIES)) {
   const b = baseStatsOf(id);
   const one = ONE_COMBO[id];
   if (!spec.combos?.length && !one) throw new Error(`${id}: a carry without team combos needs a ONE_COMBO entry (#119)`);
   if (spec.combos?.length && one) throw new Error(`${id}: has team combos, so no ONE_COMBO entry`);
-  carries[id] = { ...readCarry(id, spec), ...(one ? { oneCombo: one } : {}), ...(b ? { baseHp: b.hp, baseDef: b.def } : {}) };
+  carries[id] = { ...readCarry(id, spec), ...(one ? { oneCombo: one } : {}), ...(b ? { baseHp: b.hp, baseDef: b.def, baseAtk: b.atk, ascension: b.ascension } : {}) };
 }
 for (const id of Object.keys(ONE_COMBO)) if (!CARRIES[id]) throw new Error(`ONE_COMBO: ${id} isn't a carry`);
 for (const [id, table] of Object.entries(OVERRIDES.carryIcd ?? {}))
@@ -5157,11 +5158,28 @@ const benchmarkWeapons = {
   "Traveler (Electro)": { weapon: "Favonius Sword", refinement: 1, source: gbOn("2026-10-29", "traveler_electro", "ENERGY SUPPORT build weapons: Favonius Sword (1st)") },
   "Traveler (Geo)": { weapon: "Wolf-Fang", refinement: 1, source: gbOn("2026-10-29", "traveler_geo", "GEO DPS Build weapons: Wolf-Fang, the first non-5-star (9th)") },
 };
+// A benchmark weapon's level 90 (ascended) base ATK and substat (#412), for builds without one: genshin-db's
+// weapon stats; the substat is a fraction (EM flat), keyed as the benchmark builds read it.
+const WEAPON_SUBSTAT = {
+  FIGHT_PROP_CRITICAL: "critRate",
+  FIGHT_PROP_CRITICAL_HURT: "critDmg",
+  FIGHT_PROP_CHARGE_EFFICIENCY: "er",
+  FIGHT_PROP_ELEMENT_MASTERY: "em",
+  FIGHT_PROP_ATTACK_PERCENT: "atkPct",
+  FIGHT_PROP_HP_PERCENT: "hpPct",
+  FIGHT_PROP_DEFENSE_PERCENT: "defPct",
+  FIGHT_PROP_PHYSICAL_ADD_HURT: "physicalDmg",
+};
 for (const [id, b] of Object.entries(benchmarkWeapons)) {
   const w = genshindb.weapons(b.weapon);
   if (!w || w.name !== b.weapon) throw new Error(`${id}: benchmark weapon ${b.weapon} isn't in genshin-db`);
   if (Number(w.rarity) >= 5) throw new Error(`${id}: benchmark weapon ${b.weapon} is ${w.rarity}-star`);
   if (!tags.some((c) => c.id === id)) throw new Error(`${id}: a benchmark weapon for a character not in tags.json`);
+  const s = w.stats(90, "+");
+  const stat = WEAPON_SUBSTAT[w.mainStatType];
+  if (!stat) throw new Error(`${id}: benchmark weapon ${b.weapon} has substat ${w.mainStatType}, not read`);
+  b.baseAtk = Math.round(s.attack * 10) / 10;
+  b.substat = { stat, value: Math.round(s.specialized * 10000) / 10000 };
 }
 for (const [id, options] of Object.entries(benchmarkSets)) {
   for (const b of options) if (!sets[b.set]) throw new Error(`${id}: benchmark set ${b.set} isn't in SETS`);
@@ -5726,7 +5744,7 @@ writeFileSync(
       lunarBase,
       sets,
       benchmarkSets,
-      benchmarkWeapons: Object.fromEntries(Object.entries(benchmarkWeapons).map(([id, { weapon, refinement, source }]) => [id, { weapon, refinement, source }])),
+      benchmarkWeapons: Object.fromEntries(Object.entries(benchmarkWeapons).map(([id, { weapon, refinement, baseAtk, substat, source }]) => [id, { weapon, refinement, baseAtk, substat, source }])),
       holderStates,
       weapons,
       subDps,

@@ -6,8 +6,9 @@ import { energyCheck, energyNeeds, erTargetOf } from "./energy";
 import { generateRotation } from "./rotation";
 import { FAMILY_IN_DAMAGE, FIGHTING_SPIRIT_MIN, NO_TEAM_BUFFS, partyGearModeled, RESONANCE_IN_DAMAGE, type TeamBuffStats, atkPctGain, baseAtkOf, fightingSpirit, constellationInDamage, fightingSpiritBuilt, hasBurstBuff, kitBuffValue, memberBuffStats, normalAttacks, partySetBuffs, partySetModeled, reactionBonusesFor, reactionCritFor, teamBuffStats, type BurstShares } from "./kit";
 import { amplifyGain, hasCarryKit, weaponFlatFromDef, weaponReactionBonus, carryDamage, carryStats, bluntHitsPerSecond, freezeInDamage, infusionOver, setBuffs, shatterHit, setDmgBonus, setsOf, setReactionBonus, sumSet, weaponAtk, weaponBuffs, weaponDmgBonus, weaponSum, LEVEL_MULTIPLIER_90, LUNAR_COEFFICIENT, lunarEmBonus, carryHitRates, carryRotationSeconds, catalyzeDamage, expectedCrit, lunarHit, modelsAscendantGleam, modelsRadiance, modelsReaction, modelsSecretRite, passiveEnabler, TRANSFORMATIVE, transformativeHit, type LunarReaction } from "./damage";
-import { BENCHMARK, critGain, defShredGain, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
+import { BENCHMARK, benchmarkBaseAtk, benchmarkWeapon, critGain, defShredGain, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
 import type { ScaleStat, SubDpsBase, SubDpsPriority, SubDpsStats } from "./benchmark";
+import { benchmarkCarry } from "./carry-benchmark";
 import kitJson from "../../../data/kit.json";
 import subDpsBuildsJson from "../../../data/subdps-builds.json";
 import referenceJson from "../../../data/team-reference.json";
@@ -877,7 +878,7 @@ function readSubDpsStats(m: ScoringCharacter): SubDpsStats | null {
     const s = m.stats;
     return { atk: s.atk, hp: s.hp, def: s.def, em: s.elementalMastery, critRate: s.critRate / 100, critDmg: s.critDmg / 100, dmgBonus: s.elementalDmgBonus / 100, er: s.energyRecharge / 100 };
   }
-  if (entry.base) return subDpsBenchmark(entry.base, scaleStatOf(m, entry), SUB_DPS_BUILDS[m.id], m.element, erFirstTarget(m));
+  if (entry.base) return subDpsBenchmark(entry.base, scaleStatOf(m, entry), SUB_DPS_BUILDS[m.id], m.element, erFirstTarget(m), benchmarkWeapon(m.id));
   const b = BENCHMARK.buffer;
   const { carryCritRate: critRate, carryCritDmg: critDmg, subDpsDmgBonus: dmgBonus } = BENCHMARK;
   return { atk: b.atk, hp: b.hp, def: b.def, em: b.em, critRate, critDmg, dmgBonus };
@@ -1489,17 +1490,16 @@ function memberExtras(m: ScoringCharacter, carry: ScoringCharacter, ctx: TeamCon
 // Their stats, crit included, come from their build, else a KQM Standards benchmark build (subDpsStats, #158/#152).
 // Enemy RES is left out, as on the carry's side; reactions on their hits count from #153 (subDpsReactions); teammates'
 // party-wide kit buffs from #204 (memberBuffStats).
-// Returns their total, and the sub-DPS who out-damages the carry, if one does: the team is really theirs (#96).
+// Returns their total, and the member who out-damages the carry, if one does: the team's main DPS (#96).
 function subDpsLines(
   ctx: TeamContext,
   carry: ScoringCharacter | null,
   out: Sink,
-): { lead: ScoringCharacter | null; dps: number; outdone: { m: ScoringCharacter; dps: number; carryDps: number } | null } {
-  if (!carry) return { lead: null, dps: 0, outdone: null };
+): { lead: ScoringCharacter | null; dps: number } {
+  if (!carry) return { lead: null, dps: 0 };
   const carryDps = carryDamagePerSecond(carry, ctx); // who out-damages whom
   let total = 0;
   let lead: { m: ScoringCharacter; dps: number } | null = null;
-  let outdone: { m: ScoringCharacter; dps: number } | null = null;
   const needs = energyNeeds(ctx.members, carry, carryRotationSeconds(carry, ctx.active, ctx.members));
   const auras = auraShares(ctx, carry);
   const quicken = auraBudget(ctx, carry).quicken;
@@ -1522,8 +1522,8 @@ function subDpsLines(
     };
     const er = base.er ?? (erTargetOf(m) ?? 100) / 100;
     const dmgBonus = stat.dmgBonus + (ownNs?.kind === "dmgBonus" ? ownNs.value : 0);
-    // Base ATK, for teammates' ATK% buffs: the build's, else the character's plus the benchmark weapon's.
-    const baseAtk = m.stats?.baseAtk ?? (entry.base ? entry.base.atk + BENCHMARK.buffer.weaponBaseAtk : BENCHMARK.carryBaseAtk);
+    // Base ATK, for teammates' ATK% buffs: the build's, else the character's plus their guide weapon's (#412).
+    const baseAtk = m.stats?.baseAtk ?? (entry.base ? benchmarkBaseAtk(m.id, entry.base.atk) : (benchmarkCarry(m)?.baseAtk ?? BENCHMARK.carryBaseAtk));
     const setAtk = (sumSet(set, "atkPct") + sumSet(set, "atkPctPerSame")) * baseAtk;
     let dps = 0;
     let lunarDps = 0;
@@ -1604,18 +1604,17 @@ function subDpsLines(
     total += dps;
     const withReactions = reacted.size ? `, with ${[...reacted].map(label).join(", ")}` : "";
     if (dps >= 1) out.add("Sub-DPS", 0, () => `${m.id}'s own hits: ~${Math.round(dps)} damage per second${withReactions}`);
-    // Only a main DPS takes the team over (Mavuika, a flex DPS): a support's hits never make them its main DPS (#266:
-    // Escoffier out-damaged a carry with no damage model yet).
-    if (m.roles.includes("main-dps") && dps > carryDps && (!lead || dps > lead.dps)) lead = { m, dps };
-    // A support who out-damages the carry rules the team out with that carry (Jessie, 2026-11-09, #455). Only a
-    // modeled carry: the generic benchmark hit of one without a damage model isn't their damage (#266).
-    else if (!m.roles.includes("main-dps") && hasCarryKit(carry.id) && dps > carryDps && (!outdone || dps > outdone.dps)) outdone = { m, dps };
+    // Whoever out-damages the carry is the team's main DPS (#96), a support too: with power creep, Furina, Yelan or
+    // Durin out-damaging an older carry is a strong team, not someone else's, so it costs nothing (Jessie, 2026-12-10,
+    // in place of the #455-#457 rule-out). A label only: the score is the team's damage either way. A support only
+    // against a modeled carry: the generic benchmark hit of one without a damage model isn't their damage (#266).
+    if ((m.roles.includes("main-dps") || hasCarryKit(carry.id)) && dps > carryDps && (!lead || dps > lead.dps)) lead = { m, dps };
   }
   if (lead) {
     const { m, dps } = lead;
     out.add("Carry", 0, () => `${m.id} out-damages ${carry.id} (~${Math.round(dps)} vs ~${Math.round(carryDps)} per second): ${m.id} is the main DPS`);
   }
-  return { lead: lead?.m ?? null, dps: total, outdone: outdone ? { ...outdone, carryDps } : null };
+  return { lead: lead?.m ?? null, dps: total };
 }
 
 // A member's EM for the reactions they trigger (#186): the carry's as their damage reads it (with the team's EM buffs),
@@ -1706,12 +1705,6 @@ export function buildGaps(c: ScoringCharacter): string[] {
 // Scores a team once per possible carry and keeps the reading with the most team damage (#202): the carry's damage
 // plus each sub-DPS's own, times the factor of the lines not inside the damage yet. `explain` keeps the breakdown
 // text. `onlyCarry` reads the team with that carry on field (the guide-team reference, team-reference.ts).
-// A support's lead over the carry, as their damage / the carry's, where the rule-out penalty starts and where it's full
-// (Jessie, 2026-11-14, #456 #457): 1.25x in the middle, between a 1% lead (Skirk + Durin, Escoffier, Furina) and the
-// clear cases (Durin 1.65x Skirk beside Nicole, ~3x Sandrone).
-export const RULE_OUT_FROM = 1;
-export const RULE_OUT_FULL = 1.5;
-
 function bestReading(given: ScoringCharacter[], options: ScoreOptions, explain: boolean, onlyCarry?: string) {
   if (given.length !== 4) throw new Error(`A team needs 4 members, got ${given.length}`);
   // Read in a fixed member order, so sums and products of floats come out the same, to the last bit, whatever
@@ -1728,8 +1721,7 @@ function bestReading(given: ScoringCharacter[], options: ScoreOptions, explain: 
   const mainDps = team.filter((m) => m.roles.includes("main-dps"));
   const candidates = onlyCarry ? team.filter((m) => m.id === onlyCarry) : mainDps;
 
-  // fade: the share of value kept after the rule-out fade (#457), 1 when no support out-damages the carry.
-  type Reading = { carry: ScoringCharacter | null; lead: ScoringCharacter | null; out: Sink; dps: number; value: number; fade: number };
+  type Reading = { carry: ScoringCharacter | null; lead: ScoringCharacter | null; out: Sink; dps: number; value: number };
   const read = (carry: ScoringCharacter | null) => {
     const out = sink();
     carryLines(ctx, carry, out);
@@ -1750,44 +1742,16 @@ function bestReading(given: ScoringCharacter[], options: ScoreOptions, explain: 
     const own = carry ? carryDamagePerSecond(carry, ctx) : BENCHMARK.hitDamage * BENCHMARK.carryHitsPerSecond;
     const dps = own + sub.dps + reacted + healed;
     const value = dps * factorOf(out);
-    return { reading: { carry, lead: sub.lead, out, dps, value, fade: 1 } as Reading, outdone: sub.outdone };
+    return { carry, lead: sub.lead, out, dps, value } as Reading;
   };
-  // A carry out-damaged by a support isn't the team's carry (Jessie, 2026-11-09, #455). The model's support and carry
-  // damage can each be ~20% off (Durin's ICD share was 25% over, #453), so a close lead isn't a verdict (#456): the
-  // penalty fades in with the support's lead (#457), none at parity, full at 1.5x, where that reading is ruled out.
-  // In between, the reading's value moves that share of the way to the team's value without a main DPS, so a
-  // slightly stronger support never drops a team off a cliff. With every carry ruled out, the team reads as one
-  // without a main DPS.
+  // A support who out-damages the carry no longer rules the team out (Jessie, 2026-12-10, replacing #455-#457): the
+  // team's damage is its score, and the support is named as its main DPS (subDpsLines).
   let best: Reading | null = null;
-  let noCarry: Reading | null = null;
-  const noCarryValue = () => (noCarry ??= read(null).reading).value;
-  const ruledOut: { carry: string; why: string; lines: ScoreLine[] }[] = [];
   for (const carry of candidates.length > 0 ? candidates : [null]) {
-    const { reading, outdone } = read(carry);
-    if (carry && outdone) {
-      const lead = outdone.dps / outdone.carryDps;
-      const why = `${outdone.m.id} out-damages ${carry.id} (~${Math.round(outdone.dps)} vs ~${Math.round(outdone.carryDps)} per second, ${lead.toFixed(2)}x)`;
-      const share = Math.min(1, (lead - RULE_OUT_FROM) / (RULE_OUT_FULL - RULE_OUT_FROM));
-      if (share >= 1) {
-        const lines = explain ? (reading.out as Breakdown).lines.filter((l) => l.rule === "Sub-DPS") : [];
-        ruledOut.push({ carry: carry.id, why, lines });
-        continue;
-      }
-      // Never above 1: a reading without a main DPS that outscores this one isn't a reward for the support's lead.
-      reading.fade = 1 - share * (1 - Math.min(1, noCarryValue() / reading.value));
-      reading.value *= reading.fade;
-      reading.out.add("Carry", 0, () => `Partly ruled out as ${carry.id}'s team: ${why}: ${Math.round(100 * share)}% of the way to a team without a main DPS (full at ${RULE_OUT_FULL}x)`);
-    }
+    const reading = read(carry);
     if (!best || reading.value > best.value) best = reading;
   }
-  const none = !best;
-  if (!best) best = noCarry ?? read(null).reading;
-  for (const r of ruledOut) {
-    best.out.add("Carry", 0, () => `Ruled out as ${r.carry}'s team: ${r.why}`);
-    // With no carry left, what each member dealt beside the ruled-out carry, as 0-point lines: why it was ruled out.
-    if (none) for (const l of r.lines) best.out.add(l.rule, 0, () => l.reason);
-  }
-  return { ctx, ...best };
+  return { ctx, ...best! };
 }
 
 // The guide-team reference (#202, Jessie 2026-10-15), written by `npm run reference` (team-reference.ts): `median`,
@@ -1807,8 +1771,8 @@ export function carryTeamValue(team: ScoringCharacter[], carry: string, options:
 }
 
 export function scoreTeam(team: ScoringCharacter[], options: ScoreOptions = {}): ScoredTeam {
-  const { ctx, carry, lead, out, dps, value, fade } = bestReading(team, options, true);
-  const factor = factorOf(out) * fade; // with the rule-out fade (#457), so damage x factor is still the value
+  const { ctx, carry, lead, out, dps, value } = bestReading(team, options, true);
+  const factor = factorOf(out);
   const rotation = generateRotation(team, carry?.id ?? null); // the on-field carry's, even when a sub-DPS out-damages them
   const guide = carry ? REFERENCE.carries[carry.id] : undefined;
   const guideRatio = guide ? value / guide.value : null;
