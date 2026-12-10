@@ -347,6 +347,10 @@ function reactionBonusValue(buff: KitBuff, stats: ReturnType<typeof bufferStats>
   return buff.max === undefined ? v : Math.min(v, buff.max);
 }
 
+// A value per `perHp` of the buffer's Max HP, capped at `max`, or the flat value (#482: Chevreuse's passive 2 ATK %).
+const perHpValue = (buff: KitBuff, stats: ReturnType<typeof bufferStats>) =>
+  buff.perHp ? Math.min((buff.value * stats.hp) / buff.perHp, buff.max ?? Infinity) : buff.value;
+
 // Furina's Fanfare (#90): 1 point per 1% of Max HP any party member gains or loses during her Burst, cleared when
 // it ends. Her Salon Members drain HP only down to drainFloor, so without another healer each member gives at most
 // (1 - floor) x 100 points; with one, healing adds the rest, up to the max. It builds up during the Burst: assumed
@@ -451,9 +455,11 @@ function gain(raw: KitBuff, stats: ReturnType<typeof bufferStats>, carry: Scorin
     case "atkFromAtk":
       return cap(stats.atk * buff.value) / B.carryAtk;
     case "atkPct":
-      return atkPctGain(carry, buff.value);
+      return atkPctGain(carry, perHpValue(buff, stats));
     case "atkFlat":
       return buff.value / B.carryAtk;
+    case "defPct":
+      return 0; // as defFlat: the benchmark carry doesn't scale on DEF; a modeled DEF carry reads it in damage (#482)
     case "dmgBonus":
       if (buff.condition === "fanfare") return dmg(buff.value * fanfareShare(buff, team));
       return dmg(buff.condition === "fightingSpirit" ? (buff.value * fs) / FIGHTING_SPIRIT_LIMIT : buff.value);
@@ -624,6 +630,7 @@ export interface TeamBuffStats {
   em: number; // flat EM (#186: kit EM buffs and Sprawling Greenery), for the reactions the hits trigger
   hpPct: number; // of the member's base HP (#186: Soothing Water)
   def: number; // flat DEF (#470: Gorou's Standing Firm), for hits that scale on DEF
+  defPct: number; // of the carry's base DEF (#482: Gorou's passive 1), for hits that scale on DEF
   normalSpd: number; // Normal ATK SPD (#411: Mika, Chongyun, Dahlia): damage.ts lands this share more Normal Attack hits
   // Teammates' Moonsign Benediction Base DMG bonus to the carry's direct Lunar hits, by reaction (#88; score.ts
   // teammatesLunarBase). Set by the scorer beside these sums, so teamBuffStats leaves it out.
@@ -635,7 +642,7 @@ export interface TeamBuffStats {
 export type BurstShares = ReadonlyMap<ScoringCharacter, number>;
 
 type NumericBuff = Exclude<keyof TeamBuffStats, "lunarBase" | "burstShares" | "lunarAdditive" | "byHit" | "reactionBonus" | "reactionCrit">;
-export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, def: 0, normalSpd: 0 };
+export const NO_TEAM_BUFFS: TeamBuffStats = { atk: 0, atkPct: 0, dmgBonus: 0, critRate: 0, critDmg: 0, flat: 0, resShred: 0, defShred: 0, em: 0, hpPct: 0, def: 0, defPct: 0, normalSpd: 0 };
 
 // The buff kinds addBuffStats turns into carry stats: inside a modeled carry's damage, so not scored again (#202).
 const IN_CARRY_DAMAGE = new Set([
@@ -644,6 +651,7 @@ const IN_CARRY_DAMAGE = new Set([
   "em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm", // #186: EM feeds the reactions inside damage now
   "atkSpd", // #411: more Normal Attack hits in the carry's rotation
   "defFlat", // #470: Gorou's Standing Firm, on DEF-scaling hits
+  "defPct", // #482: Gorou's passive 1, on DEF-scaling hits
 ]);
 
 function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team: TeamShape, weight: number, into: TeamBuffStats) {
@@ -671,7 +679,10 @@ function addBuffStats(buff: KitBuff, stats: ReturnType<typeof bufferStats>, team
       into.atk += cap(stats.atk * v) * weight;
       break;
     case "atkPct":
-      into.atkPct += v * weight;
+      into.atkPct += perHpValue(buff, stats) * weight;
+      break;
+    case "defPct": // Gorou's passive 1 (#482): of the carry's base DEF, for the hits that scale on DEF (damage.ts)
+      into.defPct += v * weight;
       break;
     case "atkFlat":
       into.atk += v * weight;
@@ -836,7 +847,7 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
     const g = gain(b, stats, carry, carryReactions, shape) * weight;
     // Flat DEF scores 0 points (the benchmark carry doesn't scale on DEF) but is real damage for a DEF carry, whose model
     // reads it (#470: Gorou's Standing Firm), so it's kept with nothing to beat.
-    const floor = best.get(kindKey(b))?.g ?? (b.kind === "defFlat" ? -1 : 0);
+    const floor = best.get(kindKey(b))?.g ?? (b.kind === "defFlat" || b.kind === "defPct" ? -1 : 0); // DEF % too (#482: Gorou's passive 1)
     if (g > floor) best.set(kindKey(b), { buff, weight, g });
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);

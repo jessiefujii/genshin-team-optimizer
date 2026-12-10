@@ -296,6 +296,25 @@
           "duration": 6,
           "cd": null,
           "uptime": null
+        },
+        {
+          "kind": "atkPct",
+          "value": 0.01,
+          "max": 0.4,
+          "perHp": 1000,
+          "elements": [
+            "Pyro",
+            "Electro"
+          ],
+          "teamOnly": [
+            "Pyro",
+            "Electro"
+          ],
+          "unit": "ATK % per 1,000 of Chevreuse's Max HP (up to 40%), Pyro/Electro carries in all-Pyro/Electro teams",
+          "source": "passive2: \"gain 1% increased ATK for every 1,000 Max HP\"",
+          "duration": 30,
+          "cd": 15,
+          "uptime": 1
         }
       ]
     },
@@ -332,7 +351,11 @@
           "cd": 15,
           "uptime": 0.533333
         }
-      ]
+      ],
+      "infusion": {
+        "element": "Cryo",
+        "uptime": 0.666667
+      }
     },
     "Citlali": {
       "base": {
@@ -841,6 +864,16 @@
           "cd": 10,
           "uptime": 1,
           "constellation": 6
+        },
+        {
+          "kind": "defPct",
+          "value": 0.25,
+          "unit": "DEF % (after his Burst)",
+          "source": "passive1: \"DEF is increased by 25% for\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
         }
       ]
     },
@@ -1151,6 +1184,19 @@
           "cd": 15,
           "uptime": 1,
           "burst": true
+        },
+        {
+          "kind": "resShred",
+          "value": 0.225,
+          "elements": [
+            "Dendro",
+            "Hydro"
+          ],
+          "unit": "Dendro/Hydro RES (Frostgrove Sanctuary)",
+          "source": "skill talent \"Elemental RES Decrease\", level 9",
+          "duration": 15,
+          "cd": 12,
+          "uptime": 1
         }
       ]
     },
@@ -1536,10 +1582,18 @@
         {
           "kind": "flatDmgFromAtk",
           "value": 0.776152,
+          "stacks": 5,
           "elements": [
             "Cryo"
           ],
-          "unit": "of Shenhe's ATK as flat Cryo DMG",
+          "stacksOnTypes": [
+            "normal",
+            "charged",
+            "plunge",
+            "skill",
+            "burst"
+          ],
+          "unit": "of Shenhe's ATK as flat Cryo DMG, Press Trigger Quota per Skill",
           "source": "skill talent \"DMG Bonus\", level 9",
           "duration": 10,
           "cd": 10,
@@ -1553,6 +1607,19 @@
           ],
           "unit": "Cryo RES",
           "source": "burst talent \"RES Decrease\", level 9",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
+        },
+        {
+          "kind": "dmgBonus",
+          "value": 0.15,
+          "elements": [
+            "Cryo"
+          ],
+          "unit": "Cryo DMG % (in her Burst field)",
+          "source": "passive1: \"gains 15% Cryo DMG Bonus\"",
           "duration": 12,
           "cd": 20,
           "uptime": 0.6,
@@ -1611,6 +1678,21 @@
           "value": 0.2,
           "unit": "of Sucrose's EM as EM",
           "source": "passive2: \"equal to 20% of Sucrose's Elemental Mastery\"",
+          "duration": 8,
+          "cd": null,
+          "uptime": null
+        },
+        {
+          "kind": "em",
+          "value": 50,
+          "elements": [
+            "Pyro",
+            "Hydro",
+            "Electro",
+            "Cryo"
+          ],
+          "unit": "EM for a Pyro/Hydro/Electro/Cryo carry (Swirl)",
+          "source": "passive1: \"Elemental Mastery increased by 50 for\"",
           "duration": 8,
           "cd": null,
           "uptime": null

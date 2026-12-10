@@ -133,12 +133,15 @@ const SPEC = {
   // #358. Passive 1: "Sword, Claymore, or Polearm-wielding characters within the field ... have their Normal ATK SPD
   // increased by 8%" while the field lasts; passive 2: when it disappears, a blade hits and "Opponents hit by this blade
   // will have their Cryo RES decreased by 10% for 8s".
+  // #482: his Skill's field infuses "all Sword, Claymore and Polearm-wielding characters' weapons" with Cryo while it
+  // lasts (Field Duration per CD), like Candace's Hydro (damage.ts teammateInfusion).
   Chongyun: {
     from: "passive1",
     values: [{ kind: "atkSpd", re: /Normal ATK SPD increased by (\d+)%/, unit: "Normal ATK SPD % (Sword, Claymore, Polearm)", percent: true, weapons: ["Sword", "Claymore", "Polearm"] }],
     table: "skill",
     duration: "Field Duration",
     cd: { talent: "skill", label: "CD" },
+    infusion: { element: "Cryo", talent: "skill", re: /all Sword, Claymore and Polearm-wielding characters' weapons will be infused with Cryo/, duration: "Field Duration", cd: "CD" },
     also: [
       {
         from: "passive2",
@@ -279,6 +282,15 @@ const SPEC = {
         duration: /For (\d+)s after using/,
         cd: { talent: "skill", label: "CD" },
       },
+      // Passive 1 (#482): "After using Juuga: Forward Unto Victory, all nearby party members' DEF is increased by 25% for
+      // 12s", per Burst.
+      {
+        from: "passive1",
+        burst: true,
+        values: [{ kind: "defPct", re: /DEF is increased by (\d+)% for/, unit: "DEF % (after his Burst)", percent: true }],
+        duration: /for (\d+)s/,
+        cd: { talent: "burst", label: "CD" },
+      },
     ],
   },
   Iansan: { talent: "burst", values: [{ kind: "atkFlat", label: "Max ATK Bonus", unit: "flat ATK (max)" }], duration: "Duration", cd: "CD" },
@@ -351,6 +363,17 @@ const SPEC = {
     ],
     duration: "Pale Hymn Duration",
     cd: "CD",
+    // #482: "when Lauma's Elemental Skill or attacks from Frostgrove Sanctuary hit an opponent, that opponent's Dendro RES
+    // and Hydro RES will be decreased for 10s": the Sanctuary attacks every 2s while it lasts, so the shred is up for its
+    // duration per Skill CD.
+    also: [
+      {
+        talent: "skill",
+        values: [{ kind: "resShred", label: "Elemental RES Decrease", unit: "Dendro/Hydro RES (Frostgrove Sanctuary)", elements: ["Dendro", "Hydro"] }],
+        duration: "Frostgrove Sanctuary Duration",
+        cd: "CD",
+      },
+    ],
   },
   Mika: { talent: "skill", values: [{ kind: "atkSpd", label: "ATK SPD Bonus", unit: "ATK SPD %", appliesTo: ["normal"] }], duration: "Soulwind Duration", cd: "CD" },
   Mona: { talent: "burst", values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "DMG % while Omen lasts" }], duration: "Omen Duration", cd: "CD" },
@@ -386,13 +409,28 @@ const SPEC = {
       },
     ],
   },
+  // Icy Quill ends "after being triggered a certain number of times" (#482): its Press Trigger Quota, used by the
+  // carry's Cryo Normal, Charged, Plunging, Skill and Burst hits, refilled with each Press (stacksOnTypes, as Yun Jin's).
   Shenhe: {
     talent: "skill",
-    values: [{ kind: "flatDmgFromAtk", label: "DMG Bonus", unit: "of Shenhe's ATK as flat Cryo DMG", elements: ["Cryo"] }],
+    values: [{ kind: "flatDmgFromAtk", label: "DMG Bonus", unit: "of Shenhe's ATK as flat Cryo DMG, Press Trigger Quota per Skill", elements: ["Cryo"], stacksOnTypes: ["normal", "charged", "plunge", "skill", "burst"] }],
     duration: "Press/Hold Duration",
     cd: "Press CD",
+    stacks: "Press/Hold Trigger Quota",
     // Her Burst field "decreases the Cryo RES and Physical RES of opponents within it" (#177); Physical isn't scored.
-    also: [{ talent: "burst", values: [{ kind: "resShred", label: "RES Decrease", unit: "Cryo RES", elements: ["Cryo"] }], duration: "Duration", cd: "CD" }],
+    // Passive 1 (#482): "An active character within the field created by Divine Maiden's Deliverance gains 15% Cryo DMG
+    // Bonus", while the field lasts.
+    also: [
+      { talent: "burst", values: [{ kind: "resShred", label: "RES Decrease", unit: "Cryo RES", elements: ["Cryo"] }], duration: "Duration", cd: "CD" },
+      {
+        from: "passive1",
+        burst: true,
+        values: [{ kind: "dmgBonus", re: /gains (\d+)% Cryo DMG Bonus/, unit: "Cryo DMG % (in her Burst field)", percent: true, elements: ["Cryo"] }],
+        table: "burst",
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
   },
   // Offensive Directive (#458): his special Charged Attack gives 15 stacks for 18s (Normal Attack table). Wiki tooltip
   // (in-game text, fetched 2026-11-16, comment on #458): "In the Radiance: Stellar-Conduct state: When a nearby active
@@ -477,6 +515,17 @@ const SPEC = {
     from: "passive1",
     values: [{ kind: "resShred", re: /Pyro and Electro RES of the opponent\(s\) affected by this Overloaded reaction will be decreased by (\d+)%/, unit: "Pyro/Electro RES after Overloaded, only when every member is Pyro or Electro", percent: true, elements: ["Pyro", "Electro"], teamOnly: ["Pyro", "Electro"] }],
     duration: /decreased by \d+% for (\d+)s/,
+    // Passive 2 (#482): "After Chevreuse fires an Overcharged Ball [...], nearby Pyro and Electro characters in the party
+    // gain 1% increased ATK for every 1,000 Max HP Chevreuse has for 30s. ATK can be increased by up to 40% in this way."
+    // The Ball comes from Overloaded, so in the same all-Pyro/Electro teams as passive 1; 30s per Skill CD: always up.
+    also: [
+      {
+        from: "passive2",
+        values: [{ kind: "atkPct", re: /gain (\d+)% increased ATK for every 1,000 Max HP/, unit: "ATK % per 1,000 of Chevreuse's Max HP (up to 40%), Pyro/Electro carries in all-Pyro/Electro teams", percent: true, perHp: 1000, max: 0.4, elements: ["Pyro", "Electro"], teamOnly: ["Pyro", "Electro"] }],
+        duration: /for (\d+)s\. ATK can be increased/,
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
   },
   // C1 (#450): "When a nearby active character other than Citlali deals DMG [...] 1 stack of Stellar Blade will be consumed
   // to increase the DMG dealt by 200% of Citlali's Elemental Mastery", 10 stacks per Skill (the 3 more after Frozen or
@@ -708,6 +757,10 @@ const SPEC = {
     values: [{ kind: "emFromEm", re: /equal to (\d+)% of Sucrose's Elemental Mastery/, unit: "of Sucrose's EM as EM", percent: true }],
     duration: /for (\d+)s/,
     also: [
+      // Passive 1 (#482): "When Sucrose triggers a Swirl or Stellar Swirl reaction, all characters in the party with the
+      // matching element (excluding Sucrose) have their Elemental Mastery increased by 50 for 8s": she swirls the carry's
+      // element. Up all the time, as her passive 2 above (her Skill and Burst both swirl).
+      { from: "passive1", values: [{ kind: "em", re: /Elemental Mastery increased by (\d+) for/, unit: "EM for a Pyro/Hydro/Electro/Cryo carry (Swirl)", elements: ["Pyro", "Hydro", "Electro", "Cryo"] }], duration: /for (\d+)s/ },
       {
         from: "c6",
         constellation: 6,
@@ -843,13 +896,17 @@ function fromBurst(id, from, talents) {
 // though their text is a constellation's (Faruzan's C6 needs Prayerful Wind's Benefit).
 // A Burst's Elemental Infusion for teammates' melee attacks (#481: Candace's Hydro), checked against the Burst text, up
 // for the Burst's uptime (damage.ts teammateInfusion).
+// The infusion's own talent, duration and CD labels when the buff entry reads another talent (#482: Chongyun's Skill
+// field, beside his passives); `burst` only for a Burst's.
 function infusionOf(id, spec) {
   if (!spec.infusion) return {};
   const talents = talentsOf(id);
-  const text = talents[COMBAT[spec.talent]].description.replace(/\s+/g, " ");
-  if (!spec.infusion.re.test(text)) throw new Error(`${id}: infusion pattern ${spec.infusion.re} not found in ${spec.talent}`);
-  const attrs = talents[COMBAT[spec.talent]].attributes;
-  return { infusion: { element: spec.infusion.element, uptime: uptime(tableValue(attrs, spec.duration, id), tableValue(attrs, spec.cd, id)), burst: true } };
+  const talent = spec.infusion.talent ?? spec.talent;
+  const text = talents[COMBAT[talent]].description.replace(/\s+/g, " ");
+  if (!spec.infusion.re.test(text)) throw new Error(`${id}: infusion pattern ${spec.infusion.re} not found in ${talent}`);
+  const attrs = talents[COMBAT[talent]].attributes;
+  const up = uptime(tableValue(attrs, spec.infusion.duration ?? spec.duration, id), tableValue(attrs, spec.infusion.cd ?? spec.cd, id));
+  return { infusion: { element: spec.infusion.element, uptime: up, ...(talent === "burst" ? { burst: true } : {}) } };
 }
 
 function readBuffs(id, spec) {

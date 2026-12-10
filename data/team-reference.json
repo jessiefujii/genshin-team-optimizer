@@ -1,5 +1,5 @@
 {
-  "median": 185110.3,
+  "median": 192019.6,
   "carries": {
     "Alhaitham": {
       "team": [
@@ -17,7 +17,7 @@
         "Xiangling",
         "Shenhe"
       ],
-      "value": 116955.7
+      "value": 86832
     },
     "Arataki Itto": {
       "team": [
@@ -80,7 +80,7 @@
         "Shenhe",
         "Yelan"
       ],
-      "value": 115017.9
+      "value": 114704.3
     },
     "Flins": {
       "team": [
@@ -98,7 +98,7 @@
         "Escoffier",
         "Shenhe"
       ],
-      "value": 209146.7
+      "value": 201837.3
     },
     "Gaming": {
       "team": [
@@ -116,7 +116,7 @@
         "Escoffier",
         "Shenhe"
       ],
-      "value": 276629.4
+      "value": 263123
     },
     "Hu Tao": {
       "team": [
@@ -132,9 +132,9 @@
         "Kamisato Ayaka",
         "Escoffier",
         "Furina",
-        "Shenhe"
+        "Yelan"
       ],
-      "value": 272826.4
+      "value": 271535.9
     },
     "Kamisato Ayato": {
       "team": [
@@ -215,7 +215,7 @@
         "Xilonen",
         "Sucrose"
       ],
-      "value": 263557.1
+      "value": 276306.6
     },
     "Navia": {
       "team": [
@@ -233,7 +233,7 @@
         "Lauma",
         "Ineffa"
       ],
-      "value": 173059.1
+      "value": 197566.5
     },
     "Neuvillette": {
       "team": [
@@ -296,7 +296,7 @@
         "Kirara",
         "Sucrose"
       ],
-      "value": 74398
+      "value": 76251.8
     },
     "Shikanoin Heizou": {
       "team": [
