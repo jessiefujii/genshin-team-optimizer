@@ -162,7 +162,7 @@ describe("scoreTeam", () => {
       // 1 in 3 of her Swift Hunt and Impale hits applies Electro (one Normal Attack ICD, #226), 2 of 5 Burst hits.
       { rule: "Reactions", points: 0, reason: "Aggravate, Quicken, Swirl add ~+47% to Clorinde's damage, on top of the passive" },
       // Kazuha's Swirls on the Electro aura Quicken shares in the aura budget (#253).
-      { rule: "Reactions", points: 0, reason: "Swirl: ~3213 damage per second (Kaedehara Kazuha ~0.4/s)" }, // his guide's VV: shred (#338), Swirl DMG (#344)
+      { rule: "Reactions", points: 0, reason: "Swirl: ~2982 damage per second (Kaedehara Kazuha ~0.4/s)" }, // his guide's VV: shred (#338), Swirl DMG (#344); KQMS EM plus his weapon's (#412)
     ]);
     // Freeze scores no flat points (#435). Fischl's and Furina's
     // Electro-Charged deals its own damage (#205); no Superconduct, which Sandrone turns into Stellar-Conduct.
