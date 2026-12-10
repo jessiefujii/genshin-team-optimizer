@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import kitJson from "../../../data/kit.json";
 import subDpsBuilds from "../../../data/subdps-builds.json";
+import referenceJson from "../../../data/team-reference.json";
 import { distributeRolls, type ScaleStat, type SubDpsPriority } from "./benchmark";
 import { canTrigger } from "./reactions";
 import { carryDamage, LEVEL_MULTIPLIER_90, shatterHit } from "./damage";
 import { fightingSpiritBuilt, hasBurstBuff, kitBuffValue, memberBuffStats, rotationNormalHits, teamBuffStats } from "./kit";
 import { loadScoringCharacters } from "./load";
-import { appliedShare, carryTeamValue, RULE_OUT_FROM, RULE_OUT_FULL, scoreTeam, subDpsStats, teamScore, topElement } from "./score";
+import { appliedShare, carryTeamValue, scoreTeam, subDpsStats, teamScore, topElement } from "./score";
 import { findBestTeams } from "./search";
 import type { CharacterStats } from "../../types/build";
 import type { EffectTag } from "../../types/effects";
@@ -1535,33 +1536,21 @@ describe("ICD share of applying hits (#453)", () => {
   });
 });
 
-describe("a support who out-damages the carry rules the team out with them (#455)", () => {
-  // Skirk's guide build (#412) took her from ~49k to ~72k beside Durin's ~93k: Freminet stands in for her.
-  test("Durin's ~93k beside Freminet's ~34k: not Freminet's team, read as a team without a main DPS", () => {
+describe("a support who out-damages the carry is the team's main DPS, at no cost (Jessie, 2026-12-10)", () => {
+  // In place of the #455-#457 rule-out: with power creep, Durin, Furina or Yelan out-damaging an older carry is a strong
+  // team for that carry, so the score is the team's damage and the support is only named as its main DPS.
+  test("Durin beside Freminet: still Freminet's team on field, Durin named as main DPS, scored by team damage", () => {
     const s = score("Freminet", "Durin", "Escoffier", "Nicole");
-    expect(s.onField).toBeNull();
-    expect(s.breakdown.find((l) => l.reason.startsWith("Ruled out as Freminet's team: Durin out-damages Freminet"))).toBeDefined();
-    // What Durin dealt beside her stays in the breakdown, as a 0-point line.
-    expect(s.breakdown.find((l) => l.reason.startsWith("Durin's own hits"))?.points).toBe(0);
-    expect(s.score).toBeLessThan(score("Skirk", "Furina", "Escoffier", "Yelan").score);
-  });
-  test("a carry the support doesn't out-damage keeps the team", () => {
-    expect(score("Mavuika", "Citlali", "Durin", "Escoffier").onField).toBe("Mavuika");
-  });
-});
-
-describe("the rule-out fades in with the support's lead (#456, #457)", () => {
-  // Freminet in place of Skirk, whose guide build (#412) puts her ahead of Durin beside Furina.
-  test("Durin ~4% ahead of Freminet beside Furina: still Freminet's team, a small penalty, no cliff", () => {
-    const s = score("Freminet", "Durin", "Escoffier", "Furina");
     expect(s.onField).toBe("Freminet");
-    const line = s.breakdown.find((l) => l.reason.startsWith("Partly ruled out as Freminet's team: Durin out-damages Freminet"));
-    expect(line).toBeDefined();
-    expect(s.score).toBeGreaterThan(50); // far from a team without a main DPS (~5)
+    expect(s.mainDps).toBe("Durin");
+    expect(s.breakdown.find((l) => l.reason.startsWith("Durin out-damages Freminet"))?.points).toBe(0);
+    expect(s.breakdown.some((l) => /uled out/.test(l.reason))).toBe(false);
+    expect(s.score).toBeCloseTo((100 * s.damage.perSecond * s.damage.factor) / referenceJson.median, 6);
   });
-  test("the fade: none at parity, full at 1.5x", () => {
-    expect(RULE_OUT_FROM).toBe(1);
-    expect(RULE_OUT_FULL).toBe(1.5);
+  test("a carry the support doesn't out-damage is the main DPS", () => {
+    const s = score("Mavuika", "Citlali", "Durin", "Escoffier");
+    expect(s.onField).toBe("Mavuika");
+    expect(s.mainDps).toBe("Mavuika");
   });
 });
 

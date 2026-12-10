@@ -1,5 +1,5 @@
 {
-  "median": 178403.5,
+  "median": 185110.3,
   "carries": {
     "Alhaitham": {
       "team": [
@@ -148,11 +148,11 @@
     "Kaveh": {
       "team": [
         "Kaveh",
-        "Xingqiu",
-        "Sangonomiya Kokomi",
-        "Nahida"
+        "Nilou",
+        "Yelan",
+        "Furina"
       ],
-      "value": 8190
+      "value": 88422.3
     },
     "Keqing": {
       "team": [
@@ -184,11 +184,11 @@
     "Lohen": {
       "team": [
         "Lohen",
-        "Escoffier",
-        "Furina",
-        "Mona"
+        "Durin",
+        "Nicole",
+        "Citlali"
       ],
-      "value": 272263.8
+      "value": 311774
     },
     "Lyney": {
       "team": [
@@ -248,28 +248,28 @@
       "team": [
         "Ningguang",
         "Fischl",
-        "Yae Miko",
+        "Furina",
         "Xilonen"
       ],
-      "value": 86503.6
+      "value": 127171.3
     },
     "Noelle": {
       "team": [
         "Noelle",
-        "Durin",
-        "Fischl",
-        "Xilonen"
+        "Xilonen",
+        "Furina",
+        "Yelan"
       ],
-      "value": 97801.9
+      "value": 158229.6
     },
     "Raiden Shogun": {
       "team": [
         "Raiden Shogun",
         "Furina",
-        "Kujou Sara",
+        "Yelan",
         "Xilonen"
       ],
-      "value": 129604
+      "value": 186472.6
     },
     "Razor": {
       "team": [
@@ -278,7 +278,7 @@
         "Yelan",
         "Xingqiu"
       ],
-      "value": 85253.2
+      "value": 88502.6
     },
     "Sandrone": {
       "team": [
@@ -302,10 +302,10 @@
       "team": [
         "Shikanoin Heizou",
         "Faruzan",
-        "Xiangling",
-        "Bennett"
+        "Xingqiu",
+        "Yelan"
       ],
-      "value": 43597.4
+      "value": 76875.5
     },
     "Skirk": {
       "team": [
@@ -337,11 +337,11 @@
     "Traveler (Cryo)": {
       "team": [
         "Traveler (Cryo)",
-        "Qiqi",
-        "Odette",
-        "Alyosha"
+        "Yae Miko",
+        "Nicole",
+        "Odette"
       ],
-      "value": 74877.7
+      "value": 118204.8
     },
     "Varesa": {
       "team": [
@@ -400,11 +400,11 @@
     "Yanfei": {
       "team": [
         "Yanfei",
-        "Bennett",
-        "Xingqiu",
-        "Kaedehara Kazuha"
+        "Furina",
+        "Yelan",
+        "Xianyun"
       ],
-      "value": 86857.8
+      "value": 147035.1
     },
     "Yoimiya": {
       "team": [
@@ -413,16 +413,16 @@
         "Furina",
         "Xilonen"
       ],
-      "value": 183987.7
+      "value": 197831.9
     },
     "Yumemizuki Mizuki": {
       "team": [
         "Yumemizuki Mizuki",
-        "Odette",
-        "Traveler (Cryo)",
-        "Zhongli"
+        "Ineffa",
+        "Columbina",
+        "Xilonen"
       ],
-      "value": 99343.8
+      "value": 107423.9
     },
     "Zibai": {
       "team": [
