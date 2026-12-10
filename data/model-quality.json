@@ -1,7 +1,7 @@
 {
-  "commit": "68f8aa6",
+  "commit": "c8f791a",
   "dirty": false,
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "checks": [
     {
       "group": "coverage gate",
@@ -86,7 +86,7 @@
   ],
   "outliers": {
     "teams": 907,
-    "ceiling": 237.4,
+    "ceiling": 278.7,
     "top": [
       {
         "members": [
@@ -97,59 +97,11 @@
         ],
         "mainDps": "Varka",
         "onField": "Varka",
-        "score": 158.2,
+        "score": 185.8,
         "largestLine": {
           "rule": "Survivability",
           "points": 10,
           "reason": "Nicole heal or shield ~100% of an Abyss hit per rotation"
-        }
-      },
-      {
-        "members": [
-          "Wriothesley",
-          "Escoffier",
-          "Furina",
-          "Yelan"
-        ],
-        "mainDps": "Wriothesley",
-        "onField": "Wriothesley",
-        "score": 143.6,
-        "largestLine": {
-          "rule": "Survivability",
-          "points": 10,
-          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
-        }
-      },
-      {
-        "members": [
-          "Varka",
-          "Venti",
-          "Nicole",
-          "Durin"
-        ],
-        "mainDps": "Varka",
-        "onField": "Varka",
-        "score": 143,
-        "largestLine": {
-          "rule": "Survivability",
-          "points": 10,
-          "reason": "Nicole heal or shield ~100% of an Abyss hit per rotation"
-        }
-      },
-      {
-        "members": [
-          "Wriothesley",
-          "Escoffier",
-          "Furina",
-          "Shenhe"
-        ],
-        "mainDps": "Wriothesley",
-        "onField": "Wriothesley",
-        "score": 141.7,
-        "largestLine": {
-          "rule": "Survivability",
-          "points": 10,
-          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
         }
       },
       {
@@ -161,7 +113,7 @@
         ],
         "mainDps": "Varka",
         "onField": "Varka",
-        "score": 139.9,
+        "score": 178.6,
         "largestLine": {
           "rule": "Survivability",
           "points": 10,
@@ -170,18 +122,34 @@
       },
       {
         "members": [
-          "Kamisato Ayaka",
-          "Escoffier",
-          "Furina",
-          "Shenhe"
+          "Varka",
+          "Venti",
+          "Nicole",
+          "Durin"
         ],
-        "mainDps": "Kamisato Ayaka",
-        "onField": "Kamisato Ayaka",
-        "score": 136.9,
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 164,
         "largestLine": {
           "rule": "Survivability",
           "points": 10,
-          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+          "reason": "Nicole heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Varka",
+          "Venti",
+          "Nicole",
+          "Bennett"
+        ],
+        "mainDps": "Varka",
+        "onField": "Varka",
+        "score": 161.4,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Bennett, Nicole heal or shield ~100% of an Abyss hit per rotation"
         }
       },
       {
@@ -193,7 +161,7 @@
         ],
         "mainDps": "Varka",
         "onField": "Varka",
-        "score": 136.5,
+        "score": 156,
         "largestLine": {
           "rule": "Survivability",
           "points": 6,
@@ -202,14 +170,30 @@
       },
       {
         "members": [
-          "Kamisato Ayaka",
+          "Wriothesley",
           "Escoffier",
           "Furina",
           "Yelan"
         ],
-        "mainDps": "Kamisato Ayaka",
-        "onField": "Kamisato Ayaka",
-        "score": 135.3,
+        "mainDps": "Wriothesley",
+        "onField": "Wriothesley",
+        "score": 153.3,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Escoffier, Furina heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Wriothesley",
+          "Escoffier",
+          "Furina",
+          "Shenhe"
+        ],
+        "mainDps": "Wriothesley",
+        "onField": "Wriothesley",
+        "score": 153.2,
         "largestLine": {
           "rule": "Survivability",
           "points": 10,
@@ -225,7 +209,7 @@
         ],
         "mainDps": "Varka",
         "onField": "Varka",
-        "score": 128.8,
+        "score": 152.2,
         "largestLine": {
           "rule": "Survivability",
           "points": 8,
@@ -235,17 +219,33 @@
       {
         "members": [
           "Varka",
-          "Venti",
-          "Nicole",
-          "Bennett"
+          "Prune",
+          "Vodyanitsa",
+          "Furina"
         ],
         "mainDps": "Varka",
         "onField": "Varka",
-        "score": 128.5,
+        "score": 151.5,
         "largestLine": {
           "rule": "Survivability",
           "points": 10,
-          "reason": "Bennett, Nicole heal or shield ~100% of an Abyss hit per rotation"
+          "reason": "Furina, Vodyanitsa heal or shield ~100% of an Abyss hit per rotation"
+        }
+      },
+      {
+        "members": [
+          "Mavuika",
+          "Xilonen",
+          "Furina",
+          "Bennett"
+        ],
+        "mainDps": "Mavuika",
+        "onField": "Mavuika",
+        "score": 148.2,
+        "largestLine": {
+          "rule": "Survivability",
+          "points": 10,
+          "reason": "Bennett, Furina, Xilonen, Crystallize shields heal or shield ~100% of an Abyss hit per rotation"
         }
       }
     ]
