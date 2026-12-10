@@ -54,6 +54,10 @@ type CarryBuff =
   | { kind: "critRate"; value: number; labels: string[] }
   | { kind: "dmgBonusByTypes"; values: number[]; elements: Element[]; labels: string[] } // by teammates' types (#233)
   | { kind: "dmgBonusByMembers"; values: number[]; elements: Element[]; unless?: Reaction[] } // by teammates of those elements (#230)
+  // A stat per teammate of those elements, up to `max` of them (#482: Navia's ATK %, Zibai's DEF % and EM)
+  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em"; value: number; elements: Element[]; max?: number }
+  // A factor on some hits by the number of teammates of those elements, 1 to values.length (#482: Skirk's Death's Crossing)
+  | { kind: "factorByMembers"; values: number[]; elements: Element[]; types: HitType[] }
   | { kind: "resShred"; value: number; elements: (Element | "Physical")[]; labels: string[] } // their own (Eula's Skill, #204)
   | { kind: "factorByReactions"; values: number[]; types: HitType[]; reactions: Reaction[] }
   | { kind: "atkPct"; value: number }
@@ -723,6 +727,10 @@ function computeCarryDamage(
   const critRate = teamBuffs.critRate + gearCrit;
   const dmgCirclet = critCirclet(c, set);
   const own = carryStats(c, kit.goblet);
+  // Teammates of some elements (the carry left out), for kit buffs that count them (#482).
+  const membersOf = (els: readonly Element[]) => team.filter((m) => m.id !== c.id && els.includes(m.element)).length;
+  const byMembers = (stat: "atkPct" | "defPct" | "em") =>
+    kit.buffs.reduce((a, b) => (b.kind === "statByMembers" && b.stat === stat ? a + b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)) : a), 0);
   // Team buffs (#157): ATK (flat, and % of base ATK) and DMG bonus on top of the carry's own stats.
   const s = {
     ...own,
@@ -730,13 +738,14 @@ function computeCarryDamage(
     dmgBonus: own.dmgBonus + teamBuffs.dmgBonus,
     hp: own.hp + teamBuffs.hpPct * (CARRIES[c.id]?.baseHp ?? 0), // HP % of base HP (#186: Soothing Water)
     // Set and weapon DEF% of base DEF (#346, #385); teammates' flat DEF (#470: Gorou's Standing Firm).
-    def: own.def + teamBuffs.def + (teamBuffs.defPct + sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id),
+    def: own.def + teamBuffs.def + (teamBuffs.defPct + byMembers("defPct") + sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id),
   };
   const fsShare = kit.buffs.some((b) => "fightingSpirit" in b && b.fightingSpirit) ? fightingSpirit(c, c, team) / FIGHTING_SPIRIT_LIMIT : 1;
   let atk = s.atk;
   for (const b of kit.buffs) {
     if (b.kind === "atkFromHp") atk += Math.min(b.value * s.hp, b.capOfBase * s.baseAtk);
     if (b.kind === "atkPct") atk += b.value * s.baseAtk;
+    if (b.kind === "statByMembers" && b.stat === "atkPct") atk += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)) * s.baseAtk; // Navia (#482)
     if (b.kind === "atkFromDef") atk += b.value * s.def; // Noelle's Burst
   }
   // Set ATK% (Vermillion Hereafter, Gilded Dreams per same-element member): of base ATK, not on the character screen.
@@ -763,6 +772,7 @@ function computeCarryDamage(
   for (const b of buffs) {
     if (b.kind === "emFromAtk") em += Math.min(b.max, b.value * own.atk); // own ATK: no team buffs (#157)
     if (b.kind === "emBonus") em += b.value; // Nefer at 3 Veil of Falsehood stacks (#148)
+    if (b.kind === "statByMembers" && b.stat === "em") em += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements)); // Zibai (#482)
   }
   const main = reaction ?? mainReactionOf(c);
   // Teammates' Reaction Bonus and flat reaction DMG on the carry's hits of that reaction (#420): their kits' (Columbina's
@@ -899,6 +909,10 @@ function computeCarryDamage(
       if (b.kind === "dmgBonusByTypes" && b.labels.includes(h.label)) bonus += at([0, ...b.values], typesOf(b.elements).length);
       if (b.kind === "dmgBonusByMembers" && !(b.unless ?? []).some((r) => active.includes(r))) bonus += at(b.values, eligible(b.elements).length);
       if (b.kind === "factor" && b.types.includes(h.type)) factor *= b.value;
+      if (b.kind === "factorByMembers" && b.types.includes(h.type)) {
+        const n = Math.min(b.values.length, eligible(b.elements).length);
+        if (n > 0) factor *= b.values[n - 1]; // Skirk's Death's Crossing (#482)
+      }
       if (b.kind === "dmgBonusPerAtk" && priorityEl && b.elements.some((e) => (e === "priority" ? priorityEl : e) === el))
         bonus += Math.min(b.max, (b.value * atk) / b.perAtk);
       if (b.kind === "factorByComposition" && b.labels.includes(h.label) && composition > 0) factor *= b.values[composition - 1];

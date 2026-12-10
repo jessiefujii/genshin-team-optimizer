@@ -1,5 +1,5 @@
 {
-  "median": 192019.6,
+  "median": 195591,
   "carries": {
     "Alhaitham": {
       "team": [
@@ -8,7 +8,7 @@
         "Nahida",
         "Zhongli"
       ],
-      "value": 137337.3
+      "value": 154616.9
     },
     "Aloy": {
       "team": [
@@ -26,7 +26,7 @@
         "Furina",
         "Yelan"
       ],
-      "value": 224336.2
+      "value": 227774.9
     },
     "Arlecchino": {
       "team": [
@@ -35,7 +35,7 @@
         "Yelan",
         "Xilonen"
       ],
-      "value": 240666.3
+      "value": 244338.1
     },
     "Chasca": {
       "team": [
@@ -44,7 +44,7 @@
         "Furina",
         "Citlali"
       ],
-      "value": 238645.1
+      "value": 242256.7
     },
     "Clorinde": {
       "team": [
@@ -53,7 +53,7 @@
         "Xilonen",
         "Kujou Sara"
       ],
-      "value": 171167.8
+      "value": 174208.6
     },
     "Cyno": {
       "team": [
@@ -62,7 +62,7 @@
         "Yelan",
         "Kuki Shinobu"
       ],
-      "value": 129188.2
+      "value": 143411.5
     },
     "Diluc": {
       "team": [
@@ -89,7 +89,7 @@
         "Furina",
         "Xilonen"
       ],
-      "value": 183747.9
+      "value": 186788.7
     },
     "Freminet": {
       "team": [
@@ -98,7 +98,7 @@
         "Escoffier",
         "Shenhe"
       ],
-      "value": 201837.3
+      "value": 205307.3
     },
     "Gaming": {
       "team": [
@@ -116,7 +116,7 @@
         "Escoffier",
         "Shenhe"
       ],
-      "value": 263123
+      "value": 266593
     },
     "Hu Tao": {
       "team": [
@@ -134,7 +134,7 @@
         "Furina",
         "Yelan"
       ],
-      "value": 271535.9
+      "value": 275460
     },
     "Kamisato Ayato": {
       "team": [
@@ -143,7 +143,7 @@
         "Furina",
         "Citlali"
       ],
-      "value": 207253.5
+      "value": 211497.8
     },
     "Kaveh": {
       "team": [
@@ -152,7 +152,7 @@
         "Yelan",
         "Furina"
       ],
-      "value": 88422.3
+      "value": 90404.9
     },
     "Keqing": {
       "team": [
@@ -161,7 +161,7 @@
         "Furina",
         "Xilonen"
       ],
-      "value": 169779.6
+      "value": 172820.4
     },
     "Kinich": {
       "team": [
@@ -170,7 +170,7 @@
         "Furina",
         "Bennett"
       ],
-      "value": 219312.4
+      "value": 222886.2
     },
     "Klee": {
       "team": [
@@ -179,7 +179,7 @@
         "Albedo",
         "Xilonen"
       ],
-      "value": 228865.1
+      "value": 231905.9
     },
     "Lohen": {
       "team": [
@@ -206,7 +206,7 @@
         "Furina",
         "Bennett"
       ],
-      "value": 274284.2
+      "value": 277947.4
     },
     "Mualani": {
       "team": [
@@ -224,7 +224,7 @@
         "Furina",
         "Yelan"
       ],
-      "value": 240761.8
+      "value": 264955
     },
     "Nefer": {
       "team": [
@@ -233,7 +233,7 @@
         "Lauma",
         "Ineffa"
       ],
-      "value": 197566.5
+      "value": 203355.3
     },
     "Neuvillette": {
       "team": [
@@ -242,7 +242,7 @@
         "Furina",
         "Citlali"
       ],
-      "value": 241560.6
+      "value": 245805
     },
     "Ningguang": {
       "team": [
@@ -251,7 +251,7 @@
         "Furina",
         "Xilonen"
       ],
-      "value": 127171.3
+      "value": 130212.1
     },
     "Noelle": {
       "team": [
@@ -260,7 +260,7 @@
         "Furina",
         "Yelan"
       ],
-      "value": 158229.6
+      "value": 161668.2
     },
     "Raiden Shogun": {
       "team": [
@@ -269,16 +269,16 @@
         "Yelan",
         "Xilonen"
       ],
-      "value": 186472.6
+      "value": 189911.3
     },
     "Razor": {
       "team": [
         "Razor",
-        "Layla",
-        "Yelan",
-        "Xingqiu"
+        "Nahida",
+        "Fischl",
+        "Diona"
       ],
-      "value": 88502.6
+      "value": 93209.2
     },
     "Sandrone": {
       "team": [
@@ -293,10 +293,10 @@
       "team": [
         "Sethos",
         "Fischl",
-        "Kirara",
-        "Sucrose"
+        "Nahida",
+        "Zhongli"
       ],
-      "value": 76251.8
+      "value": 91489.9
     },
     "Shikanoin Heizou": {
       "team": [
@@ -314,7 +314,7 @@
         "Escoffier",
         "Yelan"
       ],
-      "value": 257564.3
+      "value": 324665.8
     },
     "Tartaglia": {
       "team": [
@@ -332,7 +332,7 @@
         "Nahida",
         "Zhongli"
       ],
-      "value": 104037.3
+      "value": 121316.9
     },
     "Traveler (Cryo)": {
       "team": [
@@ -350,7 +350,7 @@
         "Furina",
         "Xianyun"
       ],
-      "value": 240341.6
+      "value": 243948.3
     },
     "Varka": {
       "team": [
@@ -377,7 +377,7 @@
         "Bennett",
         "Furina"
       ],
-      "value": 109700.4
+      "value": 112837.2
     },
     "Wriothesley": {
       "team": [
@@ -386,7 +386,7 @@
         "Furina",
         "Yelan"
       ],
-      "value": 283823.1
+      "value": 287747.1
     },
     "Xiao": {
       "team": [
@@ -395,7 +395,7 @@
         "Xianyun",
         "Furina"
       ],
-      "value": 205971.7
+      "value": 209108
     },
     "Yanfei": {
       "team": [
@@ -404,7 +404,7 @@
         "Yelan",
         "Xianyun"
       ],
-      "value": 147035.1
+      "value": 150581.7
     },
     "Yoimiya": {
       "team": [
@@ -413,7 +413,7 @@
         "Furina",
         "Xilonen"
       ],
-      "value": 197831.9
+      "value": 201270.6
     },
     "Yumemizuki Mizuki": {
       "team": [
@@ -431,7 +431,7 @@
         "Xilonen",
         "Columbina"
       ],
-      "value": 225447.3
+      "value": 245759.5
     }
   }
 }

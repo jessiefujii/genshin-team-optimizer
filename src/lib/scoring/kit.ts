@@ -37,6 +37,7 @@ export interface KitBuff {
   elementalOnly?: boolean; // only on hits that deal Elemental DMG, not Physical (#481: Candace's Normal Attack bonuses)
   constellation?: number; // only from that constellation of the buffer's on (#106: Faruzan's C6 CRIT DMG)
   ascendantGleam?: boolean; // only at Ascendant Gleam, two Moonsign members (#450: Aino's C6 further +20%)
+  nascentOnly?: boolean; // only below Ascendant Gleam (#482: Lauma's Nascent Gleam Bloom CRIT)
   carryElement?: boolean; // a RES shred of the carry's element only (#450: Nicole's C2 Guidance of Theosis)
   ownHits?: boolean; // also on the member's own hits when they carry: their damage model doesn't read it (#450: Zibai's C2)
   weapons?: string[]; // only carries with these weapon types (#358: Chongyun's ATK SPD for Sword, Claymore, Polearm)
@@ -1268,12 +1269,14 @@ export function reactionBonusesFor(
 export function reactionCritFor(r: Reaction, carry: ScoringCharacter, team: readonly ScoringCharacter[]): { rate: number; dmg: number } {
   let rate = 0;
   let dmg = 0;
+  const ascendant = team.filter((m) => m.families?.includes("moonsign")).length >= 2;
   for (const m of team) {
     const entry = KIT[m.id];
     if (!entry || entry.missing) continue;
     for (const b of buffsAt(entry, m)) {
       if ((b.kind !== "critRate" && b.kind !== "critDmg") || !b.reactions?.includes(r)) continue;
       if (b.whileOnField && m !== carry) continue;
+      if (b.nascentOnly && ascendant) continue; // Lauma's Nascent Gleam CRIT (#482)
       if (b.kind === "critRate") rate += b.value * (b.uptime ?? 1);
       else dmg += b.value * (b.uptime ?? 1);
     }

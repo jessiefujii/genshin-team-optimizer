@@ -765,6 +765,13 @@ interface SubDpsSource {
   alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
   perRotation?: boolean; // cast once per rotation: the cd is at least the carry's rotation (Yae's totems before her quest, #304)
   dmgBonusPerStat?: Partial<Record<ScaleStat, number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172)
+  dmgBonusMax?: number; // the cap on dmgBonusPerStat's sum (#482: Furina's Salon Members, 28%)
+  statOver?: Partial<Record<ScaleStat, number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
+  // CRIT Rate per point of a stat past `over`, capped (#482: Nahida's Tri-Karma, 0.03% per EM beyond 200, up to 24%)
+  critRatePer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
+  // A Burst field's bonus by teammates of some elements, 1 or 2+ (#482: Nahida's Shrine of Maya): DMG Bonus by `elements`,
+  // seconds off `every` by `intervalElements`; while her Burst is funded.
+  shrine?: { talent: string; elements: Element[]; dmgBonus: number[]; intervalElements: Element[]; intervalDecrease: number[] };
   // More DMG on the first `stacks` hits per use, by a share of a stat, capped (Durin's Primordial Fusion, #195).
   boost?: { stacks: number; perPoint: number; stat: ScaleStat; max: number };
   icd?: "none" | { reset: number; every: number | "first" }; // elemental application ICD (#190); default standard
@@ -1554,14 +1561,26 @@ function subDpsLines(
       const weaponBonus = talent ? weaponDmgBonus(weapon, talent) : 0;
       const setBonus = setDmgBonus(set, talent ?? "normal", m.element, er);
       // Direct Lunar hits crit too (wiki, Damage § Direct; #156), so expected crit applies to both.
-      const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate"), 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
+      const cp = s.critRatePer;
+      const ownCrit = cp ? Math.min(cp.max, cp.perPoint * Math.max(0, stat[cp.stat] - cp.over)) : 0; // Nahida's passive 2 (#482)
+      const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit, 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
       // Teammates' RES and DEF shred on this hit (#204), as on the carry's: Lunar hits take RES only.
       const res = 1 + resShredGain(team.resShred);
       const def = 1 + defShredGain(Math.min(0.9, team.defShred));
       // Direct Lunar hits use the Lunar formula: no DMG Bonus term, EM bonus instead (damage.ts, #135/#151), with
       // their own Moonsign Benediction Base DMG bonus (PR #155).
       // A conditional factor on the source's own DMG (#98: Venti's Stormeye under Secret Rite).
-      const factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
+      let factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
+      // Nahida's Shrine of Maya (#482): Pyro teammates raise the DMG, Electro ones shorten the interval, while her
+      // Burst is up: the rotations her Energy funds.
+      let shrineBonus = 0;
+      if (s.shrine && s.every) {
+        const count = (els: Element[]) => ctx.members.filter((x) => x.id !== m.id && els.includes(x.element)).length;
+        const at = (v: number[], n: number) => (n > 0 ? v[Math.min(n, v.length) - 1] : 0);
+        shrineBonus = at(s.shrine.dmgBonus, count(s.shrine.elements)) * burstPart;
+        const cut = at(s.shrine.intervalDecrease, count(s.shrine.intervalElements));
+        if (cut > 0) factor *= 1 + (s.every / (s.every - cut) - 1) * burstPart;
+      }
       const rate = hitsPerSecond(s, carry, ctx, m) * (s.talent === "burst" || s.burstFunded ? burstPart : 1) * factor;
       if (s.lunar) {
         const kit = teamReaction(s.lunar);
@@ -1577,7 +1596,10 @@ function subDpsLines(
         // Additive Base DMG Bonus from teammates (Shenhe's quills): per hit, before DMG Bonus and crit, as on the carry.
         const base = perHit + team.flat;
         // DMG Bonus per point of a stat on this hit (Dendro Traveler's 0.15% per EM, #172).
-        const perStat = Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * stat[k as ScaleStat], 0);
+        const perStat = Math.min(
+          s.dmgBonusMax ?? Infinity,
+          Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * Math.max(0, stat[k as ScaleStat] - (s.statOver?.[k as ScaleStat] ?? 0)), 0),
+        );
         // A reacting hit (#153): the extra damage of the best reaction, on the hits that react.
         let extra = 0;
         let best: Reaction | null = null;
@@ -1597,7 +1619,7 @@ function subDpsLines(
         const b = s.boost;
         const hitsPerUse = (s.hits ?? 1) * (s.every !== undefined ? Math.min(s.duration!, s.cd) / s.every : 1);
         const boost = b ? 1 + Math.min(1, b.stacks / hitsPerUse) * Math.min(b.max, b.perPoint * stat[b.stat]) : 1;
-        dps += (base + extra) * rate * (1 + dmgBonus + team.dmgBonus + perStat + weaponBonus + setBonus) * crit * res * def * boost;
+        dps += (base + extra) * rate * (1 + dmgBonus + team.dmgBonus + perStat + shrineBonus + weaponBonus + setBonus) * crit * res * def * boost;
       }
     }
     dps += lunarDps;

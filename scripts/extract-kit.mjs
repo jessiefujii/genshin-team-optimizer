@@ -373,6 +373,19 @@ const SPEC = {
         duration: "Frostgrove Sanctuary Duration",
         cd: "CD",
       },
+      // Passive 1 at Nascent Gleam (#482): for 20s after her Skill (12s CD: always up), "Bloom, Hyperbloom, and Burgeon DMG
+      // dealt by all nearby party members can score CRIT Hits, with CRIT Rate fixed at 15%, and CRIT DMG fixed at 100%".
+      // At Ascendant Gleam her Lunar-Bloom CRIT replaces it ("cannot stack").
+      {
+        from: "passive1",
+        values: [
+          { kind: "critRate", re: /CRIT Rate fixed at (\d+)%/, unit: "Bloom/Hyperbloom/Burgeon CRIT Rate (Nascent Gleam)", percent: true, reactions: ["bloom", "hyperbloom", "burgeon"], nascentOnly: true },
+          { kind: "critDmg", re: /CRIT DMG fixed at (\d+)%/, unit: "Bloom/Hyperbloom/Burgeon CRIT DMG (Nascent Gleam)", percent: true, reactions: ["bloom", "hyperbloom", "burgeon"], nascentOnly: true },
+        ],
+        table: "skill",
+        duration: /For the next (\d+)s after Lauma uses/,
+        cd: { talent: "skill", label: "CD" },
+      },
     ],
   },
   Mika: { talent: "skill", values: [{ kind: "atkSpd", label: "ATK SPD Bonus", unit: "ATK SPD %", appliesTo: ["normal"] }], duration: "Soulwind Duration", cd: "CD" },
@@ -846,6 +859,7 @@ const limits = (v) => ({
   ...(v.weapons ? { weapons: v.weapons } : {}),
   ...(v.perBurstCost ? { perBurstCost: true } : {}),
   ...(v.ascendantGleam ? { ascendantGleam: true } : {}),
+  ...(v.nascentOnly ? { nascentOnly: true } : {}), // only below Ascendant Gleam (Lauma's passive 1, #482)
   ...(v.carryElement ? { carryElement: true } : {}), // only the carry's element (Nicole's C2 Guidance shred, #450)
   ...(v.ownHits ? { ownHits: true } : {}), // also on their own hits when they carry (Zibai's C2, #450) // only at Ascendant Gleam (Aino's C6, #450)
   ...(v.stacks ? { stacks: v.stacks } : {}), // a text value's uses per cd, one per hit (Layla's C4 Dawn Star, #450)
@@ -1569,10 +1583,12 @@ function readStellar(id, spec) {
 //       to each of a "×N" row's instances (Lan Yan's Burst, #252)
 //   dmgBonusPer: a passive that raises this hit's DMG per point of a stat, read from its text, e.g. Dendro
 //       Traveler's 0.15% per EM: { from: "passive2", re: /Razorgrass Blade by ([\d.]+)%/, stat: "em" }; written as
-//       `dmgBonusPerStat: { em: 0.0015 }` (DMG Bonus added per point) (#172)
+//       `dmgBonusPerStat: { em: 0.0015 }` (DMG Bonus added per point) (#172); `per`: the text's bonus is per that many
+//       points, `max`: a pattern for its cap, written as `dmgBonusMax` (Furina's Salon Members, #482)
 //   boost: a passive that raises the DMG of a limited number of this source's hits per use by a share of a stat, capped
 //       (Durin's Primordial Fusion, #195): { from, stacks, re, per, stat, max }, regexes into its text; written as
 //       `boost: { stacks, perPoint, stat, max }`
+const LAUMA_P2 = { from: "passive2", re: /Elemental Skill is increased by ([\d.]+)%/, stat: "em", max: /maximum increase obtainable this way is (\d+)%/ };
 const YAE_ENHANCED = { from: "passive4", re: /This effect can trigger once every ([\d.]+)s/ };
 const QIQI_CD = { from: "passive4", re: /Herald of Frost is reduced to (\d+)s/ };
 // Odette's Radiance (#98): after Coda at Dawn's Tolling her Dance Double's moves also deal Stellar-Conduct or Stellar
@@ -2018,6 +2034,9 @@ const SUBDPS = {
       // Only members above 50% HP count, and the Salon drains them to 50%: without another healer they stay there
       // after the first rotation, so the bonus needs a healer (#130), like her Fanfare ceiling.
       timesNeedsHealer: true,
+      // Passive 2 (#482): "Every 1,000 points of Furina's Max HP can [...] increase Salon Members' DMG dealt by 0.7%, up
+      // to a maximum of 28%."
+      dmgBonusPer: [{ from: "passive2", re: /increase Salon Members' DMG dealt by ([\d.]+)%/, stat: "hp", per: 1000, max: /Salon Members' DMG dealt by [\d.]+%, up to a maximum of (\d+)%/ }],
     })),
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
   ],
@@ -2053,9 +2072,11 @@ const SUBDPS = {
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "DMG dealt by her Elemental Skill is increased by 0.04%. The maximum increase obtainable this way is
+  // 32%", per point of EM: on her Skill's regular hits (direct Lunar hits take no DMG Bonus).
   Lauma: [
-    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD" },
-    { talent: "skill", label: "Frostgrove Sanctuary Attack DMG", every: "rate", duration: "Frostgrove Sanctuary Duration", cd: "CD" },
+    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD", dmgBonusPer: [LAUMA_P2] },
+    { talent: "skill", label: "Frostgrove Sanctuary Attack DMG", every: "rate", duration: "Frostgrove Sanctuary Duration", cd: "CD", dmgBonusPer: [LAUMA_P2] },
     // Her Hold (#430): "Lauma consumes all Verdant Dew and intones a Hymn of Eternal Rest, dealing one regular instance of
     // AoE Dendro DMG and another instance of AoE Dendro DMG that is considered Lunar-Bloom DMG" (wiki Lauma, fetched
     // 2026-10-31), the second at "2-Hit Hold DMG" of EM per Verdant Dew, "a maximum of 3 Verdant Dew" a cast. The party
@@ -2096,7 +2117,21 @@ const SUBDPS = {
   ],
   Nahida: [
     { talent: "skill", label: "Hold DMG", hits: 1, cd: "Seed of Skandha Duration" },
-    { talent: "skill", label: "Tri-Karma Purification DMG", every: "Tri-Karma Purification Trigger Interval", duration: "Seed of Skandha Duration", cd: "Hold CD", needsReaction: /(After you trigger Elemental Reactions on opponents)/ },
+    {
+      talent: "skill",
+      label: "Tri-Karma Purification DMG",
+      every: "Tri-Karma Purification Trigger Interval",
+      duration: "Seed of Skandha Duration",
+      cd: "Hold CD",
+      needsReaction: /(After you trigger Elemental Reactions on opponents)/,
+      // Passive 2 (#482): "Each point of Nahida's Elemental Mastery beyond 200 will grant 0.1% Bonus DMG and 0.03% CRIT
+      // Rate to Tri-Karma Purification [...] A maximum of 80% Bonus DMG and 24% CRIT Rate".
+      dmgBonusPer: [{ from: "passive2", re: /beyond 200 will grant ([\d.]+)% Bonus DMG/, stat: "em", over: 200, max: /maximum of (\d+)% Bonus DMG/ }],
+      critRatePer: { from: "passive2", re: /Bonus DMG and ([\d.]+)% CRIT Rate/, stat: "em", over: 200, max: /Bonus DMG and (\d+)% CRIT Rate can be granted/ },
+      // Her Burst's Shrine of Maya (#482), by Pyro and Electro teammates (1 or 2+): more Tri-Karma DMG, a shorter interval.
+      // Its 15s field outlasts its 13.5s CD, so it is up whenever her Burst is (the rotations her Energy funds).
+      shrine: { talent: "burst", elements: ["Pyro"], labels: ["Pyro: DMG Bonus|1 Character", "Pyro: DMG Bonus|2 Characters"], intervalElements: ["Electro"], intervalLabels: ["Electro: Trigger Interval Decrease|1 Character", "Electro: Trigger Interval Decrease|2 Characters"] },
+    },
   ],
   Nilou: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
@@ -2350,7 +2385,37 @@ function readSubDps(id, specs) {
     // ofText: a share of the row from a text (Yelan's C6 barbs at 156% of a Breakthrough Barb's, #106).
     if (s.ofText) for (const k of Object.keys(scaling)) scaling[k] = round(scaling[k] * passiveValue(s.ofText));
     for (const p of s.addScaling ?? []) scaling[p.stat] = round((scaling[p.stat] ?? 0) + passiveValue(p) * (p.times ?? 1));
-    const dmgBonusPerStat = s.dmgBonusPer ? Object.fromEntries(s.dmgBonusPer.map((p) => [p.stat, round(passiveValue(p))])) : undefined;
+    // `per`: the text's bonus is per that many points (Furina's 0.7% per 1,000 Max HP); `max`: its cap, from the text (#482).
+    const dmgBonusPerStat = s.dmgBonusPer ? Object.fromEntries(s.dmgBonusPer.map((p) => [p.stat, round(passiveValue(p) / (p.per ?? 1))])) : undefined;
+    const caps = (s.dmgBonusPer ?? []).filter((p) => p.max).map((p) => passiveValue({ from: p.from, re: p.max }));
+    const dmgBonusMax = caps.length ? Math.min(...caps) : undefined;
+    const overs = Object.fromEntries((s.dmgBonusPer ?? []).filter((p) => p.over).map((p) => [p.stat, p.over])); // "beyond 200" (Nahida)
+    // critRatePer (#482): CRIT Rate per point of a stat past `over`, capped (Nahida's 0.03% per EM beyond 200, up to 24%).
+    const critRatePer = s.critRatePer && {
+      stat: s.critRatePer.stat,
+      perPoint: round(passiveValue(s.critRatePer) / (s.critRatePer.per ?? 1)),
+      over: s.critRatePer.over ?? 0,
+      max: passiveValue({ from: s.critRatePer.from, re: s.critRatePer.max }),
+    };
+    // shrine (#482): a Burst field's bonus by teammates of some elements, 1 or 2+: DMG Bonus, and seconds off `every`.
+    const shrine = s.shrine && (() => {
+      const at = talents[COMBAT[s.shrine.talent]].attributes;
+      // The whole label, "Pyro: DMG Bonus|1 Character": tableValue keys on the part before "|", the same for both rows.
+      const row = (label) => {
+        const entry = at.labels.find((l) => l.replace(/\s*\{.*$/, "") === label);
+        const key = entry?.match(/\{(param\d+)/)?.[1];
+        const v = key && level(at.parameters, key);
+        if (v === undefined || v === null) throw new Error(`${id}: no level ${TALENT_LEVEL} value for "${label}"`);
+        return round(v);
+      };
+      return {
+        talent: s.shrine.talent,
+        elements: s.shrine.elements,
+        dmgBonus: s.shrine.labels.map(row),
+        intervalElements: s.shrine.intervalElements,
+        intervalDecrease: s.shrine.intervalLabels.map(row),
+      };
+    })();
     const boost = s.boost && {
       stacks: passiveValue({ from: s.boost.from, re: s.boost.stacks }) * 100,
       perPoint: round(passiveValue(s.boost) / s.boost.per),
@@ -2362,6 +2427,10 @@ function readSubDps(id, specs) {
       label: s.name ?? s.label,
       scaling,
       ...(dmgBonusPerStat ? { dmgBonusPerStat } : {}),
+      ...(dmgBonusMax !== undefined ? { dmgBonusMax } : {}),
+      ...(Object.keys(overs).length ? { statOver: overs } : {}),
+      ...(critRatePer ? { critRatePer } : {}),
+      ...(shrine ? { shrine } : {}),
       ...(boost ? { boost } : {}),
       ...(s.hits !== undefined ? { hits: value(s.hits, "hits") } : {}),
       ...(every !== undefined ? { every, duration: value(s.duration, "duration") } : {}),
@@ -2438,6 +2507,9 @@ function readSubDps(id, specs) {
 const N = "normal", CH = "charged", PL = "plunge", SK = "skill", BU = "burst";
 // Navia's hits in "Q 2[E N3D N2]" (#203): 2 Gunbrella shots, 1 Surging Blade, the 2 Normal Attack strings, her Burst
 // and its Cannon Fire Support (every 0.75s for 12s, wiki). Her combos differ only in the Shardshots' buffs.
+// Passive 2 (#482): "For each Pyro/Electro/Cryo/Hydro party member, Navia gains 20% increased ATK. This effect can stack
+// up to 2 times." Her kit said the scorer did it, but nothing did.
+const NAVIA_P2 = { kind: "statByMembers", from: "passive2", re: /Navia gains (\d+)% increased ATK/, stat: "atkPct", elements: ["Pyro", "Electro", "Cryo", "Hydro"], max: /stack up to (\d+) times/ };
 const naviaHits = [
   { table: "skill", label: "Rosula Shardshot Base DMG", count: 2, type: SK },
   { table: "skill", label: "Surging Blade DMG", count: 1, type: SK },
@@ -2914,6 +2986,10 @@ const CARRIES = {
     ],
     buffs: [
       { kind: "lunarBaseBonus", from: "passive3", re: /every 100 DEF that Zibai has increasing Lunar-Crystallize's Base DMG by ([\d.]+)%/, per: 100, stat: "def", max: /maximum of (\d+)%/ },
+      // Passive 2 (#482): "Other Geo party members increase Zibai's DEF by 15% each. Hydro party members increase her
+      // Elemental Mastery by 60 each."
+      { kind: "statByMembers", from: "passive2", re: /increase Zibai's DEF by (\d+)% each/, stat: "defPct", elements: ["Geo"] },
+      { kind: "statByMembers", from: "passive2", re: /increase her Elemental Mastery by (\d+) each/, stat: "em", elements: ["Hydro"] },
     ],
   },
   Skirk: {
@@ -2921,7 +2997,14 @@ const CARRIES = {
     hits: [
       ...["1-Hit DMG", "2-Hit DMG", "3-Hit DMG", "4-Hit DMG", "5-Hit DMG"].map((label) => ({ table: "skill", label, count: 3, type: N })),
     ],
-    buffs: [{ kind: "dmgBonus", table: "burst", label: "0/1/2/3 Void Rift Absorption DMG Bonus", pick: 0, types: [N], hitsCap: /canceled when it has triggered (\d+) times/ }],
+    buffs: [
+      { kind: "dmgBonus", table: "burst", label: "0/1/2/3 Void Rift Absorption DMG Bonus", pick: 0, types: [N], hitsCap: /canceled when it has triggered (\d+) times/ },
+      // Passive 2, Death's Crossing (#482): a stack for each Hydro teammate whose Hydro attacks hit and each other Cryo
+      // teammate whose Cryo attacks hit, up to 3; "Each "Death's Crossing" stack increases the Normal Attack DMG dealt by
+      // Skirk in Seven-Phase Flash mode to 110%/120%/170% of its original DMG" (her Havoc: Ruin part: her combo's Burst
+      // isn't in her hits). Estimate: every Hydro or Cryo teammate attacks in her rotation.
+      { kind: "factorByMembers", from: "passive2", re: /Seven-Phase Flash\*?\*? mode to (\d+)%\/(\d+)%\/(\d+)% of its original DMG/, elements: ["Hydro", "Cryo"], types: [N] },
+    ],
   },
   Nefer: {
     // E, Phantasm Performance x3, E, Phantasm Performance x3, Q: KeqingMains quick guide (fetched 2026-10-12), "E 3[CD]
@@ -3388,12 +3471,13 @@ const CARRIES = {
     // default recommended combo"). Cannon Fire Support every 0.75s (wiki) for 12s: 16. Surging Blade: one per
     // rotation, its 7s interval is longer than the time between her two Skills. Passive 1: +40% Normal Attack DMG
     // for 4s after each Skill (Geo infusion). Without Crystallize she has no Crystal Shrapnel: 5 Rosula Shardshots,
-    // 120% (wiki table, 5 hits). Passive 2's ATK per Pyro/Electro/Cryo/Hydro member is left to the scorer.
+    // 120% (wiki table, 5 hits). Passive 2's ATK per Pyro/Electro/Cryo/Hydro member: NAVIA_P2 (#482).
     combo: "Q 2[E N3D N2]",
     hits: naviaHits,
     buffs: [
       { kind: "dmgBonus", from: "passive1", re: /will be increased by (\d+)%/, types: [N] },
       { kind: "baseDmgMultiplier", value: 0.2, labels: ["Rosula Shardshot Base DMG"] },
+      NAVIA_P2,
     ],
     combos: [
       {
@@ -3407,6 +3491,7 @@ const CARRIES = {
           { kind: "dmgBonus", from: "passive1", re: /will be increased by (\d+)%/, types: [N] },
           { kind: "baseDmgMultiplier", value: 1, labels: ["Rosula Shardshot Base DMG"] },
           { kind: "dmgBonus", value: 0.45, types: [SK], note: "combat2: 15% per Crystal Shrapnel past 3, at 6" },
+          NAVIA_P2,
         ],
       },
     ],
@@ -4223,6 +4308,19 @@ function readCarry(id, spec) {
         // A factor on some hits by the party's elements (Varka's passive 1, #233): `values[0]` with 2 Anemo members or 2
         // of one PHEC element, `values[1]` with both.
         return { kind: b.kind, values: [num(b.from, b.one) / 100, num(b.from, b.both) / 100], labels: b.labels };
+      }
+      case "statByMembers": {
+        // A stat per teammate of `elements` (#482: Navia's ATK % per Pyro/Electro/Cryo/Hydro member, up to 2; Zibai's DEF %
+        // per other Geo member and EM per Hydro member): `max`, a pattern for the most members counted.
+        const v = num(b.from, b.re);
+        return { kind: b.kind, stat: b.stat, value: round(b.stat === "em" ? v : v / 100), elements: b.elements, ...(b.max ? { max: num(b.from, b.max) } : {}) };
+      }
+      case "factorByMembers": {
+        // A factor on some hits by the number of teammates of `elements` (#482: Skirk's Death's Crossing, 1-3 Hydro/Cryo
+        // members: 110%/120%/170% of the original DMG).
+        const m = text(b.from).match(b.re);
+        if (!m) throw new Error(`${id}: pattern ${b.re} not found in ${b.from}`);
+        return { kind: b.kind, values: m.slice(1).map((n) => Number(n) / 100), elements: b.elements, types: b.types };
       }
       case "dmgBonusByMembers": {
         // A DMG bonus that grows per teammate of `elements` (Lyney's passive 2, #230): base, +per each, capped; index =
