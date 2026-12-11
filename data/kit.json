@@ -8798,6 +8798,7 @@
           "scaling": {
             "atk": 1.3464
           },
+          "ownBonus": 0.25,
           "hits": 1,
           "cd": 10
         },
@@ -8807,6 +8808,7 @@
           "scaling": {
             "atk": 1.650088
           },
+          "ownBonus": 0.25,
           "hits": 6,
           "cd": 20,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Holistic_Revivification, fetched 2026-10-16 (Gameplay Notes): \"Throughout the whole duration of the Pulsing Clarity state, a total of 6 shields will be created\"; one Spiritvein strike per shield (estimate)."
@@ -8935,7 +8937,8 @@
           "talent": "skill",
           "label": "Skill DMG",
           "scaling": {
-            "atk": 1.8224
+            "atk": 1.8224,
+            "def": 1.56
           },
           "hits": 1,
           "cd": 10
@@ -8944,7 +8947,7 @@
           "talent": "burst",
           "label": "Skill DMG",
           "scaling": {
-            "def": 1.669672
+            "def": 1.825672
           },
           "hits": 1,
           "cd": 20
@@ -8953,7 +8956,7 @@
           "talent": "burst",
           "label": "Crystal Collapse DMG",
           "scaling": {
-            "def": 1.0421
+            "def": 1.1981
           },
           "every": 1.5,
           "duration": 9,
@@ -11503,6 +11506,7 @@
           "scaling": {
             "atk": 0.7752
           },
+          "ownBonus": 0.15,
           "hits": 5,
           "cd": 18,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Magic_Trick:_Astonishing_Shift, fetched 2026-10-11 (talent page): \"Bogglecat Box deals Anemo DMG to nearby opponents every 1 second and fires a Vivid Shot every 2.3 seconds for a total of 11 instances of Anemo DMG and 5 Vivid Shots.\" Vivid Shots need the Box to absorb Hydro, Pyro, Cryo or Electro."
@@ -11981,6 +11985,7 @@
           "scaling": {
             "hp": 0.03876
           },
+          "ownBonus": 0.08,
           "hits": 5,
           "cd": 18,
           "icd": {
@@ -11994,6 +11999,7 @@
           "scaling": {
             "hp": 0.200104
           },
+          "ownBonus": 0.08,
           "every": 0.4,
           "duration": 2.5,
           "cd": 18,
@@ -13505,6 +13511,14 @@
             "burst"
           ],
           "note": "passive 1: 5% + 5% per 3s up to 25% over the 15s Burst, about 15% on average"
+        },
+        {
+          "kind": "dmgBonus",
+          "value": 0.075,
+          "types": [
+            "skill"
+          ],
+          "note": "passive 2: +15% on his second Skill"
         }
       ],
       "combos": [

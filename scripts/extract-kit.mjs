@@ -1627,6 +1627,9 @@ function readStellar(id, spec) {
 // increasing DMG dealt by 15%. The maximum DMG bonus that can be gained this way is 36%": while the team Burns (estimate:
 // up throughout, as Burning's own damage is taken).
 const EMILIE_P2 = { from: "passive2", re: /every 1,000 ATK increasing DMG dealt by (\d+)%/, stat: "atk", per: 1000, max: /maximum DMG bonus that can be gained this way is (\d+)%/, whenReaction: "burning" };
+const BAIZHU_P1 = { from: "passive1", re: /equal to or more than 50%, Baizhu gains (\d+)% Dendro DMG Bonus/ };
+const SIGEWINNE_P1 = { from: "passive1", re: /Sigewinne gains an? (\d+)% Hydro DMG Bonus/ };
+const GOROU_JUUGA = { from: "passive2", re: /Skill DMG and Crystal Collapse DMG increased by ([\d.]+)% of DEF/, stat: "def" };
 const ALYOSHA_P2 = { from: "passive2", re: /by ([\d.]+)% for every 1% of his Energy Recharge/, stat: "er", per: 0.01, max: /Up to a (\d+)% increase/ };
 // Mona's passive 2 (#482): "Increases Mona's Hydro DMG Bonus by a degree equivalent to 20% of her Energy Recharge rate";
 // on her character screen, so only for a member without a build (`panel`).
@@ -1739,9 +1742,11 @@ const SUBDPS = {
   ],
   // Batch 3. Left out for want of a count: Chevreuse's Secondary Explosive Shells, Yaoyao's Burst radishes (they depend
   // on how many Yuegui are out), Layla's Shooting Stars.
+  // Passive 1 (#482): "When their HP is equal to or more than 50%, Baizhu gains 25% Dendro DMG Bonus" (the active
+  // character's HP). Estimate: above 50% throughout, as he heals them.
   Baizhu: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Spiritvein DMG", hits: "rate", cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", ownBonus: BAIZHU_P1 },
+    { talent: "burst", label: "Spiritvein DMG", hits: "rate", cd: "CD", ownBonus: BAIZHU_P1 },
   ],
   // Her Overcharged Ball (#482): "Chevreuse gains 1 Overcharged Ball every time a nearby character in the party triggers an
   // Overloaded reaction, and can have up to 1": in Overloaded teams her Hold fires it each Skill, in place of Press (KQM
@@ -1768,10 +1773,12 @@ const SUBDPS = {
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Continuous Field DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "Inuzaka All-Round Defense: Skill DMG increased by 156% of DEF · Juuga: Forward Unto Victory:
+  // Skill DMG and Crystal Collapse DMG increased by 15.6% of DEF".
   Gorou: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Crystal Collapse DMG", every: /Generates 1 Crystal Collapse every ([\d.]+)s/, duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", addScaling: [{ from: "passive2", re: /Inuzaka All-Round Defense: Skill DMG increased by ([\d.]+)% of DEF/, stat: "def" }] },
+    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD", addScaling: [GOROU_JUUGA] },
+    { talent: "burst", label: "Crystal Collapse DMG", every: /Generates 1 Crystal Collapse every ([\d.]+)s/, duration: "Duration", cd: "CD", addScaling: [GOROU_JUUGA] },
   ],
   Mona: [
     { talent: "skill", label: "DoT", hits: "rate", cd: "CD", dmgBonusPer: [MONA_P2] },
@@ -2176,10 +2183,13 @@ const SUBDPS = {
     { talent: "skill", label: "Stack 3 Conductive Hold DMG", hits: 1, cd: "Holding CD" },
     { talent: "burst", label: "Discharge DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "After the Bogglecat Box [...] performs Elemental Conversion, Lynette's Elemental Burst will deal
+  // 15% more DMG": on the Vivid Shots, which only fire after it. Left out: the Box's own hits after its conversion (when
+  // it converts isn't modeled).
   Lynette: [
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Bogglecat Box DMG", hits: "rate", cd: "CD" },
-    { talent: "burst", label: "Vivid Shot DMG", hits: "rate", cd: "CD" }, // once it absorbs Hydro/Pyro/Cryo/Electro
+    { talent: "burst", label: "Vivid Shot DMG", hits: "rate", cd: "CD", ownBonus: { from: "passive2", re: /Elemental Burst will deal (\d+)% more DMG/ } }, // once it absorbs Hydro/Pyro/Cryo/Electro
   ],
   Nahida: [
     { talent: "skill", label: "Hold DMG", hits: 1, cd: "Seed of Skandha Duration" },
@@ -2230,9 +2240,11 @@ const SUBDPS = {
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Ice Lance DoT", hits: "rate", cd: "CD" },
   ],
+  // Passive 1 (#482): "Semi-Strict Bedrest" for 18s after her Skill, "Sigewinne gains an 8% Hydro DMG Bonus". Estimate:
+  // her Burst lands within those 18s (Skill then Burst). Left out: Convalescence's flat DMG on off-field teammates' Skills.
   Sigewinne: [
-    { talent: "skill", label: "Bolstering Bubblebalm DMG", hits: /After bouncing (\d+) times/, cd: "CD" },
-    { talent: "burst", label: "Skill DMG", every: "rate", duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Bolstering Bubblebalm DMG", hits: /After bouncing (\d+) times/, cd: "CD", ownBonus: SIGEWINNE_P1 },
+    { talent: "burst", label: "Skill DMG", every: "rate", duration: "Duration", cd: "CD", ownBonus: SIGEWINNE_P1 },
   ],
   // Passive 2 Verdant Luxury (#172): "Every point of Elemental Mastery ... increases the DMG dealt by Razorgrass Blade
   // by 0.15% and the DMG dealt by Surgent Manifestation by 0.1%" (Skill and Burst).
@@ -2734,6 +2746,9 @@ const CARRIES = {
     buffs: [
       { kind: "dmgBonus", table: "burst", label: "Normal/Charged/Plunging Attack DMG Bonus", types: [N, CH, PL] },
       { kind: "dmgBonus", value: 0.15, types: [N, CH, PL, SK, BU], note: "passive 1: 5% + 5% per 3s up to 25% over the 15s Burst, about 15% on average" },
+      // Passive 2 (#482): "Using Lemniscatic Wind Cycling increases the DMG of subsequent uses of Lemniscatic Wind
+      // Cycling by 15%": in E E, the second Skill has 1 stack, so half his Skill hits.
+      { kind: "dmgBonus", from: "passive2", re: /Lemniscatic Wind Cycling by (\d+)%/, share: 0.5, types: [SK], note: "passive 2: +15% on his second Skill" },
     ],
     combos: [
       {
