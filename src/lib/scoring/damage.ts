@@ -32,6 +32,7 @@ interface CarryHit {
   addOn?: boolean; // more DMG on hits counted elsewhere (Cyno's passive 2): no Catalyze or teammates' flat DMG of its own
   collision?: boolean; // a plunge's collision hit: no teammates' flat DMG (Xianyun's is for the shockwave)
   nightsoulBursts?: string; // count: the party's Nightsoul Bursts per rotation, at most the hits with this label (#288)
+  nightsoulMax?: number; // stacks each of those hits can take (#482: Mualani's Wavechaser's Exploits, 3 on her Burst)
   when?: When; // the hit only lands with these
   perCrit?: boolean; // lands only when another hit crits (Yanfei's passive 2, #225): count x the carry's CRIT Rate
 }
@@ -54,6 +55,10 @@ type CarryBuff =
   | { kind: "critRate"; value: number; labels: string[] }
   | { kind: "dmgBonusByTypes"; values: number[]; elements: Element[]; labels: string[] } // by teammates' types (#233)
   | { kind: "dmgBonusByMembers"; values: number[]; elements: Element[]; unless?: Reaction[] } // by teammates of those elements (#230)
+  // A stat per teammate of those elements, up to `max` of them (#482: Navia's ATK %, Zibai's DEF % and EM)
+  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em" | "critRate"; value: number; elements: Element[]; max?: number; self?: boolean } // self: the carry counts too (Vesna)
+  // A factor on some hits by the number of teammates of those elements, 1 to values.length (#482: Skirk's Death's Crossing)
+  | { kind: "factorByMembers"; values: number[]; elements: Element[]; types: HitType[] }
   | { kind: "resShred"; value: number; elements: (Element | "Physical")[]; labels: string[] } // their own (Eula's Skill, #204)
   | { kind: "factorByReactions"; values: number[]; types: HitType[]; reactions: Reaction[] }
   | { kind: "atkPct"; value: number }
@@ -601,12 +606,14 @@ export function carryHitRates(c: ScoringCharacter, active: readonly Reaction[], 
   const seconds = rotationFor(kit, c, active, team);
   let hits = 0;
   let reacting = 0;
+  let elementalReacting = 0; // without Physical hits, which can't react (#482: Fischl's Thundering Retribution)
   for (const h of kit.hits) {
     const n = h.count * (h.instances ?? 1);
     hits += n;
     reacting += h.count * reactingShare(h) * (h.instances ?? 1);
+    if (h.element !== "Physical") elementalReacting += h.count * reactingShare(h) * (h.instances ?? 1);
   }
-  return { hitsPerSecond: hits / seconds, reactingPerSecond: reacting / seconds, reaction: reaction ?? mainReactionOf(c) };
+  return { hitsPerSecond: hits / seconds, reactingPerSecond: reacting / seconds, elementalReactingPerSecond: elementalReacting / seconds, reaction: reaction ?? mainReactionOf(c) };
 }
 
 // The carry's hits a second that can Shatter a Frozen target, not counting Geo DMG, which always can (score.ts). Wiki
@@ -642,19 +649,29 @@ export function bluntHitsPerSecond(c: ScoringCharacter, active: readonly Reactio
 // Physical hits, and their own infusion's, "almost always" overridden (wiki Elemental Infusion, fetched 2026-11-03:
 // Ayaka's and Keqing's). A carry's own moveset is a Conversion, which "cannot be overridden". Only the damage element
 // changes: which hits react stays as it was (estimate, #449).
+// A teammate's Burst infusion (#481: Candace's Hydro, kit.json characters `infusion`) covers the hits in its Burst's
+// uptime only, a share of them; a gear or constellation one (Bennett's C6 field) all of them, as before.
 const OWN_INFUSION = new Set(["Kamisato Ayaka", "Keqing"]);
 const INFUSABLE_WEAPONS = ["Sword", "Claymore", "Polearm"];
-const teammateInfusion = (c: ScoringCharacter, team: readonly ScoringCharacter[]) =>
-  INFUSABLE_WEAPONS.includes(c.weapon)
-    ? team.filter((m) => m !== c).flatMap((m) => m.effects ?? []).find((e) => e.infusion && e.infusion !== c.element)?.infusion
-    : undefined;
+const KIT_INFUSIONS = kitJson.characters as unknown as Record<string, { infusion?: { element: Element; uptime: number; burst?: boolean } }>;
+function teammateInfusion(c: ScoringCharacter, team: readonly ScoringCharacter[], shares?: ReadonlyMap<ScoringCharacter, number>) {
+  if (!INFUSABLE_WEAPONS.includes(c.weapon)) return undefined;
+  const others = team.filter((m) => m !== c);
+  const effect = others.flatMap((m) => m.effects ?? []).find((e) => e.infusion && e.infusion !== c.element)?.infusion;
+  if (effect) return { element: effect, share: 1 };
+  for (const m of others) {
+    const inf = KIT_INFUSIONS[m.id]?.infusion;
+    if (inf && inf.element !== c.element) return { element: inf.element, share: inf.uptime * (inf.burst ? (shares?.get(m) ?? 1) : 1) };
+  }
+  return undefined;
+}
 const isInfused = (h: CarryHit, c: ScoringCharacter) =>
   (h.type === "normal" || h.type === "charged" || h.type === "plunge") && (h.element === "Physical" || (!h.element && OWN_INFUSION.has(c.id)));
 // The element a teammate's infusion turns some of this carry's hits into, if any, for the breakdown.
 export function infusionOver(c: ScoringCharacter, active: readonly Reaction[], team: readonly ScoringCharacter[]): Element | undefined {
   const infusion = teammateInfusion(c, team);
   if (!infusion || !CARRIES[c.id]) return undefined;
-  return pickCombo(CARRIES[c.id], c, active, team).kit.hits.some((h) => isInfused(h, c)) ? infusion : undefined;
+  return pickCombo(CARRIES[c.id], c, active, team).kit.hits.some((h) => isInfused(h, c)) ? infusion.element : undefined;
 }
 
 // `active` is the team's active reactions: the main reaction only counts when the team can trigger it.
@@ -709,8 +726,12 @@ function computeCarryDamage(
   const weapon = weaponBuffs(c, team, active, gleam); // the build's weapon passive (#40, #206)
   // Party-wide set effects (#306, kit.ts partySetBuffs): Silken's EM, the Gleaming Moon Lunar Reaction Bonus.
   const party = partySetBuffs(team, active, c, gleam);
+  // Teammates of some elements (the carry left out), for kit buffs that count them (#482).
+  const membersOf = (els: readonly Element[], self = false) => team.filter((m) => (self || m.id !== c.id) && els.includes(m.element)).length;
+  const byMembers = (stat: "atkPct" | "defPct" | "em" | "critRate") =>
+    kit.buffs.reduce((a, b) => (b.kind === "statByMembers" && b.stat === stat ? a + b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)) : a), 0);
   const gearCrit = sumSet(set, "critRate") + weaponSum(weapon, "critRate"); // Harbinger (#306)
-  const critRate = teamBuffs.critRate + gearCrit;
+  const critRate = teamBuffs.critRate + gearCrit + byMembers("critRate"); // Wanderer's Cryo passive 1 (#482)
   const dmgCirclet = critCirclet(c, set);
   const own = carryStats(c, kit.goblet);
   // Team buffs (#157): ATK (flat, and % of base ATK) and DMG bonus on top of the carry's own stats.
@@ -720,13 +741,14 @@ function computeCarryDamage(
     dmgBonus: own.dmgBonus + teamBuffs.dmgBonus,
     hp: own.hp + teamBuffs.hpPct * (CARRIES[c.id]?.baseHp ?? 0), // HP % of base HP (#186: Soothing Water)
     // Set and weapon DEF% of base DEF (#346, #385); teammates' flat DEF (#470: Gorou's Standing Firm).
-    def: own.def + teamBuffs.def + (sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id),
+    def: own.def + teamBuffs.def + (teamBuffs.defPct + byMembers("defPct") + sumSet(set, "defPct") + weaponSum(weapon, "defPct")) * baseDefOf(c.id),
   };
   const fsShare = kit.buffs.some((b) => "fightingSpirit" in b && b.fightingSpirit) ? fightingSpirit(c, c, team) / FIGHTING_SPIRIT_LIMIT : 1;
   let atk = s.atk;
   for (const b of kit.buffs) {
     if (b.kind === "atkFromHp") atk += Math.min(b.value * s.hp, b.capOfBase * s.baseAtk);
     if (b.kind === "atkPct") atk += b.value * s.baseAtk;
+    if (b.kind === "statByMembers" && b.stat === "atkPct") atk += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)) * s.baseAtk; // Navia, Vesna (#482)
     if (b.kind === "atkFromDef") atk += b.value * s.def; // Noelle's Burst
   }
   // Set ATK% (Vermillion Hereafter, Gilded Dreams per same-element member): of base ATK, not on the character screen.
@@ -753,6 +775,7 @@ function computeCarryDamage(
   for (const b of buffs) {
     if (b.kind === "emFromAtk") em += Math.min(b.max, b.value * own.atk); // own ATK: no team buffs (#157)
     if (b.kind === "emBonus") em += b.value; // Nefer at 3 Veil of Falsehood stacks (#148)
+    if (b.kind === "statByMembers" && b.stat === "em") em += b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)); // Zibai, Vesna (#482)
   }
   const main = reaction ?? mainReactionOf(c);
   // Teammates' Reaction Bonus and flat reaction DMG on the carry's hits of that reaction (#420): their kits' (Columbina's
@@ -826,7 +849,7 @@ function computeCarryDamage(
   const at = (list: number[] | undefined, i: number) => (list?.length ? list[Math.min(i, list.length - 1)] : 0);
   const teamCount = (h: CarryHit) =>
     h.nightsoulBursts
-      ? Math.min(labelCount(h.nightsoulBursts), burstsPerRotation)
+      ? Math.min(labelCount(h.nightsoulBursts) * (h.nightsoulMax ?? 1), burstsPerRotation)
       : h.byTeammates ? at(h.byTeammates.members, eligible(h.byTeammates.elements).length) + at(h.byTeammates.types, typesOf(h.byTeammates.elements).length) : 0;
   const parts = new Map<Reaction | LunarReaction, number>(); // each reaction's part of the damage (CarryDamage.shares)
   const addPart = (r: Reaction | LunarReaction | "none" | undefined, v: number) => {
@@ -867,7 +890,10 @@ function computeCarryDamage(
     // Flat DMG and DMG Bonus for some attack types reach only hits of that type (#299: Yun Jin's on Normal Attacks,
     // Xianyun's on plunges). A plunge's collision hit takes the flat team bonuses that aren't by attack type (Shenhe's
     // quills on Cryo DMG, Illuga's on Geo DMG) but not Xianyun's, which is "Plunging Attack shockwave DMG" (wiki, #415).
-    const typeBuffs = t.byHit?.[h.type];
+    // Elemental-only ones (#481: Candace's) on that type's non-Physical hits too.
+    const own = t.byHit?.[h.type];
+    const elemental = el === "Physical" ? undefined : t.byHit?.[`${h.type}:elemental`];
+    const typeBuffs = elemental ? { flat: (own?.flat ?? 0) + elemental.flat, dmgBonus: (own?.dmgBonus ?? 0) + elemental.dmgBonus } : own;
     if (!h.addOn) perHit += (t.flat + (h.collision ? 0 : (typeBuffs?.flat ?? 0))) * (h.instances ?? 1);
     let bonus = t.bonus + (typeBuffs?.dmgBonus ?? 0) + weaponDmgBonus(weapon, h.type) + setDmgBonus(set, h.type, el, s.er); // weapon (#40), set (#206)
     let factor = 1;
@@ -886,6 +912,10 @@ function computeCarryDamage(
       if (b.kind === "dmgBonusByTypes" && b.labels.includes(h.label)) bonus += at([0, ...b.values], typesOf(b.elements).length);
       if (b.kind === "dmgBonusByMembers" && !(b.unless ?? []).some((r) => active.includes(r))) bonus += at(b.values, eligible(b.elements).length);
       if (b.kind === "factor" && b.types.includes(h.type)) factor *= b.value;
+      if (b.kind === "factorByMembers" && b.types.includes(h.type)) {
+        const n = Math.min(b.values.length, eligible(b.elements).length);
+        if (n > 0) factor *= b.values[n - 1]; // Skirk's Death's Crossing (#482)
+      }
       if (b.kind === "dmgBonusPerAtk" && priorityEl && b.elements.some((e) => (e === "priority" ? priorityEl : e) === el))
         bonus += Math.min(b.max, (b.value * atk) / b.perAtk);
       if (b.kind === "factorByComposition" && b.labels.includes(h.label) && composition > 0) factor *= b.values[composition - 1];
@@ -903,7 +933,7 @@ function computeCarryDamage(
     return perHit * scale * (1 + reactingShare(h) * t.amp);
   };
   let total = 0;
-  const infusion = teammateInfusion(c, team);
+  const infusion = teammateInfusion(c, team, teamBuffs.burstShares);
   for (const h of kit.hits) {
     if (fsShare === 0 && h.type === "burst") continue; // can't Burst without the Fighting Spirit
     if (!lands(h)) continue;
@@ -911,12 +941,15 @@ function computeCarryDamage(
     const speed = h.type === "normal" ? 1 + teamBuffs.normalSpd : 1;
     const count = (h.count + teamCount(h)) * speed * (h.type === "burst" ? burstPart : 1) * (h.perCrit ? critChance(c, critRate, dmgCirclet, gearCrit) : 1);
     if (count <= 0) continue;
-    if (infusion && isInfused(h, c)) total += hitTotal(h, infusion, count);
-    else if (h.element === "priority") total += hitTotal(h, priorityEl ?? c.element, count);
-    else if (h.element !== "teammates") total += hitTotal(h, h.element ?? c.element, count);
+    const infused = infusion && isInfused(h, c) ? infusion.share : 0;
+    if (infused > 0) total += hitTotal(h, infusion!.element, count * infused);
+    const rest = count * (1 - infused);
+    if (rest <= 0) continue;
+    if (h.element === "priority") total += hitTotal(h, priorityEl ?? c.element, rest);
+    else if (h.element !== "teammates") total += hitTotal(h, h.element ?? c.element, rest);
     else {
       const types = typesOf(h.byTeammates?.elements ?? []);
-      for (const el of types) total += hitTotal(h, el, count / types.length);
+      for (const el of types) total += hitTotal(h, el, rest / types.length);
     }
   }
   // Masque of the Red Death: each Normal Attack hit adds ATK x ratio x Bond of Life %, and uses `use` of it.

@@ -466,7 +466,21 @@
     "Emilie": {
       "skill: Level 1 Lumidouce Case Attack DMG": {
         "every": 1.5,
-        "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Emilie, fetched 2026-10-10: \"Level 1/2 Lumidouce Case attacks once every 1.5 seconds.\""
+        "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Emilie, fetched 2026-10-10: \"Level 1/2 Lumidouce Case attacks once every 1.5 seconds.\"",
+        "alternatives": [
+          {
+            "when": {
+              "reaction": "burning"
+            },
+            "duration": 4,
+            "source": "Genshin Impact Wiki talent text (genshin-db): 1 Scent every 2s from a Burning opponent, the Case levels up after 2 (#482). 4s at Level 1, with Burning from the cast (estimate)."
+          }
+        ]
+      },
+      "skill: Level 2 Lumidouce Case Attack DMG": {
+        "every": 1.5,
+        "duration": 10,
+        "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Emilie, fetched 2026-10-10: \"Level 1/2 Lumidouce Case attacks once every 1.5 seconds.\" Level 2 for the 10s of her 14s Skill CD after the first 4s (estimate, #482)."
       }
     },
     "Escoffier": {
@@ -480,6 +494,11 @@
         "every": 1,
         "duration": 20,
         "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz attacks at 1-second intervals. ... With proper rotation between this skill and Fischl's Elemental Skill, Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\""
+      },
+      "skill: Thundering Retribution": {
+        "every": 0.5,
+        "duration": 20,
+        "source": "Oz's uptime, as \"skill: Oz's ATK DMG\": Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\" At most once every 0.5s while Oz is out (Jessie, 2026-12-11, in-game passive 2 text) (#482)."
       }
     },
     "Furina": {
@@ -662,6 +681,10 @@
       "burst: DoT": {
         "hits": 20,
         "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Venti, fetched 2026-10-10: \"The Stormeye deals 20x Anemo DMG within 8 seconds.\""
+      },
+      "burst: Additional Elemental DMG": {
+        "hits": 14,
+        "source": "KeqingMains library, Venti (https://library.keqingmains.com/characters/anemo/venti, web search 2026-12-11): the additional Elemental DMG \"will deal 13-15 ticks of damage in the original Burst area, no matter the time of absorption\". 14, the middle (estimate). Taken as absorbed every Burst, as Kazuha's (#482)."
       }
     },
     "Xiangling": {
@@ -1173,7 +1196,11 @@
         "reset": 2,
         "every": "first"
       },
-      "skill: Spiritbreath Thorn DMG": "none"
+      "skill: Spiritbreath Thorn DMG": "none",
+      "skill: Level 2 Lumidouce Case Attack DMG": {
+        "reset": 2,
+        "every": "first"
+      }
     },
     "Escoffier": {
       "skill: Skill DMG": {

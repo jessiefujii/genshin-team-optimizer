@@ -1091,5 +1091,172 @@
         "row": "Varesa | yes | >100 (82.48156984023281): Mavuika, Chevreuse, Iansan | #2 (129.83697346386558): Iansan, Furina, Xianyun | 133.66727209444073: Furina, Xianyun, Xilonen | 1/4 | Game8 SS 2025-11 to 6.6, S to 7.0 (A+ since); gamemarket 6.7 S; genshin-builds SS"
       }
     ]
+  },
+  {
+    "report": "known-teams",
+    "commit": "2d2bd7c",
+    "dirty": false,
+    "date": "2026-12-11",
+    "found": 15,
+    "total": 16,
+    "columns": "Carry | Best guide team: rank (score) | Guide team | Our #1 score | Our #1 team | #1 overlap with guide's top pick",
+    "rows": [
+      {
+        "carry": "Hu Tao",
+        "found": true,
+        "row": "Hu Tao | #17 (132.23699594445137) | Citlali, Furina, Yelan (genshin-builds) | 149.0267172386045 | Furina, Xilonen, Yelan | unranked"
+      },
+      {
+        "carry": "Raiden Shogun",
+        "found": true,
+        "row": "Raiden Shogun | #1 (96.58145299574225, main DPS Yelan) | Furina, Yelan, Xilonen | 96.58145299574225 | Furina, Xilonen, Yelan | unranked"
+      },
+      {
+        "carry": "Neuvillette",
+        "found": true,
+        "row": "Neuvillette | #1 (129.65678234472645) | Furina, Lauma, Xilonen (genshin-builds) | 129.65678234472645 | Furina, Lauma, Xilonen | unranked"
+      },
+      {
+        "carry": "Kamisato Ayaka",
+        "found": true,
+        "row": "Kamisato Ayaka | #1 (140.0881491474037) | Escoffier, Furina, Yelan | 140.0881491474037 | Escoffier, Furina, Yelan | unranked"
+      },
+      {
+        "carry": "Alhaitham",
+        "found": true,
+        "row": "Alhaitham | #9 (89.94592841209472) | Lauma, Furina, Kuki Shinobu (genshin-builds) | 101.20894366134763 | Furina, Ineffa, Lauma | unranked"
+      },
+      {
+        "carry": "Arlecchino",
+        "found": true,
+        "row": "Arlecchino | #1 (124.2607968844582) | Furina, Yelan, Xilonen | 124.2607968844582 | Furina, Xilonen, Yelan | unranked"
+      },
+      {
+        "carry": "Mavuika",
+        "found": true,
+        "row": "Mavuika | #8 (141.3531552440465) | Xilonen, Furina, Bennett | 153.9605016189751 | Durin, Furina, Xilonen | unranked"
+      },
+      {
+        "carry": "Flins",
+        "found": true,
+        "row": "Flins | #13 (94.993406800174) | Ineffa, Furina, Xilonen | 110.75896947511566 | Columbina, Furina, Xilonen | unranked"
+      },
+      {
+        "carry": "Nefer",
+        "found": true,
+        "row": "Nefer | #6 (103.41854896463528) | Furina, Lauma, Ineffa | 107.64649624961642 | Columbina, Furina, Lauma | unranked"
+      },
+      {
+        "carry": "Zibai",
+        "found": true,
+        "row": "Zibai | #1 (124.98368033578602) | Linnea, Xilonen, Columbina | 124.98368033578602 | Columbina, Linnea, Xilonen | unranked"
+      },
+      {
+        "carry": "Skirk",
+        "found": true,
+        "row": "Skirk | #1 (165.11231355236708) | Furina, Escoffier, Yelan | 165.11231355236708 | Escoffier, Furina, Yelan | unranked"
+      },
+      {
+        "carry": "Clorinde",
+        "found": false,
+        "row": "Clorinde | >100 (85.06435076954406) | Fischl, Nahida, Kaedehara Kazuha | 115.21212534707848 | Furina, Xilonen, Yelan | unranked"
+      },
+      {
+        "carry": "Varesa",
+        "found": true,
+        "row": "Varesa | #2 (124.06256507156036) | Iansan, Furina, Xianyun | 127.93157454258537 | Furina, Xianyun, Xilonen | unranked"
+      },
+      {
+        "carry": "Xiao",
+        "found": true,
+        "row": "Xiao | #20 (107.23223572170225) | Faruzan, Xianyun, Furina | 117.99962503728943 | Bennett, Emilie, Furina | unranked"
+      },
+      {
+        "carry": "Wriothesley",
+        "found": true,
+        "row": "Wriothesley | #1 (146.33692012855744) | Escoffier, Furina, Yelan | 146.33692012855744 | Escoffier, Furina, Yelan | unranked"
+      },
+      {
+        "carry": "Kinich",
+        "found": true,
+        "row": "Kinich | #11 (119.43144142122975) | Iansan, Nicole, Durin (genshin-builds) | 134.05351611880613 | Bennett, Emilie, Furina | unranked"
+      }
+    ]
+  },
+  {
+    "report": "meta-teams",
+    "commit": "2d2bd7c",
+    "dirty": false,
+    "date": "2026-12-11",
+    "found": 10,
+    "total": 13,
+    "columns": "Carry | Damage model | Top pick: rank (score) | Best meta team | Our #1 | #1 overlap with top pick | Meta in",
+    "rows": [
+      {
+        "carry": "Sandrone",
+        "found": true,
+        "row": "Sandrone | yes | >100 (76.84175231430982): Yae Miko, Odette, Alyosha | #64 (87.76930011975661): Yae Miko, Odette, Escoffier | 105.38818874063358: Citlali, Durin, Nicole | 1/4 | Game8 SS 7.0-7.1 (S 6.7); gamemarket 6.7 SS; genshin-builds SS"
+      },
+      {
+        "carry": "Vesna",
+        "found": false,
+        "row": "Vesna | yes | >100 (42.88670061761433): Odette, Vodyanitsa, Traveler (Cryo) | >100 (42.88670061761433): Odette, Vodyanitsa, Traveler (Cryo) | 79.46416369988354: Escoffier, Furina, Yelan | 1/4 | Game8 SS 7.1; genshin-builds SS"
+      },
+      {
+        "carry": "Varka",
+        "found": true,
+        "row": "Varka | yes | #2 (170.66030967530853): Prune, Nicole, Bennett | #1 (177.65338300685409): Prune, Nicole, Durin | 177.65338300685409: Durin, Nicole, Prune | 3/4 | Game8 SS from 6.6 (2026-05-20), S in 7.1; gamemarket 6.7 S; genshin-builds SS"
+      },
+      {
+        "carry": "Zibai",
+        "found": true,
+        "row": "Zibai | yes | #22 (105.3197076397741): Linnea, Columbina, Gorou | #1 (124.98368033578602): Linnea, Xilonen, Columbina | 124.98368033578602: Columbina, Linnea, Xilonen | 3/4 | Game8 SS 7.1; Phrasemaker 6.5 S; genshin-builds SS"
+      },
+      {
+        "carry": "Nefer",
+        "found": true,
+        "row": "Nefer | yes | >100 (81.4073170532968): Lauma, Yaoyao, Columbina | #6 (103.41854896463528): Furina, Lauma, Ineffa | 107.64649624961642: Columbina, Furina, Lauma | 3/4 | Game8 SS since 2025-11; Phrasemaker 6.5 S; genshin-builds SS"
+      },
+      {
+        "carry": "Flins",
+        "found": true,
+        "row": "Flins | yes | >100 (65.75667041819369): Aino, Jahoda, Ineffa | #13 (94.993406800174): Ineffa, Furina, Xilonen | 110.75896947511566: Columbina, Furina, Xilonen | 1/4 | Game8 SS since 2025-11; Phrasemaker 6.5 S; genshin-builds SS"
+      },
+      {
+        "carry": "Skirk",
+        "found": true,
+        "row": "Skirk | yes | #2 (156.84749625856472): Dahlia, Furina, Escoffier | #1 (165.11231355236708): Furina, Escoffier, Yelan | 165.11231355236708: Escoffier, Furina, Yelan | 3/4 | Game8 SS from 2025-06, S in 7.1; gamemarket 6.7 SS; Phrasemaker 6.5 S; genshin-builds SS"
+      },
+      {
+        "carry": "Mavuika",
+        "found": true,
+        "row": "Mavuika | yes | >100 (67.71243802637262): Ororon, Chevreuse, Bennett | #8 (141.3531552440465): Xilonen, Furina, Bennett | 153.9605016189751: Durin, Furina, Xilonen | 1/4 | Game8 SS 7.1; gamemarket 6.7 SS; Phrasemaker 6.5 S; genshin-builds SS"
+      },
+      {
+        "carry": "Cyno",
+        "found": false,
+        "row": "Cyno | yes | >100 (55.831853104726335): Chevreuse, Xiangling, Bennett | >100 (55.831853104726335): Chevreuse, Xiangling, Bennett | 117.04188970630828: Nahida, Odette, Xilonen | 1/4 | Game8 SS 7.0-7.1; genshin-builds SS"
+      },
+      {
+        "carry": "Yumemizuki Mizuki",
+        "found": false,
+        "row": "Yumemizuki Mizuki | yes | >100 (48.82988249283778, main DPS Furina): Furina, Ororon, Venti | >100 (48.82988249283778, main DPS Furina): Furina, Ororon, Venti | 87.5989656717706: Escoffier, Furina, Odette | 2/4 | Game8 S 7.0, SS 7.1; genshin-builds SS"
+      },
+      {
+        "carry": "Neuvillette",
+        "found": true,
+        "row": "Neuvillette | yes | #3 (120.48120312587399): Furina, Xilonen, Ineffa | #2 (125.00681160631348): Escoffier, Furina, Citlali | 129.65678234472645: Furina, Lauma, Xilonen | 3/4 | Game8 S 2025-11 to 7.0 (A since); gamemarket 6.7 SS; genshin-builds SS"
+      },
+      {
+        "carry": "Arlecchino",
+        "found": true,
+        "row": "Arlecchino | yes | >100 (78.66561972056037): Citlali, Xilonen, Bennett | #1 (124.2607968844582): Furina, Yelan, Xilonen | 124.2607968844582: Furina, Xilonen, Yelan | 2/4 | Game8 S 2025-11 to 7.0 (A since); gamemarket 6.7 S; genshin-builds SS"
+      },
+      {
+        "carry": "Varesa",
+        "found": true,
+        "row": "Varesa | yes | >100 (86.71649865749828): Mavuika, Chevreuse, Iansan | #2 (124.06256507156036): Iansan, Furina, Xianyun | 127.93157454258537: Furina, Xianyun, Xilonen | 1/4 | Game8 SS 2025-11 to 6.6, S to 7.0 (A+ since); gamemarket 6.7 S; genshin-builds SS"
+      }
+    ]
   }
 ]

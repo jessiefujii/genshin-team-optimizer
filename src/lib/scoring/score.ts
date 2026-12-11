@@ -762,9 +762,25 @@ interface SubDpsSource {
   // More DMG on this source's hits while `when` holds (Venti's Stormeye at 135% under Secret Rite, #98): 1 + value.
   factor?: { value: number; when: SourceWhen };
   // Other rates for teams that fit: the first whose `when` matches replaces hits/every/duration (Jahoda, #175).
-  alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
+  alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean; reaction?: Reaction }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
+  // One hit per reacting carry hit while the source is up, when the carry's combo reaction is one of these (#482:
+  // Fischl's Thundering Retribution on the active character's Electro-related reactions while Oz is out).
+  perCarryReaction?: Reaction[];
   perRotation?: boolean; // cast once per rotation: the cd is at least the carry's rotation (Yae's totems before her quest, #304)
-  dmgBonusPerStat?: Partial<Record<ScaleStat, number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172)
+  dmgBonusPerStat?: Partial<Record<ScaleStat | "er", number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172); er: a ratio (#482)
+  ownBonus?: number; // a flat DMG Bonus of their own (#482: Xingqiu's 20% Hydro)
+  dmgBonusWhen?: Reaction; // dmgBonusPerStat only while the team triggers this (#482: Emilie's against Burning)
+  // More of the original DMG per point of a stat past `over`, capped, Lunar hits too (#482: Odette's Stellar Glimmer)
+  factorPer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
+  panelBonus?: boolean; // ownBonus and dmgBonusPerStat show on the character screen: only without a build (#482: Mona, Xingqiu)
+  dmgBonusMax?: number; // the cap on dmgBonusPerStat's sum (#482: Furina's Salon Members, 28%)
+  statOver?: Partial<Record<ScaleStat | "er", number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
+  // CRIT Rate per point of a stat past `over`, capped (#482: Nahida's Tri-Karma, 0.03% per EM beyond 200, up to 24%)
+  critRatePer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
+  ownCrit?: { value: number; reactions: Reaction[] }; // their own CRIT Rate in teams with one of these (#482: Columbina's Lunacy)
+  // A Burst field's bonus by teammates of some elements, 1 or 2+ (#482: Nahida's Shrine of Maya): DMG Bonus by `elements`,
+  // seconds off `every` by `intervalElements`; while her Burst is funded.
+  shrine?: { talent: string; elements: Element[]; dmgBonus: number[]; intervalElements: Element[]; intervalDecrease: number[] };
   // More DMG on the first `stacks` hits per use, by a share of a stat, capped (Durin's Primordial Fusion, #195).
   boost?: { stacks: number; perPoint: number; stat: ScaleStat; max: number };
   icd?: "none" | { reset: number; every: number | "first" }; // elemental application ICD (#190); default standard
@@ -794,7 +810,9 @@ type SourceWhen = {
 // to it (teammatesLunarBase, #88).
 type SubDpsLunarBase = { stat: "atk" | "hp" | "def" | "em"; perPoint: number; max: number; reactions: Reaction[] };
 // base: level 90 character base stats from genshin-db, for the benchmark build (#158).
-type SubDpsEntry = { base: SubDpsBase | null; sources: SubDpsSource[]; missing?: string[]; lunarBaseBonus?: SubDpsLunarBase };
+// ownStats (#482): their own stats off field from a passive: EM from a share of their own ATK, capped (Cryo Traveler).
+type SubDpsOwnStat = { kind: "emFromAtk"; value: number; max: number };
+type SubDpsEntry = { base: SubDpsBase | null; sources: SubDpsSource[]; missing?: string[]; lunarBaseBonus?: SubDpsLunarBase; ownStats?: SubDpsOwnStat[] };
 const SUB_DPS = kitJson.subDps as Record<string, SubDpsEntry>;
 
 // Moonsign Benediction (#88): every Lunar converter in the party raises the Base DMG of their Lunar reactions by their
@@ -912,6 +930,16 @@ function sourceFits(w: SourceWhen, carry: ScoringCharacter, ctx: TeamContext, su
   );
 }
 
+// The carry's hit rates in this team (damage.ts carryHitRates), once per team: Fischl's Thundering Retribution asks
+// for them on every rate it reads (#482), and the aura budget too.
+const hitRatesCache = new WeakMap<TeamContext, Map<ScoringCharacter, ReturnType<typeof carryHitRates>>>();
+function cachedHitRates(carry: ScoringCharacter, ctx: TeamContext) {
+  let byCarry = hitRatesCache.get(ctx);
+  if (!byCarry) hitRatesCache.set(ctx, (byCarry = new Map()));
+  if (!byCarry.has(carry)) byCarry.set(carry, carryHitRates(carry, ctx.active, ctx.members));
+  return byCarry.get(carry)!;
+}
+
 // Hits per second of one source, averaged over its cooldown; 0 when it can't fire in this team.
 function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamContext, sub: ScoringCharacter): number {
   // radiance: their own Stellar family is active, i.e. their Witch's Revelation done (the team is quest-adjusted:
@@ -922,7 +950,8 @@ function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamC
       (!a.when.topElement || a.when.topElement === topElement(ctx.members)) &&
       (!a.when.radiance || !!sub.families?.includes("stellar")) &&
       (!a.when.constellation || (sub.constellation ?? 0) >= a.when.constellation) &&
-      (!a.when.ascendantGleam || ctx.members.filter((m) => m.families?.includes("moonsign")).length >= 2),
+      (!a.when.ascendantGleam || ctx.members.filter((m) => m.families?.includes("moonsign")).length >= 2) &&
+      (!a.when.reaction || ctx.active.includes(a.when.reaction)), // Emilie's Case levels up in Burning teams (#482)
   );
   const s = alt ? { ...source, ...alt, when: source.when } : source;
   if (s.onCarryNormal && !normalAttacks(carry)) return 0; // Xingqiu's rain swords need the carry's Normal Attacks
@@ -930,6 +959,14 @@ function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamC
   if (s.whenReaction && !ctx.active.includes(s.whenReaction)) return 0; // Ineffa's Overclocking Circuit: thunderclouds
   // A source's `when`, as for carry hits (damage.ts): Ascendant Gleam is two Moonsign members (Jahoda's robots, #100).
   if (s.when && !sourceFits(s.when, carry, ctx, sub)) return 0;
+  if (s.perCarryReaction) {
+    // The carry's reacting hits a second, at most one per `every` (Fischl's: 0.5s), over the share of time the source
+    // is up (Oz: 20s of 25s).
+    const r = carry === sub ? null : cachedHitRates(carry, ctx);
+    if (!r || !r.reaction || r.reaction === "none" || !s.perCarryReaction.includes(r.reaction)) return 0;
+    const perSecond = Math.min(r.elementalReactingPerSecond, s.every ? 1 / s.every : Infinity);
+    return (perSecond * Math.min(s.duration ?? s.cd, s.cd)) / s.cd;
+  }
   const perUse = s.every !== undefined ? Math.min(s.duration!, s.cd) / s.every : 1;
   // A Burst is cast at most once per rotation (#186), as the Energy model funds it (energy.ts energyNeeds, #37): Albedo's
   // 12s cooldown counted his Burst every 12s in a 20s rotation.
@@ -1001,7 +1038,7 @@ const AMPLIFYING: Partial<Record<Reaction, Element>> = { vaporize: "Hydro", melt
 const CATALYZING: Partial<Record<Reaction, Element>> = { spread: "Dendro", aggravate: "Electro" }; // the trigger on Quicken
 function applicationsPerSecond(x: ScoringCharacter, carry: ScoringCharacter, ctx: TeamContext): number {
   if (x === carry) {
-    const rates = carryHitRates(carry, ctx.active, ctx.members);
+    const rates = cachedHitRates(carry, ctx);
     if (!rates) return 0;
     const h = rates.hitsPerSecond;
     return Math.max(h / STANDARD_ICD.every, Math.min(h, 1 / STANDARD_ICD.reset));
@@ -1053,7 +1090,7 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
   // of both elements is what the sub-DPS share below. (Before, the carry kept a flat share whatever the aura, so Klee's
   // Vaporize and Columbina's, on each other's aura, both counted in full.)
   let carryShare = 1;
-  const own = carryHitRates(carry, ctx.active, ctx.members);
+  const own = cachedHitRates(carry, ctx);
   if (own && active.includes(own.reaction as Reaction) && reactionElements(own.reaction as Reaction).includes(carry.element)) {
     const r = own.reaction as Reaction;
     const [a, b] = reactionElements(r);
@@ -1065,6 +1102,22 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
       carryShare = reactions / demand;
       apps.set(aura, (apps.get(aura) ?? 0) - reactions / perAura);
       apps.set(carry.element, (apps.get(carry.element) ?? 0) - reactions);
+    }
+  }
+  // A Bloom carry first too (#490): their on-field Dendro (or Hydro) hits trigger Bloom on the aura their teammates lay,
+  // before the pairs below share what is left. Without it, the two Bloom pairs settled on the Hydro side: Hydro on Dendro
+  // takes a quarter of the aura Dendro on Hydro does (0.5x against 2x), so every Hydro hit triggered and left no Hydro
+  // aura, and Kaveh's 0.4 applications a second found none (~0.0 Bloom/s next to Xingqiu's 0.7). Their Dendro Cores are
+  // theirs (the Bloom lines at their EM).
+  let carryBloom = 0;
+  if (own && own.reaction === "bloom" && ctx.active.includes("bloom") && (carry.element === "Dendro" || carry.element === "Hydro")) {
+    const aura = carry.element === "Dendro" ? "Hydro" : "Dendro";
+    const demand = Math.min(own.reactingPerSecond, appsBy(carry));
+    if (demand > 0) {
+      const perAura = perAuraApp(carry.element === "Dendro" ? 2 : 0.5); // as the Bloom pairs below
+      carryBloom = Math.min(demand, (apps.get(aura) ?? 0) * perAura);
+      apps.set(aura, (apps.get(aura) ?? 0) - carryBloom / perAura);
+      apps.set(carry.element, (apps.get(carry.element) ?? 0) - carryBloom);
     }
   }
   // Each (trigger, aura) pair asks for its applying hits, as many as its element has left; when an aura falls short, the
@@ -1177,6 +1230,7 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
   const quicken = modeled ? Math.min(1, quickens * lasts) : 1;
   if (own && CATALYZING[own.reaction as Reaction] === carry.element && ctx.active.includes(own.reaction as Reaction)) carryShare = quicken;
   const transformative: Trigger[] = [];
+  if (carryBloom > 0) transformative.push({ m: carry, r: "bloom", aura: carry.element === "Dendro" ? "Hydro" : "Dendro", perSecond: carryBloom });
   for (const p of pairs) {
     const share = Math.min(1, p.reactions / p.asked);
     for (const m of p.members) {
@@ -1515,9 +1569,11 @@ function subDpsLines(
     // Their own set on their own hits (#346, #347), as the carry's (damage.ts): DEF%, ATK%, EM, CRIT Rate and DMG Bonus
     // by hit type and element (Golden Troupe's Skill DMG, Husk's Geo DMG; Emblem at their build's ER, else ER target).
     const set = extras.set;
+    // Their own passive's EM (#482): Cryo Traveler's, from her own ATK.
+    const ownEm = (entry.ownStats ?? []).reduce((a, o) => a + Math.min(o.max, o.value * base.atk), 0);
     const stat = {
       ...base,
-      em: base.em + extras.em + whole.em + sumSet(set, "emPerOther") + (ownNs?.kind === "em" ? ownNs.value : 0), // party set and weapon EM (#306)
+      em: base.em + ownEm + extras.em + whole.em + sumSet(set, "emPerOther") + (ownNs?.kind === "em" ? ownNs.value : 0), // party set and weapon EM (#306)
       def: base.def + ((ownNs?.kind === "defPct" ? ownNs.value : 0) + sumSet(set, "defPct") + weaponSum(extras.weapon, "defPct")) * (entry.base?.def ?? 0),
     };
     const er = base.er ?? (erTargetOf(m) ?? 100) / 100;
@@ -1554,14 +1610,31 @@ function subDpsLines(
       const weaponBonus = talent ? weaponDmgBonus(weapon, talent) : 0;
       const setBonus = setDmgBonus(set, talent ?? "normal", m.element, er);
       // Direct Lunar hits crit too (wiki, Damage § Direct; #156), so expected crit applies to both.
-      const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate"), 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
+      const cp = s.critRatePer;
+      const ownCrit =
+        (cp ? Math.min(cp.max, cp.perPoint * Math.max(0, stat[cp.stat] - cp.over)) : 0) + // Nahida's passive 2 (#482)
+        (s.ownCrit && s.ownCrit.reactions.some((r) => ctx.active.includes(r)) ? s.ownCrit.value : 0); // Columbina's Lunacy
+      const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit, 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
       // Teammates' RES and DEF shred on this hit (#204), as on the carry's: Lunar hits take RES only.
       const res = 1 + resShredGain(team.resShred);
       const def = 1 + defShredGain(Math.min(0.9, team.defShred));
       // Direct Lunar hits use the Lunar formula: no DMG Bonus term, EM bonus instead (damage.ts, #135/#151), with
       // their own Moonsign Benediction Base DMG bonus (PR #155).
       // A conditional factor on the source's own DMG (#98: Venti's Stormeye under Secret Rite).
-      const factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
+      let factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
+      // Odette's passive 2 (#482): of her full ATK on this hit, past 1,000.
+      const fp = s.factorPer;
+      if (fp) factor *= 1 + Math.min(fp.max, fp.perPoint * Math.max(0, (fp.stat === "atk" ? atk : stat[fp.stat]) - fp.over));
+      // Nahida's Shrine of Maya (#482): Pyro teammates raise the DMG, Electro ones shorten the interval, while her
+      // Burst is up: the rotations her Energy funds.
+      let shrineBonus = 0;
+      if (s.shrine && s.every) {
+        const count = (els: Element[]) => ctx.members.filter((x) => x.id !== m.id && els.includes(x.element)).length;
+        const at = (v: number[], n: number) => (n > 0 ? v[Math.min(n, v.length) - 1] : 0);
+        shrineBonus = at(s.shrine.dmgBonus, count(s.shrine.elements)) * burstPart;
+        const cut = at(s.shrine.intervalDecrease, count(s.shrine.intervalElements));
+        if (cut > 0) factor *= 1 + (s.every / (s.every - cut) - 1) * burstPart;
+      }
       const rate = hitsPerSecond(s, carry, ctx, m) * (s.talent === "burst" || s.burstFunded ? burstPart : 1) * factor;
       if (s.lunar) {
         const kit = teamReaction(s.lunar);
@@ -1569,7 +1642,7 @@ function subDpsLines(
         // Teammates' CRIT for this reaction (#421: Lauma's Lunar-Bloom CRIT at Ascendant Gleam, her own hits included).
         const rc = team.reactionCrit?.[s.lunar];
         const lunarCrit = rc
-          ? 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + rc.rate, 1) * (stat.critDmg + team.critDmg + rc.dmg)
+          ? 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit + rc.rate, 1) * (stat.critDmg + team.critDmg + rc.dmg)
           : crit;
         lunarDps += (lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), bonus) + kit.additive) * rate * lunarCrit * res;
       }
@@ -1577,7 +1650,12 @@ function subDpsLines(
         // Additive Base DMG Bonus from teammates (Shenhe's quills): per hit, before DMG Bonus and crit, as on the carry.
         const base = perHit + team.flat;
         // DMG Bonus per point of a stat on this hit (Dendro Traveler's 0.15% per EM, #172).
-        const perStat = Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * stat[k as ScaleStat], 0);
+        const point = (k: string) => (k === "er" ? er : stat[k as ScaleStat]);
+        const perStat =
+          (s.panelBonus && m.stats) || (s.dmgBonusWhen && !ctx.active.includes(s.dmgBonusWhen))
+            ? 0
+            : Math.min(s.dmgBonusMax ?? Infinity, Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * Math.max(0, point(k) - (s.statOver?.[k as ScaleStat] ?? 0)), 0)) +
+              (s.ownBonus ?? 0);
         // A reacting hit (#153): the extra damage of the best reaction, on the hits that react.
         let extra = 0;
         let best: Reaction | null = null;
@@ -1597,7 +1675,7 @@ function subDpsLines(
         const b = s.boost;
         const hitsPerUse = (s.hits ?? 1) * (s.every !== undefined ? Math.min(s.duration!, s.cd) / s.every : 1);
         const boost = b ? 1 + Math.min(1, b.stacks / hitsPerUse) * Math.min(b.max, b.perPoint * stat[b.stat]) : 1;
-        dps += (base + extra) * rate * (1 + dmgBonus + team.dmgBonus + perStat + weaponBonus + setBonus) * crit * res * def * boost;
+        dps += (base + extra) * rate * (1 + dmgBonus + team.dmgBonus + perStat + shrineBonus + weaponBonus + setBonus) * crit * res * def * boost;
       }
     }
     dps += lunarDps;

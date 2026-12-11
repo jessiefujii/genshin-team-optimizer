@@ -99,16 +99,49 @@ const SPEC = {
       },
     ],
   },
-  Candace: { talent: "burst", values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "Normal Attack DMG %", appliesTo: ["normal"] }], duration: "Duration", cd: "CD" },
+  // #481: Prayer of the Crimson Crown, "Characters deal increased Elemental DMG with their Normal Attacks" (not Physical:
+  // elementalOnly), and her passive 2 Celestial Dome of Sand, "0.5% increased DMG ... for every 1,000 points of
+  // Candace's Max HP when they deal Elemental DMG with their Normal Attacks", for the Burst's duration. Its Hydro
+  // Infusion for Sword, Claymore and Polearm is `infusion` (damage.ts teammateInfusion).
+  Candace: {
+    talent: "burst",
+    values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "Normal Attack DMG %", appliesTo: ["normal"], elementalOnly: true }],
+    duration: "Duration",
+    cd: "CD",
+    infusion: { element: "Hydro", re: /Sword, Claymore, and Polearm-wielding characters under this effect will obtain a Hydro Infusion/ },
+    also: [
+      {
+        from: "passive2",
+        burst: true,
+        table: "burst",
+        values: [
+          {
+            kind: "dmgBonusPerHp",
+            re: /deal ([\d.]+)% increased DMG to opponents for every 1,000 points of Candace's Max HP/,
+            percent: true,
+            scale: 0.001,
+            unit: "Normal Attack DMG % per point of Candace's Max HP (Celestial Dome of Sand)",
+            appliesTo: ["normal"],
+            elementalOnly: true,
+          },
+        ],
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
+  },
   // #358. Passive 1: "Sword, Claymore, or Polearm-wielding characters within the field ... have their Normal ATK SPD
   // increased by 8%" while the field lasts; passive 2: when it disappears, a blade hits and "Opponents hit by this blade
   // will have their Cryo RES decreased by 10% for 8s".
+  // #482: his Skill's field infuses "all Sword, Claymore and Polearm-wielding characters' weapons" with Cryo while it
+  // lasts (Field Duration per CD), like Candace's Hydro (damage.ts teammateInfusion).
   Chongyun: {
     from: "passive1",
     values: [{ kind: "atkSpd", re: /Normal ATK SPD increased by (\d+)%/, unit: "Normal ATK SPD % (Sword, Claymore, Polearm)", percent: true, weapons: ["Sword", "Claymore", "Polearm"] }],
     table: "skill",
     duration: "Field Duration",
     cd: { talent: "skill", label: "CD" },
+    infusion: { element: "Cryo", talent: "skill", re: /all Sword, Claymore and Polearm-wielding characters' weapons will be infused with Cryo/, duration: "Field Duration", cd: "CD" },
     also: [
       {
         from: "passive2",
@@ -157,6 +190,17 @@ const SPEC = {
     // when they deal Anemo DMG": while her Burst's buff is up. Its Pressurized Collapse on the active character's hits
     // is left out (its shred is the Burst's, already counted).
     also: [
+      // Passive 2, Hurricane Guard (#482): Anemo hits of a character with her Burst's buff deal more "based on 32% of
+      // Faruzan's Base ATK", "once every 0.8s": at most 15 hits in its 12s (her Burst's Duration over 0.8s). Estimate: the
+      // carry lands an Anemo hit in every 0.8s window, up to their own hit count.
+      {
+        from: "passive2",
+        burst: true,
+        values: [{ kind: "flatDmgFromBaseAtk", re: /based on (\d+)% of Faruzan's Base ATK/, unit: "of Faruzan's base ATK as flat Anemo DMG, once per 0.8s (Hurricane Guard)", percent: true, elements: ["Anemo"], stacks: 15 }],
+        table: "burst",
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
       {
         from: "c6",
         constellation: 6,
@@ -249,6 +293,15 @@ const SPEC = {
         duration: /For (\d+)s after using/,
         cd: { talent: "skill", label: "CD" },
       },
+      // Passive 1 (#482): "After using Juuga: Forward Unto Victory, all nearby party members' DEF is increased by 25% for
+      // 12s", per Burst.
+      {
+        from: "passive1",
+        burst: true,
+        values: [{ kind: "defPct", re: /DEF is increased by (\d+)% for/, unit: "DEF % (after his Burst)", percent: true }],
+        duration: /for (\d+)s/,
+        cd: { talent: "burst", label: "CD" },
+      },
     ],
   },
   Iansan: { talent: "burst", values: [{ kind: "atkFlat", label: "Max ATK Bonus", unit: "flat ATK (max)" }], duration: "Duration", cd: "CD" },
@@ -321,6 +374,30 @@ const SPEC = {
     ],
     duration: "Pale Hymn Duration",
     cd: "CD",
+    // #482: "when Lauma's Elemental Skill or attacks from Frostgrove Sanctuary hit an opponent, that opponent's Dendro RES
+    // and Hydro RES will be decreased for 10s": the Sanctuary attacks every 2s while it lasts, so the shred is up for its
+    // duration per Skill CD.
+    also: [
+      {
+        talent: "skill",
+        values: [{ kind: "resShred", label: "Elemental RES Decrease", unit: "Dendro/Hydro RES (Frostgrove Sanctuary)", elements: ["Dendro", "Hydro"] }],
+        duration: "Frostgrove Sanctuary Duration",
+        cd: "CD",
+      },
+      // Passive 1 at Nascent Gleam (#482): for 20s after her Skill (12s CD: always up), "Bloom, Hyperbloom, and Burgeon DMG
+      // dealt by all nearby party members can score CRIT Hits, with CRIT Rate fixed at 15%, and CRIT DMG fixed at 100%".
+      // At Ascendant Gleam her Lunar-Bloom CRIT replaces it ("cannot stack").
+      {
+        from: "passive1",
+        values: [
+          { kind: "critRate", re: /CRIT Rate fixed at (\d+)%/, unit: "Bloom/Hyperbloom/Burgeon CRIT Rate (Nascent Gleam)", percent: true, reactions: ["bloom", "hyperbloom", "burgeon"], nascentOnly: true },
+          { kind: "critDmg", re: /CRIT DMG fixed at (\d+)%/, unit: "Bloom/Hyperbloom/Burgeon CRIT DMG (Nascent Gleam)", percent: true, reactions: ["bloom", "hyperbloom", "burgeon"], nascentOnly: true },
+        ],
+        table: "skill",
+        duration: /For the next (\d+)s after Lauma uses/,
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
   },
   Mika: { talent: "skill", values: [{ kind: "atkSpd", label: "ATK SPD Bonus", unit: "ATK SPD %", appliesTo: ["normal"] }], duration: "Soulwind Duration", cd: "CD" },
   Mona: { talent: "burst", values: [{ kind: "dmgBonus", label: "DMG Bonus", unit: "DMG % while Omen lasts" }], duration: "Omen Duration", cd: "CD" },
@@ -356,13 +433,30 @@ const SPEC = {
       },
     ],
   },
+  // Icy Quill ends "after being triggered a certain number of times" (#482): its Press Trigger Quota, used by the
+  // carry's Cryo Normal, Charged, Plunging, Skill and Burst hits, refilled with each Press (stacksOnTypes, as Yun Jin's).
+  // Estimate: Press (5 quills, 10s, 10s CD) rather than Hold (7, 15s, 15s CD); no guide says which (web search
+  // 2026-12-10).
   Shenhe: {
     talent: "skill",
-    values: [{ kind: "flatDmgFromAtk", label: "DMG Bonus", unit: "of Shenhe's ATK as flat Cryo DMG", elements: ["Cryo"] }],
+    values: [{ kind: "flatDmgFromAtk", label: "DMG Bonus", unit: "of Shenhe's ATK as flat Cryo DMG, Press Trigger Quota per Skill", elements: ["Cryo"], stacksOnTypes: ["normal", "charged", "plunge", "skill", "burst"] }],
     duration: "Press/Hold Duration",
     cd: "Press CD",
+    stacks: "Press/Hold Trigger Quota",
     // Her Burst field "decreases the Cryo RES and Physical RES of opponents within it" (#177); Physical isn't scored.
-    also: [{ talent: "burst", values: [{ kind: "resShred", label: "RES Decrease", unit: "Cryo RES", elements: ["Cryo"] }], duration: "Duration", cd: "CD" }],
+    // Passive 1 (#482): "An active character within the field created by Divine Maiden's Deliverance gains 15% Cryo DMG
+    // Bonus", while the field lasts.
+    also: [
+      { talent: "burst", values: [{ kind: "resShred", label: "RES Decrease", unit: "Cryo RES", elements: ["Cryo"] }], duration: "Duration", cd: "CD" },
+      {
+        from: "passive1",
+        burst: true,
+        values: [{ kind: "dmgBonus", re: /gains (\d+)% Cryo DMG Bonus/, unit: "Cryo DMG % (in her Burst field)", percent: true, elements: ["Cryo"] }],
+        table: "burst",
+        duration: "Duration",
+        cd: { talent: "burst", label: "CD" },
+      },
+    ],
   },
   // Offensive Directive (#458): his special Charged Attack gives 15 stacks for 18s (Normal Attack table). Wiki tooltip
   // (in-game text, fetched 2026-11-16, comment on #458): "In the Radiance: Stellar-Conduct state: When a nearby active
@@ -412,7 +506,25 @@ const SPEC = {
     duration: "Source Sample Activation Duration",
     cd: "CD",
   },
-  "Yun Jin": { talent: "burst", values: [{ kind: "flatDmgFromDef", label: "DMG Increase", unit: "of Yun Jin's DEF as flat Normal Attack DMG", appliesTo: ["normal"] }], duration: "Duration", cd: "CD" },
+  // #481: her passive 2 Breaking Conventions adds "2.5%/5%/7.5%/11.5% of Yun Jin's DEF when the party contains characters
+  // of 1/2/3/4 Elemental Types" (plus, by element types), and Flying Cloud Flag Formation ends after its "Trigger Quota"
+  // of Normal Attack hits (stacks, used by the carry's Normal Attack hits only: stacksOnTypes).
+  "Yun Jin": {
+    talent: "burst",
+    values: [
+      {
+        kind: "flatDmgFromDef",
+        label: "DMG Increase",
+        unit: "of Yun Jin's DEF as flat Normal Attack DMG",
+        appliesTo: ["normal"],
+        stacksOnTypes: ["normal"],
+        plus: { from: "passive2", re: /further increased by ([\d.]+)%\/([\d.]+)%\/([\d.]+)%\/([\d.]+)% of Yun Jin's DEF/, steps: { count: "elementTypes" } },
+      },
+    ],
+    duration: "Duration",
+    cd: "CD",
+    stacks: "Trigger Quota",
+  },
 
   // His Burst triggers it (#186): only in the teams he Bursts in (ALBEDO_BURST_TEAMS).
   Albedo: { from: "passive2", values: [{ kind: "em", re: /Elemental Mastery of nearby party members by (\d+)/, unit: "EM", carryReactions: ALBEDO_BURST_TEAMS }], duration: /for (\d+)s/, cd: { talent: "burst", label: "CD" } },
@@ -429,6 +541,18 @@ const SPEC = {
     from: "passive1",
     values: [{ kind: "resShred", re: /Pyro and Electro RES of the opponent\(s\) affected by this Overloaded reaction will be decreased by (\d+)%/, unit: "Pyro/Electro RES after Overloaded, only when every member is Pyro or Electro", percent: true, elements: ["Pyro", "Electro"], teamOnly: ["Pyro", "Electro"] }],
     duration: /decreased by \d+% for (\d+)s/,
+    // Passive 2 (#482): "After Chevreuse fires an Overcharged Ball [...], nearby Pyro and Electro characters in the party
+    // gain 1% increased ATK for every 1,000 Max HP Chevreuse has for 30s. ATK can be increased by up to 40% in this way."
+    // The Ball comes from Overloaded, so in the same all-Pyro/Electro teams as passive 1; 30s per Skill CD: always up
+    // (estimate: she fires a Ball every Skill).
+    also: [
+      {
+        from: "passive2",
+        values: [{ kind: "atkPct", re: /gain (\d+)% increased ATK for every 1,000 Max HP/, unit: "ATK % per 1,000 of Chevreuse's Max HP (up to 40%), Pyro/Electro carries in all-Pyro/Electro teams", percent: true, perHp: 1000, max: 0.4, elements: ["Pyro", "Electro"], teamOnly: ["Pyro", "Electro"] }],
+        duration: /for (\d+)s\. ATK can be increased/,
+        cd: { talent: "skill", label: "CD" },
+      },
+    ],
   },
   // C1 (#450): "When a nearby active character other than Citlali deals DMG [...] 1 stack of Stellar Blade will be consumed
   // to increase the DMG dealt by 200% of Citlali's Elemental Mastery", 10 stacks per Skill (the 3 more after Frozen or
@@ -660,6 +784,11 @@ const SPEC = {
     values: [{ kind: "emFromEm", re: /equal to (\d+)% of Sucrose's Elemental Mastery/, unit: "of Sucrose's EM as EM", percent: true }],
     duration: /for (\d+)s/,
     also: [
+      // Passive 1 (#482): "When Sucrose triggers a Swirl or Stellar Swirl reaction, all characters in the party with the
+      // matching element (excluding Sucrose) have their Elemental Mastery increased by 50 for 8s": she swirls the carry's
+      // element. 8s per Skill swirl, every Skill CD (15s): 53% (Jessie, 2026-12-10: "always up" was too generous; her
+      // Burst's swirls add some, left out: estimate, a lower bound).
+      { from: "passive1", values: [{ kind: "em", re: /Elemental Mastery increased by (\d+) for/, unit: "EM for a Pyro/Hydro/Electro/Cryo carry (Swirl)", elements: ["Pyro", "Hydro", "Electro", "Cryo"] }], duration: /for (\d+)s/, table: "skill", cd: { talent: "skill", label: "CD" } },
       {
         from: "c6",
         constellation: 6,
@@ -686,6 +815,18 @@ const SPEC = {
     constellation: 2,
     values: [{ kind: "reactionBonus", re: /Lunar-Crystallize Reaction DMG is increased by (\d+)%/, unit: "Lunar-Crystallize DMG % while she's on field (C2)", percent: true, reactions: ["lunar-crystallize"], whileOnField: true, ownHits: true }],
   },
+  // Passive 1 (#482): "Lea Lotus Lamp will obtain one level of Overflowing Lotuslight every second it is on the field,
+  // increasing the Elemental Mastery of active character(s) within its AoE by 6. Overflowing Lotuslight has a maximum of
+  // 10 stacks." Over the lamp's 12s: 0, 1, ... 9 stacks, then 10 for 2s, 65/12 stacks on average (worked out here; the
+  // carry taken as in its AoE throughout: estimate).
+  "Traveler (Dendro)": {
+    from: "passive1",
+    burst: true,
+    values: [{ kind: "em", re: /within its AoE by (\d+)/, scale: 65 / 12, unit: "EM (Lea Lotus Lamp, average stacks)" }],
+    table: "burst",
+    duration: "Lea Lotus Lamp Duration",
+    cd: { talent: "burst", label: "CD" },
+  },
   Xianyun: { from: "passive2", values: [{ kind: "flatDmgFromAtk", re: /increased by (\d+)% of Xianyun's ATK/, unit: "of Xianyun's ATK as flat Plunge DMG (max 9,000)", percent: true, appliesTo: ["plunge"], max: 9000 }] },
   Xinyan: { from: "passive2", values: [{ kind: "dmgBonus", re: /deal (\d+)% increased Physical DMG/, unit: "Physical DMG %", percent: true, physical: true }] },
   // C2 (#106): "Decreases the Hydro RES of opponents hit by sword rain attacks by 15% for 4s": while his Burst's swords
@@ -704,7 +845,15 @@ const SPEC = {
   // increase for 15s"; the further 1% per Tricks of the Trouble-Maker stack is left out (estimate: low).
   Yoimiya: {
     from: "passive2",
-    values: [{ kind: "atkPct", re: /gain a (\d+)% ATK increase/, unit: "ATK % (party, not her)", percent: true }],
+    // Passive 2 (#482): "a further ATK Bonus [...] based on the number of [...] 'Tricks of the Trouble-Maker' stacks
+    // Yoimiya possesses when using Ryuukin Saxifrage. Each stack increases this ATK Bonus by 1%." KQM's quick guide
+    // (keqingmains.com/q/yoimiya-quickguide, fetched 2026-12-11) puts her Burst after her Skill combo in most sample
+    // rotations ("Yoimiya E [combo] > Bennett E N1 > (Yoimiya Q)"), and passive 1's stacks "can last up to 3s after
+    // Niwabi Fire-Dance ends" (KQM library): her E 3[N5] lands 21 hits, so she bursts at passive 1's cap of 10 (estimate).
+    values: [
+      { kind: "atkPct", re: /gain a (\d+)% ATK increase/, unit: "ATK % (party, not her)", percent: true },
+      { kind: "atkPct", re: /Each stack increases this ATK Bonus by (\d+)%/, scale: 10, unit: "ATK % (party, not her) from 10 Tricks stacks", percent: true },
+    ],
     duration: /ATK increase for (\d+)s/,
     cd: { talent: "burst", label: "CD" },
     burst: true,
@@ -738,11 +887,14 @@ const limits = (v) => ({
   ...(v.carryReactions ? { carryReactions: v.carryReactions } : {}),
   ...(v.notCarryReactions ? { notCarryReactions: v.notCarryReactions } : {}),
   ...(v.stacksOnLunar ? { stacksOnLunar: true } : {}),
+  ...(v.stacksOnTypes ? { stacksOnTypes: v.stacksOnTypes } : {}),
+  ...(v.elementalOnly ? { elementalOnly: true } : {}),
   ...(v.whileOnField ? { whileOnField: true } : {}),
   ...(v.perEm ? { perEm: v.perEm } : {}),
   ...(v.weapons ? { weapons: v.weapons } : {}),
   ...(v.perBurstCost ? { perBurstCost: true } : {}),
   ...(v.ascendantGleam ? { ascendantGleam: true } : {}),
+  ...(v.nascentOnly ? { nascentOnly: true } : {}), // only below Ascendant Gleam (Lauma's passive 1, #482)
   ...(v.carryElement ? { carryElement: true } : {}), // only the carry's element (Nicole's C2 Guidance shred, #450)
   ...(v.ownHits ? { ownHits: true } : {}), // also on their own hits when they carry (Zibai's C2, #450) // only at Ascendant Gleam (Aino's C6, #450)
   ...(v.stacks ? { stacks: v.stacks } : {}), // a text value's uses per cd, one per hit (Layla's C4 Dawn Star, #450)
@@ -791,7 +943,23 @@ function fromBurst(id, from, talents) {
 // spec.also: more specs for the same buffer, from other talents (Shenhe's Burst RES shred, #177).
 // spec.constellation (#106): the values need that constellation (`from: "c6"`); spec.burst: they come from the Burst
 // though their text is a constellation's (Faruzan's C6 needs Prayerful Wind's Benefit).
+// A Burst's Elemental Infusion for teammates' melee attacks (#481: Candace's Hydro), checked against the Burst text, up
+// for the Burst's uptime (damage.ts teammateInfusion).
+// The infusion's own talent, duration and CD labels when the buff entry reads another talent (#482: Chongyun's Skill
+// field, beside his passives); `burst` only for a Burst's.
+function infusionOf(id, spec) {
+  if (!spec.infusion) return {};
+  const talents = talentsOf(id);
+  const talent = spec.infusion.talent ?? spec.talent;
+  const text = talents[COMBAT[talent]].description.replace(/\s+/g, " ");
+  if (!spec.infusion.re.test(text)) throw new Error(`${id}: infusion pattern ${spec.infusion.re} not found in ${talent}`);
+  const attrs = talents[COMBAT[talent]].attributes;
+  const up = uptime(tableValue(attrs, spec.infusion.duration ?? spec.duration, id), tableValue(attrs, spec.infusion.cd ?? spec.cd, id));
+  return { infusion: { element: spec.infusion.element, uptime: up, ...(talent === "burst" ? { burst: true } : {}) } };
+}
+
 function readBuffs(id, spec) {
+  if (spec.infusion) return readBuffs(id, { ...spec, infusion: undefined });
   if (spec.also) return [...readBuffs(id, { ...spec, also: undefined }), ...spec.also.flatMap((s) => readBuffs(id, s))];
   if (spec.constellation || spec.burst) {
     const { constellation, burst, ...rest } = spec;
@@ -1450,14 +1618,41 @@ function readStellar(id, spec) {
 //       to each of a "×N" row's instances (Lan Yan's Burst, #252)
 //   dmgBonusPer: a passive that raises this hit's DMG per point of a stat, read from its text, e.g. Dendro
 //       Traveler's 0.15% per EM: { from: "passive2", re: /Razorgrass Blade by ([\d.]+)%/, stat: "em" }; written as
-//       `dmgBonusPerStat: { em: 0.0015 }` (DMG Bonus added per point) (#172)
+//       `dmgBonusPerStat: { em: 0.0015 }` (DMG Bonus added per point) (#172); `per`: the text's bonus is per that many
+//       points, `max`: a pattern for its cap, written as `dmgBonusMax` (Furina's Salon Members, #482); stat "er": Energy
+//       Recharge as a ratio (Alyosha, Mona); `over`: only the points past it (Nahida); `panel`: on the character screen,
+//       so only without a build (Mona)
+//   ownBonus: { from, re, panel } a flat DMG Bonus of their own from a passive (Xingqiu's 20% Hydro, #482)
+//   dmgBonusPer's whenReaction: only while the team triggers it (Emilie's against Burning opponents, #482)
+//   factorPer: { from, re, stat, per, over, max } more of the original DMG per `per` points past `over`, capped; on direct
+//       Lunar hits too (Odette's Stellar Glimmer DMG, #482)
+//   critRatePer: { from, re, stat, over, max } CRIT Rate per point of a stat (Nahida's Tri-Karma, #482)
+//   shrine: a Burst field's bonus by teammates' elements (Nahida's Shrine of Maya, #482)
 //   boost: a passive that raises the DMG of a limited number of this source's hits per use by a share of a stat, capped
 //       (Durin's Primordial Fusion, #195): { from, stacks, re, per, stat, max }, regexes into its text; written as
 //       `boost: { stacks, perPoint, stat, max }`
+// Emilie's passive 2 (#482): "Emilie deals increased DMG to Burning opponents based on her ATK, with every 1,000 ATK
+// increasing DMG dealt by 15%. The maximum DMG bonus that can be gained this way is 36%": while the team Burns (estimate:
+// up throughout, as Burning's own damage is taken).
+const EMILIE_P2 = { from: "passive2", re: /every 1,000 ATK increasing DMG dealt by (\d+)%/, stat: "atk", per: 1000, max: /maximum DMG bonus that can be gained this way is (\d+)%/, whenReaction: "burning" };
+const COLUMBINA_LUNACY = { from: "passive1", re: /increasing her CRIT Rate by (\d+)% for/, duration: /CRIT Rate by \d+% for (\d+)s/, max: /stacked up to (\d+) times/, every: "skill: Gravity Interference: Lunar-Charged DMG", reactions: ["lunar-charged", "lunar-bloom", "lunar-crystallize"] };
+const BAIZHU_P1 = { from: "passive1", re: /equal to or more than 50%, Baizhu gains (\d+)% Dendro DMG Bonus/ };
+const SIGEWINNE_P1 = { from: "passive1", re: /Sigewinne gains an? (\d+)% Hydro DMG Bonus/ };
+const GOROU_JUUGA = { from: "passive2", re: /Skill DMG and Crystal Collapse DMG increased by ([\d.]+)% of DEF/, stat: "def" };
+const ALYOSHA_P2 = { from: "passive2", re: /by ([\d.]+)% for every 1% of his Energy Recharge/, stat: "er", per: 0.01, max: /Up to a (\d+)% increase/ };
+// Mona's passive 2 (#482): "Increases Mona's Hydro DMG Bonus by a degree equivalent to 20% of her Energy Recharge rate";
+// on her character screen, so only for a member without a build (`panel`).
+const MONA_P2 = { from: "passive2", re: /equivalent to (\d+)% of her Energy Recharge/, stat: "er", panel: true };
+// Xingqiu's passive 2 (#482): "Xingqiu gains a 20% Hydro DMG Bonus", on his character screen too.
+const XINGQIU_P2 = { from: "passive2", re: /gains a (\d+)% Hydro DMG Bonus/, panel: true };
+const LAUMA_P2 = { from: "passive2", re: /Elemental Skill is increased by ([\d.]+)%/, stat: "em", max: /maximum increase obtainable this way is (\d+)%/ };
 const YAE_ENHANCED = { from: "passive4", re: /This effect can trigger once every ([\d.]+)s/ };
 const QIQI_CD = { from: "passive4", re: /Herald of Frost is reduced to (\d+)s/ };
 // Odette's Radiance (#98): after Coda at Dawn's Tolling her Dance Double's moves also deal Stellar-Conduct or Stellar
 // Swirl DMG (the row's first or second value), one group each, by the team's Stellar reaction.
+// Odette's passive 2 (#482): "For every 100 ATK Odette has over 1,000, her Stellar Glimmer DMG is additionally increased
+// by 1.5% of the original DMG. She can deal up to 30% more additional DMG in this way."
+const ODETTE_P2 = { from: "passive2", re: /her Stellar Glimmer DMG is additionally increased by ([\d.]+)%/, stat: "atk", per: 100, over: /Odette has over ([\d,]+)/, max: /up to (\d+)% more/ };
 const odetteStellar = (move) =>
   ["stellar-conduct", "stellar-swirl"].map((r, pick) => ({
     talent: "skill",
@@ -1471,6 +1666,7 @@ const odetteStellar = (move) =>
     whenReaction: r,
     pickOne: `odette-${move.toLowerCase()}`,
     when: { radiance: true },
+    factorPer: ODETTE_P2,
   }));
 // Durin's Primordial Fusion (passive 2, #195), on both dragons.
 const DURIN_FUSION = { from: "passive2", stacks: /gains (\d+) stacks of Primordial Fusion/, re: /by ([\d.]+)% of the original DMG for every 100 ATK/, per: 100, stat: "atk", max: /maximum of (\d+)% additional DMG/ };
@@ -1525,7 +1721,8 @@ const SUBDPS = {
   ],
   "Kuki Shinobu": [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "skill", label: "Grass Ring of Sanctification DMG", every: /every ([\d.]+)s/, duration: "Duration", cd: "CD" },
+    // Passive 2 (#482): Sanctifying Ring's "DMG dealt is increased by 25% of Elemental Mastery".
+    { talent: "skill", label: "Grass Ring of Sanctification DMG", every: /every ([\d.]+)s/, duration: "Duration", cd: "CD", addScaling: [{ from: "passive2", re: /DMG dealt is increased by (\d+)% of Elemental Mastery/, stat: "em" }] },
     { talent: "burst", label: "Single Instance DMG", hits: "rate", cd: "CD" },
   ],
   // Lan Yan off field (#252): her Skill's thrown Feathermoon Rings "deal three instances of Anemo DMG total, even if
@@ -1552,14 +1749,20 @@ const SUBDPS = {
     { talent: "skill", label: "Pressurized Collapse Vortex DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
   ],
-  // Batch 3. Left out for want of a count: Chevreuse's Secondary Explosive Shells and Overcharged Ball (Overloaded
-  // only), Yaoyao's Burst radishes (they depend on how many Yuegui are out), Layla's Shooting Stars.
+  // Batch 3. Left out for want of a count: Chevreuse's Secondary Explosive Shells, Yaoyao's Burst radishes (they depend
+  // on how many Yuegui are out), Layla's Shooting Stars.
+  // Passive 1 (#482): "When their HP is equal to or more than 50%, Baizhu gains 25% Dendro DMG Bonus" (the active
+  // character's HP). Estimate: above 50% throughout, as he heals them.
   Baizhu: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Spiritvein DMG", hits: "rate", cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", ownBonus: BAIZHU_P1 },
+    { talent: "burst", label: "Spiritvein DMG", hits: "rate", cd: "CD", ownBonus: BAIZHU_P1 },
   ],
+  // Her Overcharged Ball (#482): "Chevreuse gains 1 Overcharged Ball every time a nearby character in the party triggers an
+  // Overloaded reaction, and can have up to 1": in Overloaded teams her Hold fires it each Skill, in place of Press (KQM
+  // quick guide and Sportskeeda's Overloaded guide: trigger Overloaded, then Hold E). Estimate: a Ball ready every Skill.
   Chevreuse: [
-    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD" },
+    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD", when: { unless: ["overloaded"] } },
+    { talent: "skill", label: "Overcharged Ball DMG", hits: 1, cd: "CD", whenReaction: "overloaded" },
     { talent: "burst", label: "Explosive Grenade DMG", hits: 1, cd: "CD" },
   ],
   Diona: [
@@ -1579,15 +1782,17 @@ const SUBDPS = {
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Continuous Field DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "Inuzaka All-Round Defense: Skill DMG increased by 156% of DEF · Juuga: Forward Unto Victory:
+  // Skill DMG and Crystal Collapse DMG increased by 15.6% of DEF".
   Gorou: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Crystal Collapse DMG", every: /Generates 1 Crystal Collapse every ([\d.]+)s/, duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", addScaling: [{ from: "passive2", re: /Inuzaka All-Round Defense: Skill DMG increased by ([\d.]+)% of DEF/, stat: "def" }] },
+    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD", addScaling: [GOROU_JUUGA] },
+    { talent: "burst", label: "Crystal Collapse DMG", every: /Generates 1 Crystal Collapse every ([\d.]+)s/, duration: "Duration", cd: "CD", addScaling: [GOROU_JUUGA] },
   ],
   Mona: [
-    { talent: "skill", label: "DoT", hits: "rate", cd: "CD" },
-    { talent: "skill", label: "Explosion DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Illusory Bubble Explosion DMG", hits: 1, cd: "CD" },
+    { talent: "skill", label: "DoT", hits: "rate", cd: "CD", dmgBonusPer: [MONA_P2] },
+    { talent: "skill", label: "Explosion DMG", hits: 1, cd: "CD", dmgBonusPer: [MONA_P2] },
+    { talent: "burst", label: "Illusory Bubble Explosion DMG", hits: 1, cd: "CD", dmgBonusPer: [MONA_P2] },
   ],
   Nicole: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
@@ -1675,6 +1880,18 @@ const SUBDPS = {
     { talent: "skill", label: "Herald of Frost DMG", hits: "rate", cd: "CD", alternatives: [{ when: { radiance: true }, cd: QIQI_CD }] },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Stellar-Conduct DMG", hits: 1, cd: "CD", lunar: "stellar-conduct", when: { reaction: "stellar-conduct", radiance: true } },
+    // Her Revelation Herald (#482, kit-overrides.json): "If your current active character hits an opponent with an attack,
+    // the Herald of Frost will perform a coordinated attack on the opponent": once per "Herald of Frost Coordinated Attack
+    // CD" (2.2s) over the Herald's Duration (estimate: the carry hits in every 2.2s).
+    {
+      talent: "skill",
+      label: "Herald of Frost Coordinated Attack DMG",
+      every: "Herald of Frost Coordinated Attack CD",
+      duration: "Duration",
+      cd: "CD",
+      when: { radiance: true },
+      alternatives: [{ when: { radiance: true }, cd: QIQI_CD }],
+    },
   ],
   Sayu: [
     { talent: "skill", label: "Fuufuu Whirlwind Kick Press DMG", hits: 1, cd: "CD" },
@@ -1684,7 +1901,16 @@ const SUBDPS = {
   Thoma: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Fiery Collapse DMG", onCarryNormal: true, every: /Fiery Collapse can be triggered once every ([\d.]+)s/, duration: "Scorching Ooyoroi Duration", cd: "CD" },
+    // Passive 2 (#482): "DMG dealt by Crimson Ooyoroi's Fiery Collapse is increased by 2.2% of Thoma's Max HP".
+    {
+      talent: "burst",
+      label: "Fiery Collapse DMG",
+      onCarryNormal: true,
+      every: /Fiery Collapse can be triggered once every ([\d.]+)s/,
+      duration: "Scorching Ooyoroi Duration",
+      cd: "CD",
+      addScaling: [{ from: "passive2", re: /increased by ([\d.]+)% of Thoma's Max HP/, stat: "hp" }],
+    },
   ],
   "Traveler (Electro)": [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
@@ -1735,10 +1961,12 @@ const SUBDPS = {
     { talent: "burst", label: "Burst DMG", hits: 1, cd: "CD", when: { carryReactions: ALBEDO_BURST_TEAMS } },
     { talent: "burst", label: "Fatal Blossom DMG", hits: /(\d+) Fatal Blossoms/, cd: "CD", when: { carryReactions: ALBEDO_BURST_TEAMS } },
   ],
+  // Passive 2 (#482): "Increases the DMG Alyosha deals with his Elemental Skill and Elemental Burst by 0.35% for every 1%
+  // of his Energy Recharge. Up to a 70% increase", on all of these.
   Alyosha: [
-    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Fulgurite Hunting Field DMG", every: /Every (\d+)s, deals/, duration: "Duration", cd: "CD" },
-    { talent: "burst", label: "Tugarin DMG", every: /maul them every (\d+)s/, duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD", dmgBonusPer: [ALYOSHA_P2] },
+    { talent: "burst", label: "Fulgurite Hunting Field DMG", every: /Every (\d+)s, deals/, duration: "Duration", cd: "CD", dmgBonusPer: [ALYOSHA_P2] },
+    { talent: "burst", label: "Tugarin DMG", every: /maul them every (\d+)s/, duration: "Duration", cd: "CD", dmgBonusPer: [ALYOSHA_P2] },
   ],
   Amber: [
     { talent: "skill", label: "Explosion DMG", hits: 1, cd: "CD" },
@@ -1778,10 +2006,13 @@ const SUBDPS = {
     },
     { talent: "burst", label: "Spiritvessel Skull DMG", hits: 1, cd: "CD" },
   ],
+  // Passive 1 (#482): "When triggering Gravity Interference, Columbina gains the Lunacy effect, increasing her CRIT Rate
+  // by 5% for 10s. This effect can be stacked up to 3 times": one per Gravity Interference (every 6s, kit-overrides.json),
+  // so 10/6 stacks on average, on all her hits in teams with a Lunar reaction (Gravity Interference needs one).
   Columbina: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "skill", label: "Gravity Ripple: Continuous DMG", every: "rate", duration: "Gravity Ripple Duration", cd: "CD" },
-    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", ownCrit: COLUMBINA_LUNACY },
+    { talent: "skill", label: "Gravity Ripple: Continuous DMG", every: "rate", duration: "Gravity Ripple Duration", cd: "CD", ownCrit: COLUMBINA_LUNACY },
+    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD", ownCrit: COLUMBINA_LUNACY },
     // Gravity Interference (#151): one kind per trigger, the Lunar reaction that built the most Gravity. Rate: every
     // 6s at C0 (kit-overrides.json); KeqingMains' Columbina quick guide (accessed 2026-10-12): C2 "decreases the
     // interval between each Gravity Interference attack from 6s to around 4.5s", and the type is "based on the most
@@ -1795,6 +2026,7 @@ const SUBDPS = {
       lunar: r.toLowerCase(),
       whenReaction: r.toLowerCase(),
       pickOne: "Gravity Interference",
+      ownCrit: COLUMBINA_LUNACY,
     })),
   ],
   Collei: [
@@ -1854,12 +2086,30 @@ const SUBDPS = {
       ],
     })),
   ],
+  // Burning teams (#482): "When nearby opponents are affected by Burning, they will give off Scents at intervals, and 1
+  // Scent can be created this way every 2s. [...] The Lumidouce Case will level up after gathering 2 of them" and fire 2
+  // Puffs. Passive 1: "Each time it collects 2 Scents, the Level 2 Lumidouce Case will consume Scents and release Cleardew
+  // Cologne that deals AoE Dendro DMG equal to 600% of Emilie's ATK" ("not considered Elemental Skill DMG"). Estimate,
+  // with Burning from the cast and one opponent: Scents at 2s and 4s level the Case up, so 4s at Level 1 and the rest of
+  // her 14s Skill CD at Level 2 (a new Case starts at Level 1); Scents at 6/8s and 10/12s release 2 Colognes per cast.
   Emilie: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "Skill CD" },
-    { talent: "skill", label: "Level 1 Lumidouce Case Attack DMG", every: "rate", duration: "Lumidouce Case Duration", cd: "Skill CD" },
-    { talent: "skill", label: "Spiritbreath Thorn DMG", every: "Spiritbreath Thorn Interval", duration: "Lumidouce Case Duration", cd: "Skill CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
+    { talent: "skill", label: "Level 1 Lumidouce Case Attack DMG", every: "rate", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
+    { talent: "skill", label: "Level 2 Lumidouce Case Attack DMG", every: "rate", duration: "rate", cd: "Skill CD", whenReaction: "burning", dmgBonusPer: [EMILIE_P2] },
+    {
+      talent: "skill",
+      label: "Cleardew Cologne",
+      name: "Cleardew Cologne (passive 1)",
+      passive: { from: "passive1", re: /equal to (\d+)% of Emilie's ATK/, stat: "atk" },
+      hits: 2,
+      cd: "Skill CD",
+      asPassive: true,
+      whenReaction: "burning",
+      dmgBonusPer: [EMILIE_P2],
+    },
+    { talent: "skill", label: "Spiritbreath Thorn DMG", every: "Spiritbreath Thorn Interval", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
     // Dew falls every 0.3s, but one opponent can be targeted only every 0.7s: that's the single-target rate.
-    { talent: "burst", label: "Level 3 Lumidouce Case Attack DMG", every: /1 opponent can become the target every ([\d.]+) seconds/, duration: "Level 3 Lumidouce Case Duration", cd: "CD" },
+    { talent: "burst", label: "Level 3 Lumidouce Case Attack DMG", every: /1 opponent can become the target every ([\d.]+) seconds/, duration: "Level 3 Lumidouce Case Duration", cd: "CD", dmgBonusPer: [EMILIE_P2] },
   ],
   Escoffier: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "Press CD" },
@@ -1886,6 +2136,22 @@ const SUBDPS = {
     { talent: "skill", label: "Summoning DMG", hits: 1, cd: "CD" },
     { talent: "skill", label: "Oz's ATK DMG", every: "rate", duration: "rate", cd: "CD" },
     { talent: "burst", label: "Falling Thunder DMG", hits: 1, cd: "CD" },
+    // Passive 2 (#482): "If your current active character triggers an Electro-related Elemental Reaction when Oz is on
+    // the field, the opponent shall be stricken with Thundering Retribution that deals Electro DMG equal to 80% of
+    // Fischl's ATK": one per reacting carry hit while Oz is out (kit-overrides.json hitRates: 20s of 25s), at most once
+    // every 0.5s, Spread excluded (Jessie, 2026-12-11, in-game text), when the carry's combo reaction is Electro-related. Not Skill DMG. Left out: Electro Swirl and Electro Crystallize (which
+    // element is swirled isn't modeled) and reactions other than the carry's main one (estimate).
+    {
+      talent: "skill",
+      label: "Thundering Retribution",
+      name: "Thundering Retribution (passive 2)",
+      passive: { from: "passive2", re: /equal to (\d+)% of Fischl's ATK/, stat: "atk" },
+      every: "rate",
+      duration: "rate",
+      cd: "CD",
+      asPassive: true,
+      perCarryReaction: ["aggravate", "quicken", "overloaded", "electrocharged", "superconduct", "hyperbloom", "lunar-charged", "stellar-conduct"],
+    },
   ],
   Furina: [
     { talent: "skill", label: "Ousia Bubble DMG", hits: 1, cd: "CD" },
@@ -1899,6 +2165,9 @@ const SUBDPS = {
       // Only members above 50% HP count, and the Salon drains them to 50%: without another healer they stay there
       // after the first rotation, so the bonus needs a healer (#130), like her Fanfare ceiling.
       timesNeedsHealer: true,
+      // Passive 2 (#482): "Every 1,000 points of Furina's Max HP can [...] increase Salon Members' DMG dealt by 0.7%, up
+      // to a maximum of 28%."
+      dmgBonusPer: [{ from: "passive2", re: /increase Salon Members' DMG dealt by ([\d.]+)%/, stat: "hp", per: 1000, max: /Salon Members' DMG dealt by [\d.]+%, up to a maximum of (\d+)%/ }],
     })),
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
   ],
@@ -1927,16 +2196,19 @@ const SUBDPS = {
     { talent: "burst", label: "Purrsonal Coordinated Assistance Robot DMG", hits: "rate", cd: "CD", when: { ascendantGleam: true } },
   ],
   Kachina: [
-    { talent: "skill", label: "Turbo Twirly Independent DMG", every: "rate", duration: "rate", cd: "CD" },
+    // Passive 2 (#482): "Turbo Twirly's DMG is increased by 20% of Kachina's DEF".
+    { talent: "skill", label: "Turbo Twirly Independent DMG", every: "rate", duration: "rate", cd: "CD", addScaling: [{ from: "passive2", re: /increased by (\d+)% of Kachina's DEF/, stat: "def" }] },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
   ],
   Kaeya: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "DMG dealt by her Elemental Skill is increased by 0.04%. The maximum increase obtainable this way is
+  // 32%", per point of EM: on her Skill's regular hits (direct Lunar hits take no DMG Bonus).
   Lauma: [
-    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD" },
-    { talent: "skill", label: "Frostgrove Sanctuary Attack DMG", every: "rate", duration: "Frostgrove Sanctuary Duration", cd: "CD" },
+    { talent: "skill", label: "Press DMG", hits: 1, cd: "CD", dmgBonusPer: [LAUMA_P2] },
+    { talent: "skill", label: "Frostgrove Sanctuary Attack DMG", every: "rate", duration: "Frostgrove Sanctuary Duration", cd: "CD", dmgBonusPer: [LAUMA_P2] },
     // Her Hold (#430): "Lauma consumes all Verdant Dew and intones a Hymn of Eternal Rest, dealing one regular instance of
     // AoE Dendro DMG and another instance of AoE Dendro DMG that is considered Lunar-Bloom DMG" (wiki Lauma, fetched
     // 2026-10-31), the second at "2-Hit Hold DMG" of EM per Verdant Dew, "a maximum of 3 Verdant Dew" a cast. The party
@@ -1970,14 +2242,31 @@ const SUBDPS = {
     { talent: "skill", label: "Stack 3 Conductive Hold DMG", hits: 1, cd: "Holding CD" },
     { talent: "burst", label: "Discharge DMG", hits: "rate", cd: "CD" },
   ],
+  // Passive 2 (#482): "After the Bogglecat Box [...] performs Elemental Conversion, Lynette's Elemental Burst will deal
+  // 15% more DMG": on the Vivid Shots, which only fire after it. Left out: the Box's own hits after its conversion (when
+  // it converts isn't modeled).
   Lynette: [
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Bogglecat Box DMG", hits: "rate", cd: "CD" },
-    { talent: "burst", label: "Vivid Shot DMG", hits: "rate", cd: "CD" }, // once it absorbs Hydro/Pyro/Cryo/Electro
+    { talent: "burst", label: "Vivid Shot DMG", hits: "rate", cd: "CD", ownBonus: { from: "passive2", re: /Elemental Burst will deal (\d+)% more DMG/ } }, // once it absorbs Hydro/Pyro/Cryo/Electro
   ],
   Nahida: [
     { talent: "skill", label: "Hold DMG", hits: 1, cd: "Seed of Skandha Duration" },
-    { talent: "skill", label: "Tri-Karma Purification DMG", every: "Tri-Karma Purification Trigger Interval", duration: "Seed of Skandha Duration", cd: "Hold CD", needsReaction: /(After you trigger Elemental Reactions on opponents)/ },
+    {
+      talent: "skill",
+      label: "Tri-Karma Purification DMG",
+      every: "Tri-Karma Purification Trigger Interval",
+      duration: "Seed of Skandha Duration",
+      cd: "Hold CD",
+      needsReaction: /(After you trigger Elemental Reactions on opponents)/,
+      // Passive 2 (#482): "Each point of Nahida's Elemental Mastery beyond 200 will grant 0.1% Bonus DMG and 0.03% CRIT
+      // Rate to Tri-Karma Purification [...] A maximum of 80% Bonus DMG and 24% CRIT Rate".
+      dmgBonusPer: [{ from: "passive2", re: /beyond 200 will grant ([\d.]+)% Bonus DMG/, stat: "em", over: 200, max: /maximum of (\d+)% Bonus DMG/ }],
+      critRatePer: { from: "passive2", re: /Bonus DMG and ([\d.]+)% CRIT Rate/, stat: "em", over: 200, max: /Bonus DMG and (\d+)% CRIT Rate can be granted/ },
+      // Her Burst's Shrine of Maya (#482), by Pyro and Electro teammates (1 or 2+): more Tri-Karma DMG, a shorter interval.
+      // Its 15s field outlasts its 13.5s CD, so it is up whenever her Burst is (the rotations her Energy funds).
+      shrine: { talent: "burst", elements: ["Pyro"], labels: ["Pyro: DMG Bonus|1 Character", "Pyro: DMG Bonus|2 Characters"], intervalElements: ["Electro"], intervalLabels: ["Electro: Trigger Interval Decrease|1 Character", "Electro: Trigger Interval Decrease|2 Characters"] },
+    },
   ],
   Nilou: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
@@ -1989,7 +2278,7 @@ const SUBDPS = {
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "skill", label: '"Plume" Dance Move DMG', every: "rate", duration: "Solo Dance Double Duration", cd: "CD" },
     { talent: "skill", label: '"Wing" Dance Move DMG', every: "rate", duration: "Solo Dance Double Duration", cd: "CD" },
-    { talent: "skill", label: "Coda at Dawn's Tolling Stellar-Conduct/Stellar Swirl DMG", hits: 1, cd: "Coda at Dawn's Tolling CD" },
+    { talent: "skill", label: "Coda at Dawn's Tolling Stellar-Conduct/Stellar Swirl DMG", hits: 1, cd: "Coda at Dawn's Tolling CD", factorPer: ODETTE_P2 },
     ...odetteStellar("Plume"),
     ...odetteStellar("Wing"),
     { talent: "burst", label: "Slash DMG", hits: 1, cd: "CD" },
@@ -2004,15 +2293,30 @@ const SUBDPS = {
     { talent: "skill", label: "Ring-A-Ding-Ding! Hexhunter Chime DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Witchlure Bell DMG", hits: "rate", cd: "CD" },
+    // Passive 1 (#482): during her Burst, a Witchlure Bell hit that "triggers Swirl or Stellar Swirl" also summons "a
+    // Banehunter Oathhammer that will deal 150% of Prune's ATK", "considered Elemental Burst DMG". Estimate: every Bell
+    // hit swirls in Swirl and Stellar Swirl teams (6 per Burst, as the Bell). Left out: its converted element (it is
+    // read as her Anemo).
+    {
+      talent: "burst",
+      label: "Witchlure Bell DMG",
+      name: "Banehunter Oathhammer (passive 1)",
+      passive: { from: "passive1", re: /deal (\d+)% of Prune's ATK/, stat: "atk" },
+      hits: "rate",
+      cd: "CD",
+      when: { reactions: ["swirl", "stellar-swirl"] },
+    },
   ],
   Rosaria: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Ice Lance DoT", hits: "rate", cd: "CD" },
   ],
+  // Passive 1 (#482): "Semi-Strict Bedrest" for 18s after her Skill, "Sigewinne gains an 8% Hydro DMG Bonus". Estimate:
+  // her Burst lands within those 18s (Skill then Burst). Left out: Convalescence's flat DMG on off-field teammates' Skills.
   Sigewinne: [
-    { talent: "skill", label: "Bolstering Bubblebalm DMG", hits: /After bouncing (\d+) times/, cd: "CD" },
-    { talent: "burst", label: "Skill DMG", every: "rate", duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Bolstering Bubblebalm DMG", hits: /After bouncing (\d+) times/, cd: "CD", ownBonus: SIGEWINNE_P1 },
+    { talent: "burst", label: "Skill DMG", every: "rate", duration: "Duration", cd: "CD", ownBonus: SIGEWINNE_P1 },
   ],
   // Passive 2 Verdant Luxury (#172): "Every point of Elemental Mastery ... increases the DMG dealt by Razorgrass Blade
   // by 0.15% and the DMG dealt by Surgent Manifestation by 0.1%" (Skill and Burst).
@@ -2059,6 +2363,8 @@ const SUBDPS = {
       cd: "CD",
       factor: { from: "passive4", re: /Venti's Stormeye deals (\d+)% of its original DMG/, when: { secretRite: true, carryReactions: ["swirl", "stellar-swirl"] } },
     },
+    // The element his Stormeye absorbs (#482), as Kazuha's: kit-overrides.json hitRates, 14 ticks (estimate).
+    { talent: "burst", label: "Additional Elemental DMG", hits: "rate", cd: "CD" },
   ],
   Xiangling: [
     { talent: "skill", label: "Flame DMG", hits: "rate", cd: "CD" },
@@ -2068,8 +2374,8 @@ const SUBDPS = {
     { talent: "burst", label: "Pyronado DMG", hits: "rate", cd: "CD" },
   ],
   Xingqiu: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "burst", label: "Sword Rain DMG", onCarryNormal: true, every: "rate", hits: "rate", duration: "Duration", cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", ownBonus: XINGQIU_P2 },
+    { talent: "burst", label: "Sword Rain DMG", onCarryNormal: true, every: "rate", hits: "rate", duration: "Duration", cd: "CD", ownBonus: XINGQIU_P2 },
   ],
   // Off-field Yae is her three Sesshou Sakura (#304). KQM's quick guide (https://keqingmains.com/q/yae-quickguide/,
   // fetched 2026-10-21): "Most of the time, Yae only uses her Elemental Skill and ignores her Burst", "Despite looking
@@ -2231,7 +2537,62 @@ function readSubDps(id, specs) {
     // ofText: a share of the row from a text (Yelan's C6 barbs at 156% of a Breakthrough Barb's, #106).
     if (s.ofText) for (const k of Object.keys(scaling)) scaling[k] = round(scaling[k] * passiveValue(s.ofText));
     for (const p of s.addScaling ?? []) scaling[p.stat] = round((scaling[p.stat] ?? 0) + passiveValue(p) * (p.times ?? 1));
-    const dmgBonusPerStat = s.dmgBonusPer ? Object.fromEntries(s.dmgBonusPer.map((p) => [p.stat, round(passiveValue(p))])) : undefined;
+    // `per`: the text's bonus is per that many points (Furina's 0.7% per 1,000 Max HP); `max`: its cap, from the text (#482).
+    const dmgBonusPerStat = s.dmgBonusPer ? Object.fromEntries(s.dmgBonusPer.map((p) => [p.stat, round(passiveValue(p) / (p.per ?? 1))])) : undefined;
+    // `panel` (#482): a bonus the character screen shows (Mona's, Xingqiu's), in an imported build's stats already.
+    const panel = (s.dmgBonusPer ?? []).some((p) => p.panel) || s.ownBonus?.panel;
+    const ownBonus = s.ownBonus ? round(passiveValue(s.ownBonus)) : undefined; // a flat DMG Bonus of their own (Xingqiu)
+    const dmgBonusWhen = (s.dmgBonusPer ?? []).find((p) => p.whenReaction)?.whenReaction; // against Burning only (Emilie)
+    // factorPer (#482): more of the original DMG per point of a stat past `over`, capped (Odette's Stellar Glimmer DMG).
+    const fp = s.factorPer;
+    const passiveNum = (from, re) => {
+      const ptext = talents[from]?.description.replace(/\s+/g, " ") ?? "";
+      const m = ptext.match(re);
+      if (!m) throw new Error(`${id}: pattern ${re} not found in ${from}: ${ptext}`);
+      return Number(m[1].replace(/,/g, ""));
+    };
+    const factorPer = fp && {
+      stat: fp.stat,
+      perPoint: round(passiveValue(fp) / fp.per),
+      over: fp.over ? passiveNum(fp.from, fp.over) : 0,
+      max: passiveValue({ from: fp.from, re: fp.max }),
+    };
+    // ownCrit (#482): a CRIT Rate of their own from a stacking passive, averaged: value x min(max, duration / every),
+    // in teams with one of `reactions` (Columbina's Lunacy, one stack per Gravity Interference).
+    const oc = s.ownCrit;
+    const ownCrit = oc && {
+      value: round(passiveValue(oc) * Math.min(passiveNum(oc.from, oc.max), passiveNum(oc.from, oc.duration) / rates[oc.every].every)),
+      reactions: oc.reactions,
+    };
+    const caps = (s.dmgBonusPer ?? []).filter((p) => p.max).map((p) => passiveValue({ from: p.from, re: p.max }));
+    const dmgBonusMax = caps.length ? Math.min(...caps) : undefined;
+    const overs = Object.fromEntries((s.dmgBonusPer ?? []).filter((p) => p.over).map((p) => [p.stat, p.over])); // "beyond 200" (Nahida)
+    // critRatePer (#482): CRIT Rate per point of a stat past `over`, capped (Nahida's 0.03% per EM beyond 200, up to 24%).
+    const critRatePer = s.critRatePer && {
+      stat: s.critRatePer.stat,
+      perPoint: round(passiveValue(s.critRatePer) / (s.critRatePer.per ?? 1)),
+      over: s.critRatePer.over ?? 0,
+      max: passiveValue({ from: s.critRatePer.from, re: s.critRatePer.max }),
+    };
+    // shrine (#482): a Burst field's bonus by teammates of some elements, 1 or 2+: DMG Bonus, and seconds off `every`.
+    const shrine = s.shrine && (() => {
+      const at = talents[COMBAT[s.shrine.talent]].attributes;
+      // The whole label, "Pyro: DMG Bonus|1 Character": tableValue keys on the part before "|", the same for both rows.
+      const row = (label) => {
+        const entry = at.labels.find((l) => l.replace(/\s*\{.*$/, "") === label);
+        const key = entry?.match(/\{(param\d+)/)?.[1];
+        const v = key && level(at.parameters, key);
+        if (v === undefined || v === null) throw new Error(`${id}: no level ${TALENT_LEVEL} value for "${label}"`);
+        return round(v);
+      };
+      return {
+        talent: s.shrine.talent,
+        elements: s.shrine.elements,
+        dmgBonus: s.shrine.labels.map(row),
+        intervalElements: s.shrine.intervalElements,
+        intervalDecrease: s.shrine.intervalLabels.map(row),
+      };
+    })();
     const boost = s.boost && {
       stacks: passiveValue({ from: s.boost.from, re: s.boost.stacks }) * 100,
       perPoint: round(passiveValue(s.boost) / s.boost.per),
@@ -2239,10 +2600,19 @@ function readSubDps(id, specs) {
       max: passiveValue({ from: s.boost.from, re: s.boost.max }),
     };
     sources.push({
-      talent: s.talent,
+      talent: s.asPassive ? "passive" : s.talent, // asPassive: a passive's hit, not the talent's DMG (#482)
       label: s.name ?? s.label,
       scaling,
       ...(dmgBonusPerStat ? { dmgBonusPerStat } : {}),
+      ...(dmgBonusMax !== undefined ? { dmgBonusMax } : {}),
+      ...(ownBonus !== undefined ? { ownBonus } : {}),
+      ...(dmgBonusWhen ? { dmgBonusWhen } : {}),
+      ...(factorPer ? { factorPer } : {}),
+      ...(panel ? { panelBonus: true } : {}),
+      ...(Object.keys(overs).length ? { statOver: overs } : {}),
+      ...(critRatePer ? { critRatePer } : {}),
+      ...(ownCrit ? { ownCrit } : {}),
+      ...(shrine ? { shrine } : {}),
       ...(boost ? { boost } : {}),
       ...(s.hits !== undefined ? { hits: value(s.hits, "hits") } : {}),
       ...(every !== undefined ? { every, duration: value(s.duration, "duration") } : {}),
@@ -2253,6 +2623,7 @@ function readSubDps(id, specs) {
       ...(s.timesNeedsHealer ? { timesNeedsHealer: true } : {}),
       ...(s.lunar ? { lunar: s.lunar } : {}),
       ...(s.whenReaction ? { whenReaction: s.whenReaction } : {}),
+      ...(s.perCarryReaction ? { perCarryReaction: s.perCarryReaction } : {}),
       ...(s.pickOne ? { pickOne: s.pickOne } : {}),
       ...(s.reactionBonus
         ? { reactionBonus: s.reactionBonus.map((b) => ({ value: round(passiveValue(b) * (b.times ? passiveValue(b.times) : 1)), reactions: b.reactions, ...(b.when ? { when: b.when } : {}) })) }
@@ -2319,6 +2690,9 @@ function readSubDps(id, specs) {
 const N = "normal", CH = "charged", PL = "plunge", SK = "skill", BU = "burst";
 // Navia's hits in "Q 2[E N3D N2]" (#203): 2 Gunbrella shots, 1 Surging Blade, the 2 Normal Attack strings, her Burst
 // and its Cannon Fire Support (every 0.75s for 12s, wiki). Her combos differ only in the Shardshots' buffs.
+// Passive 2 (#482): "For each Pyro/Electro/Cryo/Hydro party member, Navia gains 20% increased ATK. This effect can stack
+// up to 2 times." Her kit said the scorer did it, but nothing did.
+const NAVIA_P2 = { kind: "statByMembers", from: "passive2", re: /Navia gains (\d+)% increased ATK/, stat: "atkPct", elements: ["Pyro", "Electro", "Cryo", "Hydro"], max: /stack up to (\d+) times/ };
 const naviaHits = [
   { table: "skill", label: "Rosula Shardshot Base DMG", count: 2, type: SK },
   { table: "skill", label: "Surging Blade DMG", count: 1, type: SK },
@@ -2453,6 +2827,9 @@ const CARRIES = {
     buffs: [
       { kind: "dmgBonus", table: "burst", label: "Normal/Charged/Plunging Attack DMG Bonus", types: [N, CH, PL] },
       { kind: "dmgBonus", value: 0.15, types: [N, CH, PL, SK, BU], note: "passive 1: 5% + 5% per 3s up to 25% over the 15s Burst, about 15% on average" },
+      // Passive 2 (#482): "Using Lemniscatic Wind Cycling increases the DMG of subsequent uses of Lemniscatic Wind
+      // Cycling by 15%": in E E, the second Skill has 1 stack, so half his Skill hits.
+      { kind: "dmgBonus", from: "passive2", re: /Lemniscatic Wind Cycling by (\d+)%/, share: 0.5, types: [SK], note: "passive 2: +15% on his second Skill" },
     ],
     combos: [
       {
@@ -2627,7 +3004,7 @@ const CARRIES = {
   // Charged Attack also summons a wind pinion. With Stellar Swirl in the team (Radiance), "DMG dealt by the Spirit Blades
   // become Anemo DMG that is considered Stellar Swirl reaction DMG": their Stellar Swirl rows, direct (wiki Damage §
   // Direct). Rotation: 18.48s, measured in a HoYoLAB test (kit-overrides.json rotations). Left out:
-  // passive 2's ATK/EM by teammates' elements.
+  // nothing since #482 (passive 2 is in her Radiance combo).
   Vesna: {
     radianceInDamage: true, // her Radiance: Stellar Swirl Spirit Blades are in her damage (#235)
     combo: "E N1C 2sE Q sE N1C 2sE",
@@ -2662,6 +3039,11 @@ const CARRIES = {
         ],
         buffs: [
           { kind: "lunarBaseBonus", from: "passive3", re: /Every 100 ATK she has increases the Base Stellar Swirl DMG by ([\d.]+)%/, per: 100, stat: "atk", max: /maximum DMG increase that can be gained this way is (\d+)%/ },
+          // Passive 2 (#482), in Radiance: "For every Cryo or Anemo character in her current party, Vesna's ATK increases by
+          // 6%; and For every character of all other Elemental Types in her current party, Vesna's Elemental Mastery
+          // increases by 25 instead". No "other": she counts herself (Anemo) (estimate: a reading of the text, unsourced).
+          { kind: "statByMembers", from: "passive2", re: /Vesna's ATK increases by (\d+)%/, stat: "atkPct", elements: ["Cryo", "Anemo"], self: true },
+          { kind: "statByMembers", from: "passive2", re: /Elemental Mastery increases by (\d+) instead/, stat: "em", elements: ["Pyro", "Hydro", "Electro", "Dendro", "Geo"], self: true },
         ],
       },
     ],
@@ -2671,8 +3053,11 @@ const CARRIES = {
     // sheet 1e2e5ITnHVbT8tyJBqgfO89BWbPX5HcDxMdUm98ECZ0M, Calculator tab, fetched 2026-10-18): a 20s rotation of Burst,
     // E, CA, 5[N1 N2 CA], N1 N2 (his N2C chain, "Repeat until the end of Wanderer's airtime"): 6 N1, 6 N2, 6 Charged
     // Attacks per Windfavored state. The guide: Burst "every other rotation" at C0, so half a Burst. Left out: the 4 wind
-    // arrows of a Descent (passive 2, "Gale x4" in the sheet: chance-based, and the wiki gives no attack type) and his
-    // passive 1 buffs from the element his Skill touches (Pyro ATK +30% in the sheet), which depend on the team.
+    // arrows of a Descent (passive 2, "Gale x4" in the sheet: chance-based, and the wiki gives no attack type). Passive 1
+    // (#482): his Skill's Windfavored state takes a buff from each element it touches, "up to 2 different kinds": with a
+    // Pyro teammate "ATK increases by 30%" (in KQM's sheet), with a Cryo one "CRIT Rate increases by 20%". Estimate: his
+    // Skill touches each teammate's element (they apply it before his Skill), and Pyro and Cryo are his two picks when
+    // both are there (Hydro's longer airtime and Electro's Energy left out).
     combo: "E C 5[N2C] N2 (Q)",
     hits: [
       { table: "normal", label: "1-Hit DMG", count: 6, type: N },
@@ -2685,6 +3070,8 @@ const CARRIES = {
       // Windfavored: "Kuugo: Fushoudan DMG" / "Kuugo: Toufukai DMG" are a % of Normal / Charged Attack DMG.
       { kind: "factor", table: "skill", label: "Kuugo: Fushoudan DMG", types: [N] },
       { kind: "factor", table: "skill", label: "Kuugo: Toufukai DMG", types: [CH] },
+      { kind: "statByMembers", from: "passive1", re: /Pyro: ATK increases by (\d+)%/, stat: "atkPct", elements: ["Pyro"], max: 1 },
+      { kind: "statByMembers", from: "passive1", re: /Cryo: CRIT Rate increases by (\d+)%/, stat: "critRate", elements: ["Cryo"], max: 1 },
     ],
   },
   Varesa: {
@@ -2795,6 +3182,10 @@ const CARRIES = {
     ],
     buffs: [
       { kind: "lunarBaseBonus", from: "passive3", re: /every 100 DEF that Zibai has increasing Lunar-Crystallize's Base DMG by ([\d.]+)%/, per: 100, stat: "def", max: /maximum of (\d+)%/ },
+      // Passive 2 (#482): "Other Geo party members increase Zibai's DEF by 15% each. Hydro party members increase her
+      // Elemental Mastery by 60 each."
+      { kind: "statByMembers", from: "passive2", re: /increase Zibai's DEF by (\d+)% each/, stat: "defPct", elements: ["Geo"] },
+      { kind: "statByMembers", from: "passive2", re: /increase her Elemental Mastery by (\d+) each/, stat: "em", elements: ["Hydro"] },
     ],
   },
   Skirk: {
@@ -2802,7 +3193,14 @@ const CARRIES = {
     hits: [
       ...["1-Hit DMG", "2-Hit DMG", "3-Hit DMG", "4-Hit DMG", "5-Hit DMG"].map((label) => ({ table: "skill", label, count: 3, type: N })),
     ],
-    buffs: [{ kind: "dmgBonus", table: "burst", label: "0/1/2/3 Void Rift Absorption DMG Bonus", pick: 0, types: [N], hitsCap: /canceled when it has triggered (\d+) times/ }],
+    buffs: [
+      { kind: "dmgBonus", table: "burst", label: "0/1/2/3 Void Rift Absorption DMG Bonus", pick: 0, types: [N], hitsCap: /canceled when it has triggered (\d+) times/ },
+      // Passive 2, Death's Crossing (#482): a stack for each Hydro teammate whose Hydro attacks hit and each other Cryo
+      // teammate whose Cryo attacks hit, up to 3; "Each "Death's Crossing" stack increases the Normal Attack DMG dealt by
+      // Skirk in Seven-Phase Flash mode to 110%/120%/170% of its original DMG" (her Havoc: Ruin part: her combo's Burst
+      // isn't in her hits). Estimate: every Hydro or Cryo teammate attacks in her rotation.
+      { kind: "factorByMembers", from: "passive2", re: /Seven-Phase Flash\*?\*? mode to (\d+)%\/(\d+)%\/(\d+)% of its original DMG/, elements: ["Hydro", "Cryo"], types: [N] },
+    ],
   },
   Nefer: {
     // E, Phantasm Performance x3, E, Phantasm Performance x3, Q: KeqingMains quick guide (fetched 2026-10-12), "E 3[CD]
@@ -3197,6 +3595,10 @@ const CARRIES = {
     hits: [
       ...["1-Hit DMG", "2-Hit DMG", "3-Hit DMG", "4-Hit DMG", "5-Hit DMG"].map((label) => ({ table: "normal", label, count: 3, type: N, ...(label === "1-Hit DMG" || label === "4-Hit DMG" ? { instances: 2 } : {}) })),
       { table: "burst", label: "Skill DMG", count: 0.4, type: BU },
+      // Aurous Blaze (#482): teammates' hits on the marked opponent "trigger an explosion", "One Aurous Blaze explosion can
+      // be triggered every 2s", for its 10s Duration: 5 per Burst (estimate: a teammate's off-field hit in every 2s, as
+      // her teams' Yelan, Xingqiu, Fischl or Zhongli give), at her 0.4 Bursts per rotation.
+      { table: "burst", label: "Aurous Blaze Explosion DMG", count: 2, type: BU },
     ],
     buffs: [
       { kind: "factor", table: "skill", label: "Blazing Arrow DMG", types: [N] },
@@ -3269,12 +3671,13 @@ const CARRIES = {
     // default recommended combo"). Cannon Fire Support every 0.75s (wiki) for 12s: 16. Surging Blade: one per
     // rotation, its 7s interval is longer than the time between her two Skills. Passive 1: +40% Normal Attack DMG
     // for 4s after each Skill (Geo infusion). Without Crystallize she has no Crystal Shrapnel: 5 Rosula Shardshots,
-    // 120% (wiki table, 5 hits). Passive 2's ATK per Pyro/Electro/Cryo/Hydro member is left to the scorer.
+    // 120% (wiki table, 5 hits). Passive 2's ATK per Pyro/Electro/Cryo/Hydro member: NAVIA_P2 (#482).
     combo: "Q 2[E N3D N2]",
     hits: naviaHits,
     buffs: [
       { kind: "dmgBonus", from: "passive1", re: /will be increased by (\d+)%/, types: [N] },
       { kind: "baseDmgMultiplier", value: 0.2, labels: ["Rosula Shardshot Base DMG"] },
+      NAVIA_P2,
     ],
     combos: [
       {
@@ -3288,6 +3691,7 @@ const CARRIES = {
           { kind: "dmgBonus", from: "passive1", re: /will be increased by (\d+)%/, types: [N] },
           { kind: "baseDmgMultiplier", value: 1, labels: ["Rosula Shardshot Base DMG"] },
           { kind: "dmgBonus", value: 0.45, types: [SK], note: "combat2: 15% per Crystal Shrapnel past 3, at 6" },
+          NAVIA_P2,
         ],
       },
     ],
@@ -3415,11 +3819,15 @@ const CARRIES = {
   Mualani: {
     // KQM quick guide: "3[3-stacked bite]", "She uses 3 fully stacked Sharky's Bites": each a Sharky's Surging Bite
     // (Normal Attack DMG) at 3 Wave Momentum stacks. Her Burst "if available" (Energy decides). On one opponent her
-    // missiles have no other marked target. Passive 2 (Burst DMG per party Nightsoul Burst) is left to the scorer.
+    // missiles have no other marked target. Passive 2 (#482): "After a nearby party member triggers a Nightsoul Burst,
+    // Mualani will gain 1 stack of Wavechaser's Exploits [...] Max 3 stacks. When she uses Boomsharka-laka, [...] increase
+    // the DMG of this Boomsharka-laka by 15%/30%/45% of her Max HP based on the number of stacks cleared": a stack per party
+    // Nightsoul Burst in the rotation, up to 3 on her Burst (as Kinich's Hunter's Experience, #288).
     combo: "E 3[N1]",
     hits: [
       { table: "skill", label: "Sharky's Bite Base DMG", count: 3, type: N, tag: "bite" },
       { table: "burst", label: "Skill DMG", count: 1, type: BU },
+      { from: "passive2", re: /Boomsharka-laka by (\d+)%\/\d+%\/\d+% of her Max HP/, stat: "hp", count: 0, type: BU, addOn: true, nightsoulBursts: "Skill DMG", nightsoulMax: 3 },
     ],
     buffs: [
       { kind: "addPerStack", table: "skill", label: "Wave Momentum DMG Bonus", stacks: 3, stat: "hp", hits: "bite" },
@@ -3623,8 +4031,10 @@ const CARRIES = {
     // KQM Kaveh quick guide (keqingmains.com/q/kaveh-quickguide/, linked by Jessie 2026-10-20, #262): "Kaveh EQ 2[N3D]
     // N1 E 2[N3D] N2 E (N2)", "For C1-C0 Kaveh" ((N2) optional, "can be omitted to save rotation length": left out). Its
     // C2+ combo is "EQ N3D N4 E N4D N4 E (N2)". 3 Skills, his Burst, 15 Normal Attacks in its Dendro infusion; each is one
-    // hit at the standard 2.5s/3 hits ICD (wiki Schematic Setup, Advanced Properties). His Bloom DMG (Painted Dome's
-    // Dendro Core bonus) stays outside damage (#145); passive 2's EM only feeds those reactions.
+    // hit at the standard 2.5s/3 hits ICD (wiki Schematic Setup, Advanced Properties). His Bloom is in the Bloom lines
+    // (#490: the aura budget serves his reacting hits first, score.ts), with Painted Dome's Dendro Core bonus (the Bloom
+    // lines read every member's reaction bonuses, his too: kit.ts reactionBonusesFor, #256); passive 2's EM only feeds
+    // those reactions.
     combo: "EQ 2[N3D] N1 E 2[N3D] N2 E",
     hits: [
       { table: "skill", label: "Skill DMG", count: 3, type: SK },
@@ -4056,6 +4466,7 @@ function readCarry(id, spec) {
         ...(h.addOn ? { addOn: true } : {}),
         ...(h.collision ? { collision: true } : {}),
         ...(h.nightsoulBursts ? { nightsoulBursts: h.nightsoulBursts } : {}),
+        ...(h.nightsoulMax ? { nightsoulMax: h.nightsoulMax } : {}),
         ...(h.element ? { element: h.element } : {}),
         ...(h.byTeammates ? { byTeammates: { elements: h.byTeammates.elements, ...(h.byTeammates.members ? { members: h.byTeammates.members.map(round) } : {}), ...(h.byTeammates.types ? { types: h.byTeammates.types.map(round) } : {}) } } : {}),
         ...(h.when ? { when: h.when } : {}),
@@ -4104,6 +4515,20 @@ function readCarry(id, spec) {
         // A factor on some hits by the party's elements (Varka's passive 1, #233): `values[0]` with 2 Anemo members or 2
         // of one PHEC element, `values[1]` with both.
         return { kind: b.kind, values: [num(b.from, b.one) / 100, num(b.from, b.both) / 100], labels: b.labels };
+      }
+      case "statByMembers": {
+        // A stat per teammate of `elements` (#482: Navia's ATK % per Pyro/Electro/Cryo/Hydro member, up to 2; Zibai's DEF %
+        // per other Geo member and EM per Hydro member): `max`, a pattern for the most members counted.
+        const v = num(b.from, b.re);
+        const max = typeof b.max === "number" ? b.max : b.max ? num(b.from, b.max) : undefined; // a number: "up to 1" (Wanderer)
+        return { kind: b.kind, stat: b.stat, value: round(b.stat === "em" ? v : v / 100), elements: b.elements, ...(max ? { max } : {}), ...(b.self ? { self: true } : {}) };
+      }
+      case "factorByMembers": {
+        // A factor on some hits by the number of teammates of `elements` (#482: Skirk's Death's Crossing, 1-3 Hydro/Cryo
+        // members: 110%/120%/170% of the original DMG).
+        const m = text(b.from).match(b.re);
+        if (!m) throw new Error(`${id}: pattern ${b.re} not found in ${b.from}`);
+        return { kind: b.kind, values: m.slice(1).map((n) => Number(n) / 100), elements: b.elements, types: b.types };
       }
       case "dmgBonusByMembers": {
         // A DMG bonus that grows per teammate of `elements` (Lyney's passive 2, #230): base, +per each, capped; index =
@@ -4209,7 +4634,7 @@ for (const c of buffers) {
     continue;
   }
   if (!SPEC[c.id]) throw new Error(`${c.id} is a buffer in tags.json but has no SPEC entry`);
-  characters[c.id] = { base, ...(SPEC[c.id].buildFor ? { buildFor: SPEC[c.id].buildFor } : {}), buffs: readBuffs(c.id, SPEC[c.id]) };
+  characters[c.id] = { base, ...(SPEC[c.id].buildFor ? { buildFor: SPEC[c.id].buildFor } : {}), buffs: readBuffs(c.id, SPEC[c.id]), ...infusionOf(c.id, SPEC[c.id]) };
 }
 
 // Every Moonsign character with an Ascendant Gleam upgrade needs a GLEAM entry, so a new one can't be missed.
@@ -5504,11 +5929,29 @@ function baseStatsOf(id) {
   return { hp: Math.round(s.hp), atk: Math.round(s.attack), def: Math.round(s.defense), ascension };
 }
 
+// Their own stats off field from a passive (#482), read from its text:
+//   emFromAtk: { re, max } EM from a share of their own ATK, capped (Cryo Traveler's passive 2)
+const OWN_STATS = {
+  // "The Traveler's Elemental Mastery is increased by 8% of their ATK. Up to 160 Elemental Mastery can be gained"
+  "Traveler (Cryo)": [{ kind: "emFromAtk", from: "passive2", re: /increased by (\d+)% of their ATK/, max: /Up to (\d+) Elemental Mastery/ }],
+};
+const ownStatsOf = (id) =>
+  OWN_STATS[id]?.map((b) => {
+    const text = genshindb.talents(id)[b.from].description.replace(/\s+/g, " ");
+    const read = (re) => {
+      const m = text.match(re);
+      if (!m) throw new Error(`${id}: pattern ${re} not found in ${b.from}`);
+      return Number(m[1]);
+    };
+    return { kind: b.kind, value: read(b.re) / 100, max: read(b.max) };
+  });
 const subDps = {};
 for (const [id, spec] of Object.entries(SUBDPS)) {
   subDps[id] = { base: baseStatsOf(id), ...readSubDps(id, spec) };
   if (lunarBase[id]?.reactions.some((r) => r.startsWith("lunar-"))) subDps[id].lunarBaseBonus = lunarBase[id];
+  if (OWN_STATS[id]) subDps[id].ownStats = ownStatsOf(id);
 }
+for (const id of Object.keys(OWN_STATS)) if (!subDps[id]) throw new Error(`${id}: OWN_STATS needs a sub-DPS entry`);
 
 // Every Stellar member needs a STELLAR entry, so a new one (or new Radiance text) can't be missed.
 const stellar = {};

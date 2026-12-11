@@ -145,6 +145,15 @@ describe("scoreTeam", () => {
     expect(reasons("Nefer", "Furina", "Lauma", "Ineffa").some((r) => /^(Bloom|Hyperbloom):/.test(r))).toBe(true);
   });
 
+  test("a Bloom carry's own Dendro hits Bloom first, on the Hydro aura their teammates lay (#490)", () => {
+    const bloom = (...ids: string[]) => score(...ids).breakdown.find((l) => l.rule === "Reactions" && l.reason.startsWith("Bloom:"))!.reason;
+    // Before, Xingqiu's and Kokomi's Hydro all triggered on Nahida's and Kaveh's Dendro and left him ~0.0/s.
+    for (const team of [["Kaveh", "Xingqiu", "Sangonomiya Kokomi", "Nahida"], ["Kaveh", "Nilou", "Nahida", "Sangonomiya Kokomi"]]) {
+      const kaveh = Number(/Kaveh ~([\d.]+)\/s/.exec(bloom(...team))![1]);
+      expect(kaveh).toBeGreaterThanOrEqual(0.3);
+    }
+  });
+
   test("a modeled carry's reactions are inside their damage, with a 0-point line saying what they add (#134, #202)", () => {
     const reactions = (...ids: string[]) => score(...ids).breakdown.filter((l) => l.rule === "Reactions");
     expect(reactions("Hu Tao", "Xingqiu", "Yelan", "Zhongli")).toEqual([
@@ -1071,8 +1080,9 @@ describe("talent levels (#25)", () => {
     // Escoffier's shred is 5/10/15/55% for 1/2/3/4 Hydro or Cryo members.
     expect(kitPart(buff("Escoffier", "Kamisato Ayaka", "Escoffier", "Furina", "Mona"))).toBe("Escoffier buffs Kamisato Ayaka (~+36% damage)");
     expect(kitPart(buff("Escoffier", "Kamisato Ayaka", "Escoffier", "Furina", "Amber"))).toBe("Escoffier buffs Kamisato Ayaka (~+14% damage)"); // 3 members: 15%
-    // Chevreuse's shred needs every member to be Pyro or Electro.
-    expect(kitPart(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Bennett"))).toBe("Chevreuse buffs Raiden Shogun (~+28% damage)");
+    // Chevreuse's shred needs every member to be Pyro or Electro, and so does her passive 2 ATK (#482: 1% per 1,000 of
+    // her Max HP, 35% at the benchmark's 35,000).
+    expect(kitPart(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Bennett"))).toBe("Chevreuse buffs Raiden Shogun (~+50% damage)");
     expect(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Xingqiu")).toBe(
       "Chevreuse: their kit's buff doesn't apply to Raiden Shogun's damage",
     );

@@ -11,8 +11,8 @@ test("every tagged buffer has a kit entry with readable values", () => {
   const buffers = tags.filter((c) => c.roles.includes("buffer") && (c.buffs ?? []).length > 0).map((c) => c.id);
   // Plus kit bonuses to the team's reaction damage from non-buffers while they're on field (Kaveh's Painted Dome, #256;
   // Mizuki's Dreamdrifter Swirl and Stellar Swirl bonus, #235), and constellation-only buffs (Beidou's C6 and Xingqiu's
-  // C2 RES shred, #106; Aino's C6 Reaction Bonus and Layla's C4 Dawn Star, #450).
-  expect(Object.keys(characters).sort()).toEqual([...new Set([...buffers, "Kaveh", "Yumemizuki Mizuki", "Beidou", "Xingqiu", "Aino", "Layla"])].sort()); // both buffers since #178
+  // C2 RES shred, #106; Aino's C6 Reaction Bonus and Layla's C4 Dawn Star, #450; Dendro Traveler's lamp EM, #482).
+  expect(Object.keys(characters).sort()).toEqual([...new Set([...buffers, "Kaveh", "Yumemizuki Mizuki", "Beidou", "Xingqiu", "Aino", "Layla", "Traveler (Dendro)"])].sort()); // both buffers since #178
   for (const [id, c] of Object.entries(characters)) {
     // Base DMG converters' buffs are in team damage (kit.json lunarBase, #358).
     if (c.missing || (c as { inLunarBase?: boolean }).inLunarBase) continue;
