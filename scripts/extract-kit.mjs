@@ -5974,7 +5974,10 @@ for (const c of tags.filter((c) => (c.families ?? []).includes("stellar"))) {
 //   talent notes; without either, one heal a second (estimate: Jahoda, Linnea, Vodyanitsa, Kokomi's Burst). targets:
 //   "party" when each heal reaches every party member, else the active character only. Used by the healing sets.
 const SUSTAIN = {
-  Alyosha: { missing: "Tugarin's healing (passive 1) has no duration or rate in genshin-db's text" },
+  // #418: Tugarin "will quickly move close to an opponent and maul them every 2s" for his Burst's Duration (kit text),
+  // and passive 1 heals the active character each time; gcsim alyosha/burst.go and asc.go (read 2026-12-11): a field
+  // tick every 118 frames over 14s, Tugarin's attack 39 frames after each, healing at 120% ATK.
+  Alyosha: [{ kind: "heal", every: 2, from: "passive1", re: /restore HP to nearby active characters at (\d+)% of Alyosha's ATK/, duration: { talent: "burst", label: "Duration" }, cd: { talent: "burst", label: "CD" } }],
   Baizhu: [{ kind: "shield", talent: "burst", value: "Seamless Shield DMG Absorption", duration: "Pulsing Clarity Duration", cd: "CD" }],
   // wiki: "ticks once on Barbara herself upon activation then every 5 seconds for 4 heals in total".
   Barbara: [{ kind: "heal", talent: "skill", value: "Continuous Regeneration", duration: "Duration", cd: "CD", ticks: 4 }],
@@ -6008,7 +6011,9 @@ const SUSTAIN = {
   Furina: [{ kind: "heal", talent: "skill", value: "Singer of Many Waters Healing", duration: "Duration", cd: "CD", every: 2 }],
   // wiki: "This effect can be triggered once every 2.8s" (taken as triggered whenever it can: estimate).
   Iansan: [{ kind: "heal", every: 2.8, from: "passive2", re: /she will heal your current active character for (\d+)% of her ATK/, duration: { talent: "burst", label: "Duration" }, cd: { talent: "burst", label: "CD" } }],
-  Ifa: { missing: "his Tonicshots heal while he's on-field in Nightsoul's Blessing; no duration in the tables" },
+  // #418: still missing. His Tonicshots heal only from his own Normal Attacks while on field in Nightsoul's Blessing,
+  // so his coverage is his field time, which the model doesn't give supports yet (#404).
+  Ifa: { missing: "his Tonicshots heal only from his own Normal Attacks on field in Nightsoul's Blessing: coverage needs supports' field time (#404)" },
   Ineffa: [{ kind: "shield", talent: "skill", value: "Shield DMG Absorption", duration: "Shield Duration", cd: "CD" }],
   Jahoda: [{ kind: "heal", talent: "burst", value: "Purrsonal Coordinated Assistance Robot Healing", duration: "Purrsonal Coordinated Assistance Robot Duration", cd: "CD" }],
   // Not in the tables; wiki Dandelion Breeze (fetched 2026-10-31): "The Dandelion Field lasts for 10 seconds. The
@@ -6037,7 +6042,10 @@ const SUSTAIN = {
   ],
   // wiki: the Daruma heals "7 more times (once per ~1.7 seconds)" after the cast.
   Sayu: [{ kind: "heal", talent: "burst", value: "Muji-Muji Daruma Healing", duration: "Duration", cd: "CD", every: 1.7 }],
-  Sigewinne: { missing: "Bolstering Bubblebalm heals per bounce; no duration in the tables" },
+  // #418: the Bubblebalm "will restore HP to all nearby party members except Sigewinne herself" on each bounce, "After
+  // bouncing 5 times" it ends (kit text); gcsim sigewinne/skill.go and sigewinne.go (read 2026-12-11): a bounce every
+  // 107 frames, 5 bounces (her C1 adds 3, left out), so 5 heals over 8.9s per Skill. Its final heal is hers alone.
+  Sigewinne: [{ kind: "heal", talent: "skill", value: "Bolstering Bubblebalm Healing", duration: 8.9, durationFrom: "gcsim", cd: "CD", ticks: 5, targets: "party" }],
   Thoma: [
     { kind: "shield", talent: "skill", value: "Shield DMG Absorption", duration: "Shield Duration", cd: "CD" },
     { kind: "shield", talent: "burst", value: "Shield DMG Absorption", duration: "Scorching Ooyoroi Duration", cd: "CD" },
@@ -6100,7 +6108,7 @@ function readSustain(id, spec) {
       kind: e.kind,
       // A mitigation's size is its ratio of the DMG taken (#113), not an amount.
       size: e.kind === "mitigation" ? { ratio: tableValue(attrsOf(e.talent), e.value, id) } : sizeOf(attrsOf(e.talent), values, id),
-      source: `${e.talent} talent ${values.map((v) => `"${v}"`).join(" + ")}, ${typeof e.duration === "number" ? `${e.duration}s (wiki)` : `"${typeof e.duration === "string" ? e.duration : e.duration.label}"`}${e.paws ? ` x ${e.paws} Icy Paws (Hold)` : ""} / "${typeof e.cd === "string" ? e.cd : e.cd.label}", level ${TALENT_LEVEL}`,
+      source: `${e.talent} talent ${values.map((v) => `"${v}"`).join(" + ")}, ${typeof e.duration === "number" ? `${e.duration}s (${e.durationFrom ?? "wiki"})` : `"${typeof e.duration === "string" ? e.duration : e.duration.label}"`}${e.paws ? ` x ${e.paws} Icy Paws (Hold)` : ""} / "${typeof e.cd === "string" ? e.cd : e.cd.label}", level ${TALENT_LEVEL}`,
       duration,
       cd,
       uptime: uptime(duration, cd),
