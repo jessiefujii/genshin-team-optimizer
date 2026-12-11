@@ -13,7 +13,8 @@ const key = (ids: readonly string[]) => [...ids].sort().join("|");
 const short = (ids: readonly string[], carry: string) => ids.filter((id) => id !== carry).join(", ");
 
 export function compareMetaTeams(part: number) {
-  test(`meta teams vs the scorer's best teams, part ${part}`, { timeout: 1_500_000 }, () => {
+  // 40 min a part (#482 batch): compare parts took 1,577-1,792 s on 4 workers at 2d2bd7c, past the old 1,500 s.
+  test(`meta teams vs the scorer's best teams, part ${part}`, { timeout: 2_400_000 }, () => {
     const all = loadScoringCharacters();
     const byId = new Map(all.map((c) => [c.id, c]));
     const rows: PartRow[] = [];
