@@ -4031,8 +4031,10 @@ const CARRIES = {
     // KQM Kaveh quick guide (keqingmains.com/q/kaveh-quickguide/, linked by Jessie 2026-10-20, #262): "Kaveh EQ 2[N3D]
     // N1 E 2[N3D] N2 E (N2)", "For C1-C0 Kaveh" ((N2) optional, "can be omitted to save rotation length": left out). Its
     // C2+ combo is "EQ N3D N4 E N4D N4 E (N2)". 3 Skills, his Burst, 15 Normal Attacks in its Dendro infusion; each is one
-    // hit at the standard 2.5s/3 hits ICD (wiki Schematic Setup, Advanced Properties). His Bloom DMG (Painted Dome's
-    // Dendro Core bonus) stays outside damage (#145); passive 2's EM only feeds those reactions.
+    // hit at the standard 2.5s/3 hits ICD (wiki Schematic Setup, Advanced Properties). His Bloom is in the Bloom lines
+    // (#490: the aura budget serves his reacting hits first, score.ts), with Painted Dome's Dendro Core bonus (the Bloom
+    // lines read every member's reaction bonuses, his too: kit.ts reactionBonusesFor, #256); passive 2's EM only feeds
+    // those reactions.
     combo: "EQ 2[N3D] N1 E 2[N3D] N2 E",
     hits: [
       { table: "skill", label: "Skill DMG", count: 3, type: SK },

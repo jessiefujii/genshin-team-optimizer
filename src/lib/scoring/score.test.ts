@@ -145,6 +145,15 @@ describe("scoreTeam", () => {
     expect(reasons("Nefer", "Furina", "Lauma", "Ineffa").some((r) => /^(Bloom|Hyperbloom):/.test(r))).toBe(true);
   });
 
+  test("a Bloom carry's own Dendro hits Bloom first, on the Hydro aura their teammates lay (#490)", () => {
+    const bloom = (...ids: string[]) => score(...ids).breakdown.find((l) => l.rule === "Reactions" && l.reason.startsWith("Bloom:"))!.reason;
+    // Before, Xingqiu's and Kokomi's Hydro all triggered on Nahida's and Kaveh's Dendro and left him ~0.0/s.
+    for (const team of [["Kaveh", "Xingqiu", "Sangonomiya Kokomi", "Nahida"], ["Kaveh", "Nilou", "Nahida", "Sangonomiya Kokomi"]]) {
+      const kaveh = Number(/Kaveh ~([\d.]+)\/s/.exec(bloom(...team))![1]);
+      expect(kaveh).toBeGreaterThanOrEqual(0.3);
+    }
+  });
+
   test("a modeled carry's reactions are inside their damage, with a 0-point line saying what they add (#134, #202)", () => {
     const reactions = (...ids: string[]) => score(...ids).breakdown.filter((l) => l.rule === "Reactions");
     expect(reactions("Hu Tao", "Xingqiu", "Yelan", "Zhongli")).toEqual([
