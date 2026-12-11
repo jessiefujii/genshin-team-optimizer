@@ -299,11 +299,12 @@ describe("carry damage (#101)", () => {
       const team = ["Xiao", "Xianyun", "Faruzan", "Furina"].map((id) => byId.get(id)!);
       const tb = teamBuffStats(team[0], [], team);
       const plunge = tb.byHit?.plunge?.flat ?? 0;
-      expect(tb.flat).toBe(0);
+      // Xianyun adds nothing to every hit's flat DMG (Faruzan's Hurricane Guard is there, on every Anemo hit, #482).
+      expect(tb.flat).toBe(teamBuffStats(team[0], [], team.filter((m) => m.id !== "Xianyun")).flat);
       expect(plunge).toBeGreaterThan(0);
       const xiao = (buffs: typeof tb) => carryDamage(team[0], [], team, buffs)!.perSecond;
       // Before #299 the same flat DMG went on every hit: his 2 Skill hits got it too.
-      const everyHit = { ...tb, flat: plunge, byHit: undefined };
+      const everyHit = { ...tb, flat: tb.flat + plunge, byHit: undefined };
       expect(xiao(tb)).toBeLessThan(xiao(everyHit));
       expect(xiao(tb)).toBeGreaterThan(xiao({ ...tb, byHit: undefined }));
     });

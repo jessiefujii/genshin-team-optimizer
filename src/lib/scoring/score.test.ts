@@ -1071,8 +1071,9 @@ describe("talent levels (#25)", () => {
     // Escoffier's shred is 5/10/15/55% for 1/2/3/4 Hydro or Cryo members.
     expect(kitPart(buff("Escoffier", "Kamisato Ayaka", "Escoffier", "Furina", "Mona"))).toBe("Escoffier buffs Kamisato Ayaka (~+36% damage)");
     expect(kitPart(buff("Escoffier", "Kamisato Ayaka", "Escoffier", "Furina", "Amber"))).toBe("Escoffier buffs Kamisato Ayaka (~+14% damage)"); // 3 members: 15%
-    // Chevreuse's shred needs every member to be Pyro or Electro.
-    expect(kitPart(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Bennett"))).toBe("Chevreuse buffs Raiden Shogun (~+28% damage)");
+    // Chevreuse's shred needs every member to be Pyro or Electro, and so does her passive 2 ATK (#482: 1% per 1,000 of
+    // her Max HP, 35% at the benchmark's 35,000).
+    expect(kitPart(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Bennett"))).toBe("Chevreuse buffs Raiden Shogun (~+50% damage)");
     expect(buff("Chevreuse", "Raiden Shogun", "Chevreuse", "Xiangling", "Xingqiu")).toBe(
       "Chevreuse: their kit's buff doesn't apply to Raiden Shogun's damage",
     );

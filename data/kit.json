@@ -244,14 +244,34 @@
           "appliesTo": [
             "normal"
           ],
+          "elementalOnly": true,
           "unit": "Normal Attack DMG %",
           "source": "burst talent \"DMG Bonus\", level 9",
           "duration": 9,
           "cd": 15,
           "uptime": 0.6,
           "burst": true
+        },
+        {
+          "kind": "dmgBonusPerHp",
+          "value": 0.000005,
+          "appliesTo": [
+            "normal"
+          ],
+          "elementalOnly": true,
+          "unit": "Normal Attack DMG % per point of Candace's Max HP (Celestial Dome of Sand)",
+          "source": "passive2: \"deal 0.5% increased DMG to opponents for every 1,000 points of Candace's Max HP\"",
+          "duration": 9,
+          "cd": 15,
+          "uptime": 0.6,
+          "burst": true
         }
-      ]
+      ],
+      "infusion": {
+        "element": "Hydro",
+        "uptime": 0.6,
+        "burst": true
+      }
     },
     "Chevreuse": {
       "base": {
@@ -276,6 +296,25 @@
           "duration": 6,
           "cd": null,
           "uptime": null
+        },
+        {
+          "kind": "atkPct",
+          "value": 0.01,
+          "max": 0.4,
+          "perHp": 1000,
+          "elements": [
+            "Pyro",
+            "Electro"
+          ],
+          "teamOnly": [
+            "Pyro",
+            "Electro"
+          ],
+          "unit": "ATK % per 1,000 of Chevreuse's Max HP (up to 40%), Pyro/Electro carries in all-Pyro/Electro teams",
+          "source": "passive2: \"gain 1% increased ATK for every 1,000 Max HP\"",
+          "duration": 30,
+          "cd": 15,
+          "uptime": 1
         }
       ]
     },
@@ -312,7 +351,11 @@
           "cd": 15,
           "uptime": 0.533333
         }
-      ]
+      ],
+      "infusion": {
+        "element": "Cryo",
+        "uptime": 0.666667
+      }
     },
     "Citlali": {
       "base": {
@@ -674,6 +717,20 @@
           "burst": true
         },
         {
+          "kind": "flatDmgFromBaseAtk",
+          "value": 0.32,
+          "elements": [
+            "Anemo"
+          ],
+          "stacks": 15,
+          "unit": "of Faruzan's base ATK as flat Anemo DMG, once per 0.8s (Hurricane Guard)",
+          "source": "passive2: \"based on 32% of Faruzan's Base ATK\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
+        },
+        {
           "kind": "critDmg",
           "value": 0.4,
           "elements": [
@@ -821,6 +878,16 @@
           "cd": 10,
           "uptime": 1,
           "constellation": 6
+        },
+        {
+          "kind": "defPct",
+          "value": 0.25,
+          "unit": "DEF % (after his Burst)",
+          "source": "passive1: \"DEF is increased by 25% for\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
         }
       ]
     },
@@ -1131,6 +1198,49 @@
           "cd": 15,
           "uptime": 1,
           "burst": true
+        },
+        {
+          "kind": "resShred",
+          "value": 0.225,
+          "elements": [
+            "Dendro",
+            "Hydro"
+          ],
+          "unit": "Dendro/Hydro RES (Frostgrove Sanctuary)",
+          "source": "skill talent \"Elemental RES Decrease\", level 9",
+          "duration": 15,
+          "cd": 12,
+          "uptime": 1
+        },
+        {
+          "kind": "critRate",
+          "value": 0.15,
+          "reactions": [
+            "bloom",
+            "hyperbloom",
+            "burgeon"
+          ],
+          "nascentOnly": true,
+          "unit": "Bloom/Hyperbloom/Burgeon CRIT Rate (Nascent Gleam)",
+          "source": "passive1: \"CRIT Rate fixed at 15%\"",
+          "duration": 20,
+          "cd": 12,
+          "uptime": 1
+        },
+        {
+          "kind": "critDmg",
+          "value": 1,
+          "reactions": [
+            "bloom",
+            "hyperbloom",
+            "burgeon"
+          ],
+          "nascentOnly": true,
+          "unit": "Bloom/Hyperbloom/Burgeon CRIT DMG (Nascent Gleam)",
+          "source": "passive1: \"CRIT DMG fixed at 100%\"",
+          "duration": 20,
+          "cd": 12,
+          "uptime": 1
         }
       ]
     },
@@ -1516,10 +1626,18 @@
         {
           "kind": "flatDmgFromAtk",
           "value": 0.776152,
+          "stacks": 5,
           "elements": [
             "Cryo"
           ],
-          "unit": "of Shenhe's ATK as flat Cryo DMG",
+          "stacksOnTypes": [
+            "normal",
+            "charged",
+            "plunge",
+            "skill",
+            "burst"
+          ],
+          "unit": "of Shenhe's ATK as flat Cryo DMG, Press Trigger Quota per Skill",
           "source": "skill talent \"DMG Bonus\", level 9",
           "duration": 10,
           "cd": 10,
@@ -1533,6 +1651,19 @@
           ],
           "unit": "Cryo RES",
           "source": "burst talent \"RES Decrease\", level 9",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
+        },
+        {
+          "kind": "dmgBonus",
+          "value": 0.15,
+          "elements": [
+            "Cryo"
+          ],
+          "unit": "Cryo DMG % (in her Burst field)",
+          "source": "passive1: \"gains 15% Cryo DMG Bonus\"",
           "duration": 12,
           "cd": 20,
           "uptime": 0.6,
@@ -1596,6 +1727,21 @@
           "uptime": null
         },
         {
+          "kind": "em",
+          "value": 50,
+          "elements": [
+            "Pyro",
+            "Hydro",
+            "Electro",
+            "Cryo"
+          ],
+          "unit": "EM for a Pyro/Hydro/Electro/Cryo carry (Swirl)",
+          "source": "passive1: \"Elemental Mastery increased by 50 for\"",
+          "duration": 8,
+          "cd": 15,
+          "uptime": 0.533333
+        },
+        {
           "kind": "dmgBonus",
           "value": 0.2,
           "elements": [
@@ -1611,6 +1757,21 @@
           "uptime": 0.3,
           "burst": true,
           "constellation": 6
+        }
+      ]
+    },
+    "Traveler (Dendro)": {
+      "base": null,
+      "buffs": [
+        {
+          "kind": "em",
+          "value": 32.5,
+          "unit": "EM (Lea Lotus Lamp, average stacks)",
+          "source": "passive1: \"within its AoE by 6\"",
+          "duration": 12,
+          "cd": 20,
+          "uptime": 0.6,
+          "burst": true
         }
       ]
     },
@@ -1925,12 +2086,25 @@
       "buffs": [
         {
           "kind": "flatDmgFromDef",
-          "value": 0.54672,
+          "value": 0.66172,
+          "steps": {
+            "count": "elementTypes",
+            "values": [
+              0.57172,
+              0.59672,
+              0.62172,
+              0.66172
+            ]
+          },
+          "stacks": 30,
           "appliesTo": [
             "normal"
           ],
+          "stacksOnTypes": [
+            "normal"
+          ],
           "unit": "of Yun Jin's DEF as flat Normal Attack DMG",
-          "source": "burst talent \"DMG Increase\", level 9",
+          "source": "burst talent \"DMG Increase\", level 9, plus passive2 by the team",
           "duration": 12,
           "cd": 15,
           "uptime": 0.8,
@@ -8442,7 +8616,8 @@
           "talent": "skill",
           "label": "Grass Ring of Sanctification DMG",
           "scaling": {
-            "atk": 0.42908
+            "atk": 0.42908,
+            "em": 0.25
           },
           "every": 1.5,
           "duration": 12,
@@ -8623,6 +8798,7 @@
           "scaling": {
             "atk": 1.3464
           },
+          "ownBonus": 0.25,
           "hits": 1,
           "cd": 10
         },
@@ -8632,6 +8808,7 @@
           "scaling": {
             "atk": 1.650088
           },
+          "ownBonus": 0.25,
           "hits": 6,
           "cd": 20,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Holistic_Revivification, fetched 2026-10-16 (Gameplay Notes): \"Throughout the whole duration of the Pulsing Clarity state, a total of 6 shields will be created\"; one Spiritvein strike per shield (estimate)."
@@ -8656,6 +8833,21 @@
             "atk": 1.9584
           },
           "hits": 1,
+          "when": {
+            "unless": [
+              "overloaded"
+            ]
+          },
+          "cd": 15
+        },
+        {
+          "talent": "skill",
+          "label": "Overcharged Ball DMG",
+          "scaling": {
+            "atk": 4.8008
+          },
+          "hits": 1,
+          "whenReaction": "overloaded",
           "cd": 15
         },
         {
@@ -8745,7 +8937,8 @@
           "talent": "skill",
           "label": "Skill DMG",
           "scaling": {
-            "atk": 1.8224
+            "atk": 1.8224,
+            "def": 1.56
           },
           "hits": 1,
           "cd": 10
@@ -8754,7 +8947,7 @@
           "talent": "burst",
           "label": "Skill DMG",
           "scaling": {
-            "def": 1.669672
+            "def": 1.825672
           },
           "hits": 1,
           "cd": 20
@@ -8763,7 +8956,7 @@
           "talent": "burst",
           "label": "Crystal Collapse DMG",
           "scaling": {
-            "def": 1.0421
+            "def": 1.1981
           },
           "every": 1.5,
           "duration": 9,
@@ -8788,6 +8981,10 @@
           "scaling": {
             "atk": 0.544
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 4,
           "cd": 12,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Mirror_Reflection_of_Doom, fetched 2026-10-16 (Gameplay Notes): \"It deals Hydro DMG every second (DoT) for a total of 4 times, followed by a final AoE Hydro DMG Explosion.\""
@@ -8798,6 +8995,10 @@
           "scaling": {
             "atk": 2.2576
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 1,
           "cd": 12
         },
@@ -8807,6 +9008,10 @@
           "scaling": {
             "atk": 7.5208
           },
+          "dmgBonusPerStat": {
+            "er": 0.2
+          },
+          "panelBonus": true,
           "hits": 1,
           "cd": 15
         }
@@ -9514,7 +9719,8 @@
           "talent": "burst",
           "label": "Fiery Collapse DMG",
           "scaling": {
-            "atk": 0.986
+            "atk": 0.986,
+            "hp": 0.022
           },
           "every": 1,
           "duration": 15,
@@ -9896,6 +10102,10 @@
           "scaling": {
             "atk": 4.87424
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "hits": 1,
           "cd": 15,
           "icd": "none"
@@ -9906,6 +10116,10 @@
           "scaling": {
             "atk": 1.27432
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "every": 2,
           "duration": 14,
           "cd": 18,
@@ -9920,6 +10134,10 @@
           "scaling": {
             "atk": 0.853794
           },
+          "dmgBonusPerStat": {
+            "er": 0.35
+          },
+          "dmgBonusMax": 0.7,
           "every": 2,
           "duration": 14,
           "cd": 18,
@@ -10623,6 +10841,11 @@
           "scaling": {
             "atk": 0.80036
           },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
           "hits": 1,
           "cd": 14,
           "icd": "none"
@@ -10633,6 +10856,11 @@
           "scaling": {
             "atk": 0.6732
           },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
           "every": 1.5,
           "duration": 22,
           "cd": 14,
@@ -10640,7 +10868,52 @@
           "icd": {
             "reset": 2,
             "every": "first"
+          },
+          "alternatives": [
+            {
+              "when": {
+                "reaction": "burning"
+              },
+              "duration": 4,
+              "rateSource": "Genshin Impact Wiki talent text (genshin-db): 1 Scent every 2s from a Burning opponent, the Case levels up after 2 (#482). 4s at Level 1, with Burning from the cast (estimate)."
+            }
+          ]
+        },
+        {
+          "talent": "skill",
+          "label": "Level 2 Lumidouce Case Attack DMG",
+          "scaling": {
+            "atk": 2.856
+          },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
+          "every": 1.5,
+          "duration": 10,
+          "whenReaction": "burning",
+          "cd": 14,
+          "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Emilie, fetched 2026-10-10: \"Level 1/2 Lumidouce Case attacks once every 1.5 seconds.\" Level 2 for the 10s of her 14s Skill CD after the first 4s (estimate, #482).",
+          "icd": {
+            "reset": 2,
+            "every": "first"
           }
+        },
+        {
+          "talent": "passive",
+          "label": "Cleardew Cologne (passive 1)",
+          "scaling": {
+            "atk": 6
+          },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
+          "hits": 2,
+          "whenReaction": "burning",
+          "cd": 14
         },
         {
           "talent": "skill",
@@ -10648,6 +10921,11 @@
           "scaling": {
             "atk": 0.65484
           },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
           "every": 10,
           "duration": 22,
           "cd": 14,
@@ -10659,6 +10937,11 @@
           "scaling": {
             "atk": 3.6924
           },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
           "every": 0.7,
           "duration": 2.8,
           "cd": 13.5
@@ -10792,6 +11075,27 @@
             "reset": 5,
             "every": 4
           }
+        },
+        {
+          "talent": "passive",
+          "label": "Thundering Retribution (passive 2)",
+          "scaling": {
+            "atk": 0.8
+          },
+          "every": 0.5,
+          "duration": 20,
+          "perCarryReaction": [
+            "aggravate",
+            "quicken",
+            "overloaded",
+            "electrocharged",
+            "superconduct",
+            "hyperbloom",
+            "lunar-charged",
+            "stellar-conduct"
+          ],
+          "cd": 25,
+          "rateSource": "Oz's uptime, as \"skill: Oz's ATK DMG\": Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\" At most once every 0.5s while Oz is out (Jessie, 2026-12-11, in-game passive 2 text) (#482)."
         }
       ]
     },
@@ -10822,6 +11126,10 @@
           "scaling": {
             "hp": 0.10132
           },
+          "dmgBonusPerStat": {
+            "hp": 0.000007
+          },
+          "dmgBonusMax": 0.28,
           "every": 2.9,
           "duration": 30,
           "times": 1.4,
@@ -10839,6 +11147,10 @@
           "scaling": {
             "hp": 0.054944
           },
+          "dmgBonusPerStat": {
+            "hp": 0.000007
+          },
+          "dmgBonusMax": 0.28,
           "every": 1.19,
           "duration": 30,
           "times": 1.4,
@@ -10856,6 +11168,10 @@
           "scaling": {
             "hp": 0.140896
           },
+          "dmgBonusPerStat": {
+            "hp": 0.000007
+          },
+          "dmgBonusMax": 0.28,
           "every": 4.8,
           "duration": 30,
           "times": 1.4,
@@ -11017,7 +11333,7 @@
           "talent": "skill",
           "label": "Turbo Twirly Independent DMG",
           "scaling": {
-            "def": 1.08392
+            "def": 1.28392
           },
           "every": 2,
           "duration": 12,
@@ -11095,6 +11411,10 @@
           "scaling": {
             "atk": 2.0672
           },
+          "dmgBonusPerStat": {
+            "em": 0.0004
+          },
+          "dmgBonusMax": 0.32,
           "hits": 1,
           "cd": 12,
           "icd": "none"
@@ -11106,6 +11426,10 @@
             "atk": 1.632,
             "em": 3.264
           },
+          "dmgBonusPerStat": {
+            "em": 0.0004
+          },
+          "dmgBonusMax": 0.32,
           "every": 2,
           "duration": 15,
           "cd": 12,
@@ -11248,6 +11572,7 @@
           "scaling": {
             "atk": 0.7752
           },
+          "ownBonus": 0.15,
           "hits": 5,
           "cd": 18,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Magic_Trick:_Astonishing_Shift, fetched 2026-10-11 (talent page): \"Bogglecat Box deals Anemo DMG to nearby opponents every 1 second and fires a Vivid Shot every 2.3 seconds for a total of 11 instances of Anemo DMG and 5 Vivid Shots.\" Vivid Shots need the Box to absorb Hydro, Pyro, Cryo or Electro."
@@ -11281,6 +11606,36 @@
           "scaling": {
             "atk": 1.7544,
             "em": 3.5088
+          },
+          "dmgBonusPerStat": {
+            "em": 0.001
+          },
+          "dmgBonusMax": 0.8,
+          "statOver": {
+            "em": 200
+          },
+          "critRatePer": {
+            "stat": "em",
+            "perPoint": 0.0003,
+            "over": 200,
+            "max": 0.24
+          },
+          "shrine": {
+            "talent": "burst",
+            "elements": [
+              "Pyro"
+            ],
+            "dmgBonus": [
+              0.25296,
+              0.37944
+            ],
+            "intervalElements": [
+              "Electro"
+            ],
+            "intervalDecrease": [
+              0.4216,
+              0.6324
+            ]
           },
           "every": 2.5,
           "duration": 25,
@@ -11395,6 +11750,12 @@
           "scaling": {
             "atk": 5.19792
           },
+          "factorPer": {
+            "stat": "atk",
+            "perPoint": 0.00015,
+            "over": 1000,
+            "max": 0.3
+          },
           "hits": 1,
           "cd": 15
         },
@@ -11403,6 +11764,12 @@
           "label": "\"Plume\" Dance Move Stellar-Conduct DMG (Radiance)",
           "scaling": {
             "atk": 0.459408
+          },
+          "factorPer": {
+            "stat": "atk",
+            "perPoint": 0.00015,
+            "over": 1000,
+            "max": 0.3
           },
           "every": 4,
           "duration": 14,
@@ -11421,6 +11788,12 @@
           "scaling": {
             "atk": 0.688976
           },
+          "factorPer": {
+            "stat": "atk",
+            "perPoint": 0.00015,
+            "over": 1000,
+            "max": 0.3
+          },
           "every": 4,
           "duration": 14,
           "when": {
@@ -11438,6 +11811,12 @@
           "scaling": {
             "atk": 0.549304
           },
+          "factorPer": {
+            "stat": "atk",
+            "perPoint": 0.00015,
+            "over": 1000,
+            "max": 0.3
+          },
           "every": 4,
           "duration": 14,
           "when": {
@@ -11454,6 +11833,12 @@
           "label": "\"Wing\" Dance Move Stellar Swirl DMG (Radiance)",
           "scaling": {
             "atk": 0.823888
+          },
+          "factorPer": {
+            "stat": "atk",
+            "perPoint": 0.00015,
+            "over": 1000,
+            "max": 0.3
           },
           "every": 4,
           "duration": 14,
@@ -11666,6 +12051,7 @@
           "scaling": {
             "hp": 0.03876
           },
+          "ownBonus": 0.08,
           "hits": 5,
           "cd": 18,
           "icd": {
@@ -11679,6 +12065,7 @@
           "scaling": {
             "hp": 0.200104
           },
+          "ownBonus": 0.08,
           "every": 0.4,
           "duration": 2.5,
           "cd": 18,
@@ -11827,6 +12214,13 @@
       ],
       "missing": [
         "Ice Crystal DMG: the Frostpierce Star's ice crystal interval isn't in genshin-db, on the wiki or in KQM's library page (all: 'periodically'), and guides disagree: every 2s (bittopup) vs every 3s (Prydwen, search summary only)"
+      ],
+      "ownStats": [
+        {
+          "kind": "emFromAtk",
+          "value": 0.08,
+          "max": 160
+        }
       ]
     },
     "Venti": {
@@ -11873,6 +12267,16 @@
             "reset": 1,
             "every": 3
           }
+        },
+        {
+          "talent": "burst",
+          "label": "Additional Elemental DMG",
+          "scaling": {
+            "atk": 0.3196
+          },
+          "hits": 14,
+          "cd": 15,
+          "rateSource": "KeqingMains library, Venti (https://library.keqingmains.com/characters/anemo/venti, web search 2026-12-11): the additional Elemental DMG \"will deal 13-15 ticks of damage in the original Burst area, no matter the time of absorption\". 14, the middle (estimate). Taken as absorbed every Burst, as Kazuha's (#482)."
         }
       ]
     },
@@ -11955,6 +12359,8 @@
           "scaling": {
             "atk": 6.1064
           },
+          "ownBonus": 0.2,
+          "panelBonus": true,
           "hits": 1,
           "cd": 21,
           "icd": "none"
@@ -11965,6 +12371,8 @@
           "scaling": {
             "atk": 0.922624
           },
+          "ownBonus": 0.2,
+          "panelBonus": true,
           "hits": 2.5,
           "every": 1,
           "duration": 15,
@@ -13169,6 +13577,14 @@
             "burst"
           ],
           "note": "passive 1: 5% + 5% per 3s up to 25% over the 15s Burst, about 15% on average"
+        },
+        {
+          "kind": "dmgBonus",
+          "value": 0.075,
+          "types": [
+            "skill"
+          ],
+          "note": "passive 2: +15% on his second Skill"
         }
       ],
       "combos": [
@@ -13905,6 +14321,29 @@
               "stat": "atk",
               "perPoint": 0.00007,
               "max": 0.14
+            },
+            {
+              "kind": "statByMembers",
+              "stat": "atkPct",
+              "value": 0.06,
+              "elements": [
+                "Cryo",
+                "Anemo"
+              ],
+              "self": true
+            },
+            {
+              "kind": "statByMembers",
+              "stat": "em",
+              "value": 25,
+              "elements": [
+                "Pyro",
+                "Hydro",
+                "Electro",
+                "Dendro",
+                "Geo"
+              ],
+              "self": true
             }
           ]
         }
@@ -13977,6 +14416,24 @@
           "types": [
             "charged"
           ]
+        },
+        {
+          "kind": "statByMembers",
+          "stat": "atkPct",
+          "value": 0.3,
+          "elements": [
+            "Pyro"
+          ],
+          "max": 1
+        },
+        {
+          "kind": "statByMembers",
+          "stat": "critRate",
+          "value": 0.2,
+          "elements": [
+            "Cryo"
+          ],
+          "max": 1
         }
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
@@ -14501,6 +14958,22 @@
           "stat": "def",
           "perPoint": 0.00007,
           "max": 0.14
+        },
+        {
+          "kind": "statByMembers",
+          "stat": "defPct",
+          "value": 0.15,
+          "elements": [
+            "Geo"
+          ]
+        },
+        {
+          "kind": "statByMembers",
+          "stat": "em",
+          "value": 60,
+          "elements": [
+            "Hydro"
+          ]
         }
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
@@ -14564,6 +15037,21 @@
             "normal"
           ],
           "hitsCap": 10
+        },
+        {
+          "kind": "factorByMembers",
+          "values": [
+            1.1,
+            1.2,
+            1.7
+          ],
+          "elements": [
+            "Hydro",
+            "Cryo"
+          ],
+          "types": [
+            "normal"
+          ]
         }
       ],
       "oneCombo": "one combo: no team-specific combo sourced yet",
@@ -16800,6 +17288,18 @@
           "labels": [
             "Rosula Shardshot Base DMG"
           ]
+        },
+        {
+          "kind": "statByMembers",
+          "stat": "atkPct",
+          "value": 0.2,
+          "elements": [
+            "Pyro",
+            "Electro",
+            "Cryo",
+            "Hydro"
+          ],
+          "max": 2
         }
       ],
       "combos": [
@@ -16890,6 +17390,18 @@
                 "skill"
               ],
               "note": "combat2: 15% per Crystal Shrapnel past 3, at 6"
+            },
+            {
+              "kind": "statByMembers",
+              "stat": "atkPct",
+              "value": 0.2,
+              "elements": [
+                "Pyro",
+                "Electro",
+                "Cryo",
+                "Hydro"
+              ],
+              "max": 2
             }
           ]
         }
@@ -17454,6 +17966,17 @@
           },
           "count": 1,
           "reacting": 1
+        },
+        {
+          "label": "passive2 bonus",
+          "type": "burst",
+          "scaling": {
+            "hp": 0.15
+          },
+          "count": 0,
+          "addOn": true,
+          "nightsoulBursts": "Skill DMG",
+          "nightsoulMax": 3
         }
       ],
       "buffs": [
