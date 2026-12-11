@@ -777,6 +777,7 @@ interface SubDpsSource {
   statOver?: Partial<Record<ScaleStat | "er", number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
   // CRIT Rate per point of a stat past `over`, capped (#482: Nahida's Tri-Karma, 0.03% per EM beyond 200, up to 24%)
   critRatePer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
+  ownCrit?: { value: number; reactions: Reaction[] }; // their own CRIT Rate in teams with one of these (#482: Columbina's Lunacy)
   // A Burst field's bonus by teammates of some elements, 1 or 2+ (#482: Nahida's Shrine of Maya): DMG Bonus by `elements`,
   // seconds off `every` by `intervalElements`; while her Burst is funded.
   shrine?: { talent: string; elements: Element[]; dmgBonus: number[]; intervalElements: Element[]; intervalDecrease: number[] };
@@ -1593,7 +1594,9 @@ function subDpsLines(
       const setBonus = setDmgBonus(set, talent ?? "normal", m.element, er);
       // Direct Lunar hits crit too (wiki, Damage § Direct; #156), so expected crit applies to both.
       const cp = s.critRatePer;
-      const ownCrit = cp ? Math.min(cp.max, cp.perPoint * Math.max(0, stat[cp.stat] - cp.over)) : 0; // Nahida's passive 2 (#482)
+      const ownCrit =
+        (cp ? Math.min(cp.max, cp.perPoint * Math.max(0, stat[cp.stat] - cp.over)) : 0) + // Nahida's passive 2 (#482)
+        (s.ownCrit && s.ownCrit.reactions.some((r) => ctx.active.includes(r)) ? s.ownCrit.value : 0); // Columbina's Lunacy
       const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit, 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
       // Teammates' RES and DEF shred on this hit (#204), as on the carry's: Lunar hits take RES only.
       const res = 1 + resShredGain(team.resShred);
@@ -1622,7 +1625,7 @@ function subDpsLines(
         // Teammates' CRIT for this reaction (#421: Lauma's Lunar-Bloom CRIT at Ascendant Gleam, her own hits included).
         const rc = team.reactionCrit?.[s.lunar];
         const lunarCrit = rc
-          ? 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + rc.rate, 1) * (stat.critDmg + team.critDmg + rc.dmg)
+          ? 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit + rc.rate, 1) * (stat.critDmg + team.critDmg + rc.dmg)
           : crit;
         lunarDps += (lunarHit(s.lunar, perHit, stat.em, lunarBase(s.lunar), bonus) + kit.additive) * rate * lunarCrit * res;
       }
