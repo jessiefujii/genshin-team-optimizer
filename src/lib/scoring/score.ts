@@ -1104,6 +1104,22 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
       apps.set(carry.element, (apps.get(carry.element) ?? 0) - reactions);
     }
   }
+  // A Bloom carry first too (#490): their on-field Dendro (or Hydro) hits trigger Bloom on the aura their teammates lay,
+  // before the pairs below share what is left. Without it, the two Bloom pairs settled on the Hydro side: Hydro on Dendro
+  // takes a quarter of the aura Dendro on Hydro does (0.5x against 2x), so every Hydro hit triggered and left no Hydro
+  // aura, and Kaveh's 0.4 applications a second found none (~0.0 Bloom/s next to Xingqiu's 0.7). Their Dendro Cores are
+  // theirs (the Bloom lines at their EM).
+  let carryBloom = 0;
+  if (own && own.reaction === "bloom" && ctx.active.includes("bloom") && (carry.element === "Dendro" || carry.element === "Hydro")) {
+    const aura = carry.element === "Dendro" ? "Hydro" : "Dendro";
+    const demand = Math.min(own.reactingPerSecond, appsBy(carry));
+    if (demand > 0) {
+      const perAura = perAuraApp(carry.element === "Dendro" ? 2 : 0.5); // as the Bloom pairs below
+      carryBloom = Math.min(demand, (apps.get(aura) ?? 0) * perAura);
+      apps.set(aura, (apps.get(aura) ?? 0) - carryBloom / perAura);
+      apps.set(carry.element, (apps.get(carry.element) ?? 0) - carryBloom);
+    }
+  }
   // Each (trigger, aura) pair asks for its applying hits, as many as its element has left; when an aura falls short, the
   // pairs on it get the same fraction of what they asked. Damped rounds settle it. Vaporize and Melt pairs are the
   // sub-DPS' (the carry's own came first, above); Overloaded and Swirl pairs (#205) take the carry's applications too,
@@ -1214,6 +1230,7 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
   const quicken = modeled ? Math.min(1, quickens * lasts) : 1;
   if (own && CATALYZING[own.reaction as Reaction] === carry.element && ctx.active.includes(own.reaction as Reaction)) carryShare = quicken;
   const transformative: Trigger[] = [];
+  if (carryBloom > 0) transformative.push({ m: carry, r: "bloom", aura: carry.element === "Dendro" ? "Hydro" : "Dendro", perSecond: carryBloom });
   for (const p of pairs) {
     const share = Math.min(1, p.reactions / p.asked);
     for (const m of p.members) {
