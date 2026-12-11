@@ -1,6 +1,6 @@
 {
   "_source": "Genshin Impact Wiki, Energy/Data § Elemental Skills (fandom API, fetched 2026-10-14), unless a note says otherwise. Skill cooldowns: genshin-db press CD unless the table here sets one. Built by a one-off script (#37); edit by hand.",
-  "_missing": "Ineffa, Varesa, Vesna, Vodyanitsa, Traveler (Cryo), Valeriy: no particle count on the wiki (checked 2026-10-14; Valeriy 2026-11-16, and no guide gives one); scored as a standard teammate.",
+  "_missing": "Vesna, Vodyanitsa: no particle count on the wiki (checked 2026-10-14), not in gcsim, and guides disagree or give none (web search 2026-12-09, rechecked 2026-12-10: Mobalytics says 1 per hit every 2.5-3s for both, ERQuickCalc 4 per cast for Vesna and 1 for Vodyanitsa; left unsourced by Jessie, #417, #465); scored as a standard teammate. Ineffa, Varesa and Traveler (Cryo) sourced 2026-12-09 (#417); Valeriy 2026-12-10, Jessie in game (#465).",
   "characters": {
     "Aino": {
       "perUse": 3,
@@ -270,6 +270,11 @@
       "cd": 15,
       "timing": "cast",
       "note": "wiki Energy/Data"
+    },
+    "Ineffa": {
+      "perSecond": 0.333,
+      "timing": "field",
+      "note": "gcsim ineffa/skill.go (read 2026-12-09, https://github.com/genshinsim/gcsim/blob/main/internal/characters/ineffa/skill.go): Birgitta discharges every 119 frames (~2s) for 20s, each a 66% chance of 1 Electro particle: 0.66/1.98s. Skill CD 16s < Birgitta's 20s, so she's up throughout (#417)"
     },
     "Jahoda": {
       "perUse": 4,
@@ -632,6 +637,12 @@
       "timing": "cast",
       "note": "wiki Energy/Data: press 2"
     },
+    "Traveler (Cryo)": {
+      "perUse": 3,
+      "cd": 15,
+      "timing": "cast",
+      "note": "gcsim traveler/common/cryo/skill.go (read 2026-12-09): 3 Cryo particles per Skill, 15s CD; also Mobalytics and ERQuickCalc (#417)"
+    },
     "Traveler (Dendro)": {
       "perUse": 2.5,
       "cd": 8,
@@ -661,6 +672,18 @@
       "cd": 18,
       "timing": "field",
       "note": "wiki Energy/Data: 1 per Threshold hit, 2.9s CD; ~3 per use (estimate)"
+    },
+    "Valeriy": {
+      "perUse": 3,
+      "cd": 10,
+      "timing": "cast",
+      "note": "Jessie, 2026-12-10 (in game): 3 Electro particles per Skill; 10s CD from genshin-db (#465)"
+    },
+    "Varesa": {
+      "perUse": 2.5,
+      "cd": 9,
+      "timing": "cast",
+      "note": "gcsim varesa/skill.go (read 2026-12-09, https://github.com/genshinsim/gcsim/blob/main/internal/characters/varesa/skill.go): 2 or 3 Electro particles at 50% each, once per Skill, 9s CD. HoYoLAB's complete guide and HoYoWiki Energy say 3 (#417)"
     },
     "Varka": {
       "perUse": 6,
