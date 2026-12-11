@@ -845,7 +845,15 @@ const SPEC = {
   // increase for 15s"; the further 1% per Tricks of the Trouble-Maker stack is left out (estimate: low).
   Yoimiya: {
     from: "passive2",
-    values: [{ kind: "atkPct", re: /gain a (\d+)% ATK increase/, unit: "ATK % (party, not her)", percent: true }],
+    // Passive 2 (#482): "a further ATK Bonus [...] based on the number of [...] 'Tricks of the Trouble-Maker' stacks
+    // Yoimiya possesses when using Ryuukin Saxifrage. Each stack increases this ATK Bonus by 1%." KQM's quick guide
+    // (keqingmains.com/q/yoimiya-quickguide, fetched 2026-12-11) puts her Burst after her Skill combo in most sample
+    // rotations ("Yoimiya E [combo] > Bennett E N1 > (Yoimiya Q)"), and passive 1's stacks "can last up to 3s after
+    // Niwabi Fire-Dance ends" (KQM library): her E 3[N5] lands 21 hits, so she bursts at passive 1's cap of 10 (estimate).
+    values: [
+      { kind: "atkPct", re: /gain a (\d+)% ATK increase/, unit: "ATK % (party, not her)", percent: true },
+      { kind: "atkPct", re: /Each stack increases this ATK Bonus by (\d+)%/, scale: 10, unit: "ATK % (party, not her) from 10 Tricks stacks", percent: true },
+    ],
     duration: /ATK increase for (\d+)s/,
     cd: { talent: "burst", label: "CD" },
     burst: true,
@@ -1627,6 +1635,7 @@ function readStellar(id, spec) {
 // increasing DMG dealt by 15%. The maximum DMG bonus that can be gained this way is 36%": while the team Burns (estimate:
 // up throughout, as Burning's own damage is taken).
 const EMILIE_P2 = { from: "passive2", re: /every 1,000 ATK increasing DMG dealt by (\d+)%/, stat: "atk", per: 1000, max: /maximum DMG bonus that can be gained this way is (\d+)%/, whenReaction: "burning" };
+const COLUMBINA_LUNACY = { from: "passive1", re: /increasing her CRIT Rate by (\d+)% for/, duration: /CRIT Rate by \d+% for (\d+)s/, max: /stacked up to (\d+) times/, every: "skill: Gravity Interference: Lunar-Charged DMG", reactions: ["lunar-charged", "lunar-bloom", "lunar-crystallize"] };
 const BAIZHU_P1 = { from: "passive1", re: /equal to or more than 50%, Baizhu gains (\d+)% Dendro DMG Bonus/ };
 const SIGEWINNE_P1 = { from: "passive1", re: /Sigewinne gains an? (\d+)% Hydro DMG Bonus/ };
 const GOROU_JUUGA = { from: "passive2", re: /Skill DMG and Crystal Collapse DMG increased by ([\d.]+)% of DEF/, stat: "def" };
@@ -1871,6 +1880,18 @@ const SUBDPS = {
     { talent: "skill", label: "Herald of Frost DMG", hits: "rate", cd: "CD", alternatives: [{ when: { radiance: true }, cd: QIQI_CD }] },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Stellar-Conduct DMG", hits: 1, cd: "CD", lunar: "stellar-conduct", when: { reaction: "stellar-conduct", radiance: true } },
+    // Her Revelation Herald (#482, kit-overrides.json): "If your current active character hits an opponent with an attack,
+    // the Herald of Frost will perform a coordinated attack on the opponent": once per "Herald of Frost Coordinated Attack
+    // CD" (2.2s) over the Herald's Duration (estimate: the carry hits in every 2.2s).
+    {
+      talent: "skill",
+      label: "Herald of Frost Coordinated Attack DMG",
+      every: "Herald of Frost Coordinated Attack CD",
+      duration: "Duration",
+      cd: "CD",
+      when: { radiance: true },
+      alternatives: [{ when: { radiance: true }, cd: QIQI_CD }],
+    },
   ],
   Sayu: [
     { talent: "skill", label: "Fuufuu Whirlwind Kick Press DMG", hits: 1, cd: "CD" },
@@ -1985,10 +2006,13 @@ const SUBDPS = {
     },
     { talent: "burst", label: "Spiritvessel Skull DMG", hits: 1, cd: "CD" },
   ],
+  // Passive 1 (#482): "When triggering Gravity Interference, Columbina gains the Lunacy effect, increasing her CRIT Rate
+  // by 5% for 10s. This effect can be stacked up to 3 times": one per Gravity Interference (every 6s, kit-overrides.json),
+  // so 10/6 stacks on average, on all her hits in teams with a Lunar reaction (Gravity Interference needs one).
   Columbina: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
-    { talent: "skill", label: "Gravity Ripple: Continuous DMG", every: "rate", duration: "Gravity Ripple Duration", cd: "CD" },
-    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD", ownCrit: COLUMBINA_LUNACY },
+    { talent: "skill", label: "Gravity Ripple: Continuous DMG", every: "rate", duration: "Gravity Ripple Duration", cd: "CD", ownCrit: COLUMBINA_LUNACY },
+    { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD", ownCrit: COLUMBINA_LUNACY },
     // Gravity Interference (#151): one kind per trigger, the Lunar reaction that built the most Gravity. Rate: every
     // 6s at C0 (kit-overrides.json); KeqingMains' Columbina quick guide (accessed 2026-10-12): C2 "decreases the
     // interval between each Gravity Interference attack from 6s to around 4.5s", and the type is "based on the most
@@ -2002,6 +2026,7 @@ const SUBDPS = {
       lunar: r.toLowerCase(),
       whenReaction: r.toLowerCase(),
       pickOne: "Gravity Interference",
+      ownCrit: COLUMBINA_LUNACY,
     })),
   ],
   Collei: [
@@ -2268,6 +2293,19 @@ const SUBDPS = {
     { talent: "skill", label: "Ring-A-Ding-Ding! Hexhunter Chime DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "burst", label: "Witchlure Bell DMG", hits: "rate", cd: "CD" },
+    // Passive 1 (#482): during her Burst, a Witchlure Bell hit that "triggers Swirl or Stellar Swirl" also summons "a
+    // Banehunter Oathhammer that will deal 150% of Prune's ATK", "considered Elemental Burst DMG". Estimate: every Bell
+    // hit swirls in Swirl and Stellar Swirl teams (6 per Burst, as the Bell). Left out: its converted element (it is
+    // read as her Anemo).
+    {
+      talent: "burst",
+      label: "Witchlure Bell DMG",
+      name: "Banehunter Oathhammer (passive 1)",
+      passive: { from: "passive1", re: /deal (\d+)% of Prune's ATK/, stat: "atk" },
+      hits: "rate",
+      cd: "CD",
+      when: { reactions: ["swirl", "stellar-swirl"] },
+    },
   ],
   Rosaria: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
@@ -2519,6 +2557,13 @@ function readSubDps(id, specs) {
       over: fp.over ? passiveNum(fp.from, fp.over) : 0,
       max: passiveValue({ from: fp.from, re: fp.max }),
     };
+    // ownCrit (#482): a CRIT Rate of their own from a stacking passive, averaged: value x min(max, duration / every),
+    // in teams with one of `reactions` (Columbina's Lunacy, one stack per Gravity Interference).
+    const oc = s.ownCrit;
+    const ownCrit = oc && {
+      value: round(passiveValue(oc) * Math.min(passiveNum(oc.from, oc.max), passiveNum(oc.from, oc.duration) / rates[oc.every].every)),
+      reactions: oc.reactions,
+    };
     const caps = (s.dmgBonusPer ?? []).filter((p) => p.max).map((p) => passiveValue({ from: p.from, re: p.max }));
     const dmgBonusMax = caps.length ? Math.min(...caps) : undefined;
     const overs = Object.fromEntries((s.dmgBonusPer ?? []).filter((p) => p.over).map((p) => [p.stat, p.over])); // "beyond 200" (Nahida)
@@ -2566,6 +2611,7 @@ function readSubDps(id, specs) {
       ...(panel ? { panelBonus: true } : {}),
       ...(Object.keys(overs).length ? { statOver: overs } : {}),
       ...(critRatePer ? { critRatePer } : {}),
+      ...(ownCrit ? { ownCrit } : {}),
       ...(shrine ? { shrine } : {}),
       ...(boost ? { boost } : {}),
       ...(s.hits !== undefined ? { hits: value(s.hits, "hits") } : {}),
@@ -3549,6 +3595,10 @@ const CARRIES = {
     hits: [
       ...["1-Hit DMG", "2-Hit DMG", "3-Hit DMG", "4-Hit DMG", "5-Hit DMG"].map((label) => ({ table: "normal", label, count: 3, type: N, ...(label === "1-Hit DMG" || label === "4-Hit DMG" ? { instances: 2 } : {}) })),
       { table: "burst", label: "Skill DMG", count: 0.4, type: BU },
+      // Aurous Blaze (#482): teammates' hits on the marked opponent "trigger an explosion", "One Aurous Blaze explosion can
+      // be triggered every 2s", for its 10s Duration: 5 per Burst (estimate: a teammate's off-field hit in every 2s, as
+      // her teams' Yelan, Xingqiu, Fischl or Zhongli give), at her 0.4 Bursts per rotation.
+      { table: "burst", label: "Aurous Blaze Explosion DMG", count: 2, type: BU },
     ],
     buffs: [
       { kind: "factor", table: "skill", label: "Blazing Arrow DMG", types: [N] },

@@ -21,9 +21,10 @@ describe("guide-team reference (#202)", () => {
   });
 
   // A scoring change moves every value; the stored reference must move with it, or every score drifts.
+  // 15 s, as #479's: under 1 s alone, but it timed out at the default 5 s three times in full runs (#482).
   test("data/team-reference.json matches the scorer (else run npm run reference)", () => {
     expect(computeReference(all)).toEqual(stored);
-  });
+  }, 15_000);
 
   test("a carry's best guide team scores at a ratio of 1 to itself", () => {
     const [carry, { team }] = Object.entries(stored.carries)[0];

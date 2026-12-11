@@ -1931,6 +1931,16 @@
           "cd": 15,
           "uptime": 1,
           "burst": true
+        },
+        {
+          "kind": "atkPct",
+          "value": 0.1,
+          "unit": "ATK % (party, not her) from 10 Tricks stacks",
+          "source": "passive2: \"Each stack increases this ATK Bonus by 1%\"",
+          "duration": 15,
+          "cd": 15,
+          "uptime": 1,
+          "burst": true
         }
       ]
     },
@@ -9642,6 +9652,28 @@
           },
           "lunar": "stellar-conduct",
           "cd": 20
+        },
+        {
+          "talent": "skill",
+          "label": "Herald of Frost Coordinated Attack DMG",
+          "scaling": {
+            "atk": 0.408
+          },
+          "every": 2.2,
+          "duration": 15,
+          "when": {
+            "radiance": true
+          },
+          "cd": 30,
+          "alternatives": [
+            {
+              "when": {
+                "radiance": true
+              },
+              "cd": 15,
+              "rateSource": "passive4: /Herald of Frost is reduced to (\\d+)s/"
+            }
+          ]
         }
       ]
     },
@@ -10389,6 +10421,14 @@
           "scaling": {
             "hp": 0.28424
           },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
+          },
           "hits": 1,
           "cd": 17,
           "icd": "none"
@@ -10398,6 +10438,14 @@
           "label": "Gravity Ripple: Continuous DMG",
           "scaling": {
             "hp": 0.15912
+          },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
           },
           "every": 2,
           "duration": 25,
@@ -10411,6 +10459,14 @@
           "scaling": {
             "hp": 0.54808
           },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
+          },
           "hits": 1,
           "cd": 15,
           "icd": "none"
@@ -10420,6 +10476,14 @@
           "label": "Gravity Interference: Lunar-Charged DMG",
           "scaling": {
             "hp": 0.079968
+          },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
           },
           "every": 6,
           "duration": 25,
@@ -10435,6 +10499,14 @@
           "scaling": {
             "hp": 0.11968
           },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
+          },
           "every": 6,
           "duration": 25,
           "lunar": "lunar-bloom",
@@ -10448,6 +10520,14 @@
           "label": "Gravity Interference: Lunar-Crystallize DMG",
           "scaling": {
             "hp": 0.150008
+          },
+          "ownCrit": {
+            "value": 0.083333,
+            "reactions": [
+              "lunar-charged",
+              "lunar-bloom",
+              "lunar-crystallize"
+            ]
           },
           "every": 6,
           "duration": 25,
@@ -11975,6 +12055,23 @@
             "atk": 1.19748
           },
           "hits": 6,
+          "cd": 18,
+          "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Prune, fetched 2026-10-10: \"The hammer attacks every 2 seconds and up to 6 attacks can happen during the skill's duration.\"",
+          "icd": "none"
+        },
+        {
+          "talent": "burst",
+          "label": "Banehunter Oathhammer (passive 1)",
+          "scaling": {
+            "atk": 1.5
+          },
+          "hits": 6,
+          "when": {
+            "reactions": [
+              "swirl",
+              "stellar-swirl"
+            ]
+          },
           "cd": 18,
           "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Prune, fetched 2026-10-10: \"The hammer attacks every 2 seconds and up to 6 attacks can happen during the skill's duration.\"",
           "icd": "none"
@@ -16977,6 +17074,14 @@
           },
           "count": 0.4,
           "reacting": 0.4
+        },
+        {
+          "label": "Aurous Blaze Explosion DMG",
+          "type": "burst",
+          "scaling": {
+            "atk": 2.074
+          },
+          "count": 2
         }
       ],
       "buffs": [
