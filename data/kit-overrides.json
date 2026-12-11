@@ -662,6 +662,10 @@
       "burst: DoT": {
         "hits": 20,
         "source": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Venti, fetched 2026-10-10: \"The Stormeye deals 20x Anemo DMG within 8 seconds.\""
+      },
+      "burst: Additional Elemental DMG": {
+        "hits": 14,
+        "source": "KeqingMains library, Venti (https://library.keqingmains.com/characters/anemo/venti, web search 2026-12-11): the additional Elemental DMG \"will deal 13-15 ticks of damage in the original Burst area, no matter the time of absorption\". 14, the middle (estimate). Taken as absorbed every Burst, as Kazuha's (#482)."
       }
     },
     "Xiangling": {

@@ -1615,11 +1615,18 @@ function readStellar(id, spec) {
 //       Recharge as a ratio (Alyosha, Mona); `over`: only the points past it (Nahida); `panel`: on the character screen,
 //       so only without a build (Mona)
 //   ownBonus: { from, re, panel } a flat DMG Bonus of their own from a passive (Xingqiu's 20% Hydro, #482)
+//   dmgBonusPer's whenReaction: only while the team triggers it (Emilie's against Burning opponents, #482)
+//   factorPer: { from, re, stat, per, over, max } more of the original DMG per `per` points past `over`, capped; on direct
+//       Lunar hits too (Odette's Stellar Glimmer DMG, #482)
 //   critRatePer: { from, re, stat, over, max } CRIT Rate per point of a stat (Nahida's Tri-Karma, #482)
 //   shrine: a Burst field's bonus by teammates' elements (Nahida's Shrine of Maya, #482)
 //   boost: a passive that raises the DMG of a limited number of this source's hits per use by a share of a stat, capped
 //       (Durin's Primordial Fusion, #195): { from, stacks, re, per, stat, max }, regexes into its text; written as
 //       `boost: { stacks, perPoint, stat, max }`
+// Emilie's passive 2 (#482): "Emilie deals increased DMG to Burning opponents based on her ATK, with every 1,000 ATK
+// increasing DMG dealt by 15%. The maximum DMG bonus that can be gained this way is 36%": while the team Burns (estimate:
+// up throughout, as Burning's own damage is taken).
+const EMILIE_P2 = { from: "passive2", re: /every 1,000 ATK increasing DMG dealt by (\d+)%/, stat: "atk", per: 1000, max: /maximum DMG bonus that can be gained this way is (\d+)%/, whenReaction: "burning" };
 const ALYOSHA_P2 = { from: "passive2", re: /by ([\d.]+)% for every 1% of his Energy Recharge/, stat: "er", per: 0.01, max: /Up to a (\d+)% increase/ };
 // Mona's passive 2 (#482): "Increases Mona's Hydro DMG Bonus by a degree equivalent to 20% of her Energy Recharge rate";
 // on her character screen, so only for a member without a build (`panel`).
@@ -1631,6 +1638,9 @@ const YAE_ENHANCED = { from: "passive4", re: /This effect can trigger once every
 const QIQI_CD = { from: "passive4", re: /Herald of Frost is reduced to (\d+)s/ };
 // Odette's Radiance (#98): after Coda at Dawn's Tolling her Dance Double's moves also deal Stellar-Conduct or Stellar
 // Swirl DMG (the row's first or second value), one group each, by the team's Stellar reaction.
+// Odette's passive 2 (#482): "For every 100 ATK Odette has over 1,000, her Stellar Glimmer DMG is additionally increased
+// by 1.5% of the original DMG. She can deal up to 30% more additional DMG in this way."
+const ODETTE_P2 = { from: "passive2", re: /her Stellar Glimmer DMG is additionally increased by ([\d.]+)%/, stat: "atk", per: 100, over: /Odette has over ([\d,]+)/, max: /up to (\d+)% more/ };
 const odetteStellar = (move) =>
   ["stellar-conduct", "stellar-swirl"].map((r, pick) => ({
     talent: "skill",
@@ -1644,6 +1654,7 @@ const odetteStellar = (move) =>
     whenReaction: r,
     pickOne: `odette-${move.toLowerCase()}`,
     when: { radiance: true },
+    factorPer: ODETTE_P2,
   }));
 // Durin's Primordial Fusion (passive 2, #195), on both dragons.
 const DURIN_FUSION = { from: "passive2", stacks: /gains (\d+) stacks of Primordial Fusion/, re: /by ([\d.]+)% of the original DMG for every 100 ATK/, per: 100, stat: "atk", max: /maximum of (\d+)% additional DMG/ };
@@ -2044,11 +2055,11 @@ const SUBDPS = {
     })),
   ],
   Emilie: [
-    { talent: "skill", label: "Skill DMG", hits: 1, cd: "Skill CD" },
-    { talent: "skill", label: "Level 1 Lumidouce Case Attack DMG", every: "rate", duration: "Lumidouce Case Duration", cd: "Skill CD" },
-    { talent: "skill", label: "Spiritbreath Thorn DMG", every: "Spiritbreath Thorn Interval", duration: "Lumidouce Case Duration", cd: "Skill CD" },
+    { talent: "skill", label: "Skill DMG", hits: 1, cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
+    { talent: "skill", label: "Level 1 Lumidouce Case Attack DMG", every: "rate", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
+    { talent: "skill", label: "Spiritbreath Thorn DMG", every: "Spiritbreath Thorn Interval", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
     // Dew falls every 0.3s, but one opponent can be targeted only every 0.7s: that's the single-target rate.
-    { talent: "burst", label: "Level 3 Lumidouce Case Attack DMG", every: /1 opponent can become the target every ([\d.]+) seconds/, duration: "Level 3 Lumidouce Case Duration", cd: "CD" },
+    { talent: "burst", label: "Level 3 Lumidouce Case Attack DMG", every: /1 opponent can become the target every ([\d.]+) seconds/, duration: "Level 3 Lumidouce Case Duration", cd: "CD", dmgBonusPer: [EMILIE_P2] },
   ],
   Escoffier: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "Press CD" },
@@ -2198,7 +2209,7 @@ const SUBDPS = {
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "CD" },
     { talent: "skill", label: '"Plume" Dance Move DMG', every: "rate", duration: "Solo Dance Double Duration", cd: "CD" },
     { talent: "skill", label: '"Wing" Dance Move DMG', every: "rate", duration: "Solo Dance Double Duration", cd: "CD" },
-    { talent: "skill", label: "Coda at Dawn's Tolling Stellar-Conduct/Stellar Swirl DMG", hits: 1, cd: "Coda at Dawn's Tolling CD" },
+    { talent: "skill", label: "Coda at Dawn's Tolling Stellar-Conduct/Stellar Swirl DMG", hits: 1, cd: "Coda at Dawn's Tolling CD", factorPer: ODETTE_P2 },
     ...odetteStellar("Plume"),
     ...odetteStellar("Wing"),
     { talent: "burst", label: "Slash DMG", hits: 1, cd: "CD" },
@@ -2268,6 +2279,8 @@ const SUBDPS = {
       cd: "CD",
       factor: { from: "passive4", re: /Venti's Stormeye deals (\d+)% of its original DMG/, when: { secretRite: true, carryReactions: ["swirl", "stellar-swirl"] } },
     },
+    // The element his Stormeye absorbs (#482), as Kazuha's: kit-overrides.json hitRates, 14 ticks (estimate).
+    { talent: "burst", label: "Additional Elemental DMG", hits: "rate", cd: "CD" },
   ],
   Xiangling: [
     { talent: "skill", label: "Flame DMG", hits: "rate", cd: "CD" },
@@ -2445,6 +2458,21 @@ function readSubDps(id, specs) {
     // `panel` (#482): a bonus the character screen shows (Mona's, Xingqiu's), in an imported build's stats already.
     const panel = (s.dmgBonusPer ?? []).some((p) => p.panel) || s.ownBonus?.panel;
     const ownBonus = s.ownBonus ? round(passiveValue(s.ownBonus)) : undefined; // a flat DMG Bonus of their own (Xingqiu)
+    const dmgBonusWhen = (s.dmgBonusPer ?? []).find((p) => p.whenReaction)?.whenReaction; // against Burning only (Emilie)
+    // factorPer (#482): more of the original DMG per point of a stat past `over`, capped (Odette's Stellar Glimmer DMG).
+    const fp = s.factorPer;
+    const passiveNum = (from, re) => {
+      const ptext = talents[from]?.description.replace(/\s+/g, " ") ?? "";
+      const m = ptext.match(re);
+      if (!m) throw new Error(`${id}: pattern ${re} not found in ${from}: ${ptext}`);
+      return Number(m[1].replace(/,/g, ""));
+    };
+    const factorPer = fp && {
+      stat: fp.stat,
+      perPoint: round(passiveValue(fp) / fp.per),
+      over: fp.over ? passiveNum(fp.from, fp.over) : 0,
+      max: passiveValue({ from: fp.from, re: fp.max }),
+    };
     const caps = (s.dmgBonusPer ?? []).filter((p) => p.max).map((p) => passiveValue({ from: p.from, re: p.max }));
     const dmgBonusMax = caps.length ? Math.min(...caps) : undefined;
     const overs = Object.fromEntries((s.dmgBonusPer ?? []).filter((p) => p.over).map((p) => [p.stat, p.over])); // "beyond 200" (Nahida)
@@ -2487,6 +2515,8 @@ function readSubDps(id, specs) {
       ...(dmgBonusPerStat ? { dmgBonusPerStat } : {}),
       ...(dmgBonusMax !== undefined ? { dmgBonusMax } : {}),
       ...(ownBonus !== undefined ? { ownBonus } : {}),
+      ...(dmgBonusWhen ? { dmgBonusWhen } : {}),
+      ...(factorPer ? { factorPer } : {}),
       ...(panel ? { panelBonus: true } : {}),
       ...(Object.keys(overs).length ? { statOver: overs } : {}),
       ...(critRatePer ? { critRatePer } : {}),
@@ -2927,8 +2957,11 @@ const CARRIES = {
     // sheet 1e2e5ITnHVbT8tyJBqgfO89BWbPX5HcDxMdUm98ECZ0M, Calculator tab, fetched 2026-10-18): a 20s rotation of Burst,
     // E, CA, 5[N1 N2 CA], N1 N2 (his N2C chain, "Repeat until the end of Wanderer's airtime"): 6 N1, 6 N2, 6 Charged
     // Attacks per Windfavored state. The guide: Burst "every other rotation" at C0, so half a Burst. Left out: the 4 wind
-    // arrows of a Descent (passive 2, "Gale x4" in the sheet: chance-based, and the wiki gives no attack type) and his
-    // passive 1 buffs from the element his Skill touches (Pyro ATK +30% in the sheet), which depend on the team.
+    // arrows of a Descent (passive 2, "Gale x4" in the sheet: chance-based, and the wiki gives no attack type). Passive 1
+    // (#482): his Skill's Windfavored state takes a buff from each element it touches, "up to 2 different kinds": with a
+    // Pyro teammate "ATK increases by 30%" (in KQM's sheet), with a Cryo one "CRIT Rate increases by 20%". Estimate: his
+    // Skill touches each teammate's element (they apply it before his Skill), and Pyro and Cryo are his two picks when
+    // both are there (Hydro's longer airtime and Electro's Energy left out).
     combo: "E C 5[N2C] N2 (Q)",
     hits: [
       { table: "normal", label: "1-Hit DMG", count: 6, type: N },
@@ -2941,6 +2974,8 @@ const CARRIES = {
       // Windfavored: "Kuugo: Fushoudan DMG" / "Kuugo: Toufukai DMG" are a % of Normal / Charged Attack DMG.
       { kind: "factor", table: "skill", label: "Kuugo: Fushoudan DMG", types: [N] },
       { kind: "factor", table: "skill", label: "Kuugo: Toufukai DMG", types: [CH] },
+      { kind: "statByMembers", from: "passive1", re: /Pyro: ATK increases by (\d+)%/, stat: "atkPct", elements: ["Pyro"], max: 1 },
+      { kind: "statByMembers", from: "passive1", re: /Cryo: CRIT Rate increases by (\d+)%/, stat: "critRate", elements: ["Cryo"], max: 1 },
     ],
   },
   Varesa: {
@@ -3684,11 +3719,15 @@ const CARRIES = {
   Mualani: {
     // KQM quick guide: "3[3-stacked bite]", "She uses 3 fully stacked Sharky's Bites": each a Sharky's Surging Bite
     // (Normal Attack DMG) at 3 Wave Momentum stacks. Her Burst "if available" (Energy decides). On one opponent her
-    // missiles have no other marked target. Passive 2 (Burst DMG per party Nightsoul Burst) is left to the scorer.
+    // missiles have no other marked target. Passive 2 (#482): "After a nearby party member triggers a Nightsoul Burst,
+    // Mualani will gain 1 stack of Wavechaser's Exploits [...] Max 3 stacks. When she uses Boomsharka-laka, [...] increase
+    // the DMG of this Boomsharka-laka by 15%/30%/45% of her Max HP based on the number of stacks cleared": a stack per party
+    // Nightsoul Burst in the rotation, up to 3 on her Burst (as Kinich's Hunter's Experience, #288).
     combo: "E 3[N1]",
     hits: [
       { table: "skill", label: "Sharky's Bite Base DMG", count: 3, type: N, tag: "bite" },
       { table: "burst", label: "Skill DMG", count: 1, type: BU },
+      { from: "passive2", re: /Boomsharka-laka by (\d+)%\/\d+%\/\d+% of her Max HP/, stat: "hp", count: 0, type: BU, addOn: true, nightsoulBursts: "Skill DMG", nightsoulMax: 3 },
     ],
     buffs: [
       { kind: "addPerStack", table: "skill", label: "Wave Momentum DMG Bonus", stacks: 3, stat: "hp", hits: "bite" },
@@ -4325,6 +4364,7 @@ function readCarry(id, spec) {
         ...(h.addOn ? { addOn: true } : {}),
         ...(h.collision ? { collision: true } : {}),
         ...(h.nightsoulBursts ? { nightsoulBursts: h.nightsoulBursts } : {}),
+        ...(h.nightsoulMax ? { nightsoulMax: h.nightsoulMax } : {}),
         ...(h.element ? { element: h.element } : {}),
         ...(h.byTeammates ? { byTeammates: { elements: h.byTeammates.elements, ...(h.byTeammates.members ? { members: h.byTeammates.members.map(round) } : {}), ...(h.byTeammates.types ? { types: h.byTeammates.types.map(round) } : {}) } } : {}),
         ...(h.when ? { when: h.when } : {}),
@@ -4378,7 +4418,8 @@ function readCarry(id, spec) {
         // A stat per teammate of `elements` (#482: Navia's ATK % per Pyro/Electro/Cryo/Hydro member, up to 2; Zibai's DEF %
         // per other Geo member and EM per Hydro member): `max`, a pattern for the most members counted.
         const v = num(b.from, b.re);
-        return { kind: b.kind, stat: b.stat, value: round(b.stat === "em" ? v : v / 100), elements: b.elements, ...(b.max ? { max: num(b.from, b.max) } : {}), ...(b.self ? { self: true } : {}) };
+        const max = typeof b.max === "number" ? b.max : b.max ? num(b.from, b.max) : undefined; // a number: "up to 1" (Wanderer)
+        return { kind: b.kind, stat: b.stat, value: round(b.stat === "em" ? v : v / 100), elements: b.elements, ...(max ? { max } : {}), ...(b.self ? { self: true } : {}) };
       }
       case "factorByMembers": {
         // A factor on some hits by the number of teammates of `elements` (#482: Skirk's Death's Crossing, 1-3 Hydro/Cryo

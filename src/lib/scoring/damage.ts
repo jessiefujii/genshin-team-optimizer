@@ -32,6 +32,7 @@ interface CarryHit {
   addOn?: boolean; // more DMG on hits counted elsewhere (Cyno's passive 2): no Catalyze or teammates' flat DMG of its own
   collision?: boolean; // a plunge's collision hit: no teammates' flat DMG (Xianyun's is for the shockwave)
   nightsoulBursts?: string; // count: the party's Nightsoul Bursts per rotation, at most the hits with this label (#288)
+  nightsoulMax?: number; // stacks each of those hits can take (#482: Mualani's Wavechaser's Exploits, 3 on her Burst)
   when?: When; // the hit only lands with these
   perCrit?: boolean; // lands only when another hit crits (Yanfei's passive 2, #225): count x the carry's CRIT Rate
 }
@@ -55,7 +56,7 @@ type CarryBuff =
   | { kind: "dmgBonusByTypes"; values: number[]; elements: Element[]; labels: string[] } // by teammates' types (#233)
   | { kind: "dmgBonusByMembers"; values: number[]; elements: Element[]; unless?: Reaction[] } // by teammates of those elements (#230)
   // A stat per teammate of those elements, up to `max` of them (#482: Navia's ATK %, Zibai's DEF % and EM)
-  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em"; value: number; elements: Element[]; max?: number; self?: boolean } // self: the carry counts too (Vesna)
+  | { kind: "statByMembers"; stat: "atkPct" | "defPct" | "em" | "critRate"; value: number; elements: Element[]; max?: number; self?: boolean } // self: the carry counts too (Vesna)
   // A factor on some hits by the number of teammates of those elements, 1 to values.length (#482: Skirk's Death's Crossing)
   | { kind: "factorByMembers"; values: number[]; elements: Element[]; types: HitType[] }
   | { kind: "resShred"; value: number; elements: (Element | "Physical")[]; labels: string[] } // their own (Eula's Skill, #204)
@@ -723,14 +724,14 @@ function computeCarryDamage(
   const weapon = weaponBuffs(c, team, active, gleam); // the build's weapon passive (#40, #206)
   // Party-wide set effects (#306, kit.ts partySetBuffs): Silken's EM, the Gleaming Moon Lunar Reaction Bonus.
   const party = partySetBuffs(team, active, c, gleam);
-  const gearCrit = sumSet(set, "critRate") + weaponSum(weapon, "critRate"); // Harbinger (#306)
-  const critRate = teamBuffs.critRate + gearCrit;
-  const dmgCirclet = critCirclet(c, set);
-  const own = carryStats(c, kit.goblet);
   // Teammates of some elements (the carry left out), for kit buffs that count them (#482).
   const membersOf = (els: readonly Element[], self = false) => team.filter((m) => (self || m.id !== c.id) && els.includes(m.element)).length;
-  const byMembers = (stat: "atkPct" | "defPct" | "em") =>
+  const byMembers = (stat: "atkPct" | "defPct" | "em" | "critRate") =>
     kit.buffs.reduce((a, b) => (b.kind === "statByMembers" && b.stat === stat ? a + b.value * Math.min(b.max ?? Infinity, membersOf(b.elements, b.self)) : a), 0);
+  const gearCrit = sumSet(set, "critRate") + weaponSum(weapon, "critRate"); // Harbinger (#306)
+  const critRate = teamBuffs.critRate + gearCrit + byMembers("critRate"); // Wanderer's Cryo passive 1 (#482)
+  const dmgCirclet = critCirclet(c, set);
+  const own = carryStats(c, kit.goblet);
   // Team buffs (#157): ATK (flat, and % of base ATK) and DMG bonus on top of the carry's own stats.
   const s = {
     ...own,
@@ -846,7 +847,7 @@ function computeCarryDamage(
   const at = (list: number[] | undefined, i: number) => (list?.length ? list[Math.min(i, list.length - 1)] : 0);
   const teamCount = (h: CarryHit) =>
     h.nightsoulBursts
-      ? Math.min(labelCount(h.nightsoulBursts), burstsPerRotation)
+      ? Math.min(labelCount(h.nightsoulBursts) * (h.nightsoulMax ?? 1), burstsPerRotation)
       : h.byTeammates ? at(h.byTeammates.members, eligible(h.byTeammates.elements).length) + at(h.byTeammates.types, typesOf(h.byTeammates.elements).length) : 0;
   const parts = new Map<Reaction | LunarReaction, number>(); // each reaction's part of the damage (CarryDamage.shares)
   const addPart = (r: Reaction | LunarReaction | "none" | undefined, v: number) => {

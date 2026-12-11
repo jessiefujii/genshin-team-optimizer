@@ -766,6 +766,9 @@ interface SubDpsSource {
   perRotation?: boolean; // cast once per rotation: the cd is at least the carry's rotation (Yae's totems before her quest, #304)
   dmgBonusPerStat?: Partial<Record<ScaleStat | "er", number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172); er: a ratio (#482)
   ownBonus?: number; // a flat DMG Bonus of their own (#482: Xingqiu's 20% Hydro)
+  dmgBonusWhen?: Reaction; // dmgBonusPerStat only while the team triggers this (#482: Emilie's against Burning)
+  // More of the original DMG per point of a stat past `over`, capped, Lunar hits too (#482: Odette's Stellar Glimmer)
+  factorPer?: { stat: ScaleStat; perPoint: number; over: number; max: number };
   panelBonus?: boolean; // ownBonus and dmgBonusPerStat show on the character screen: only without a build (#482: Mona, Xingqiu)
   dmgBonusMax?: number; // the cap on dmgBonusPerStat's sum (#482: Furina's Salon Members, 28%)
   statOver?: Partial<Record<ScaleStat | "er", number>>; // dmgBonusPerStat counts only the points past this (#482: Nahida, 200 EM)
@@ -1577,6 +1580,9 @@ function subDpsLines(
       // their own Moonsign Benediction Base DMG bonus (PR #155).
       // A conditional factor on the source's own DMG (#98: Venti's Stormeye under Secret Rite).
       let factor = s.factor && sourceFits(s.factor.when, carry, ctx, m) ? 1 + s.factor.value : 1;
+      // Odette's passive 2 (#482): of her full ATK on this hit, past 1,000.
+      const fp = s.factorPer;
+      if (fp) factor *= 1 + Math.min(fp.max, fp.perPoint * Math.max(0, (fp.stat === "atk" ? atk : stat[fp.stat]) - fp.over));
       // Nahida's Shrine of Maya (#482): Pyro teammates raise the DMG, Electro ones shorten the interval, while her
       // Burst is up: the rotations her Energy funds.
       let shrineBonus = 0;
@@ -1604,7 +1610,7 @@ function subDpsLines(
         // DMG Bonus per point of a stat on this hit (Dendro Traveler's 0.15% per EM, #172).
         const point = (k: string) => (k === "er" ? er : stat[k as ScaleStat]);
         const perStat =
-          s.panelBonus && m.stats
+          (s.panelBonus && m.stats) || (s.dmgBonusWhen && !ctx.active.includes(s.dmgBonusWhen))
             ? 0
             : Math.min(s.dmgBonusMax ?? Infinity, Object.entries(s.dmgBonusPerStat ?? {}).reduce((a, [k, v]) => a + v * Math.max(0, point(k) - (s.statOver?.[k as ScaleStat] ?? 0)), 0)) +
               (s.ownBonus ?? 0);
