@@ -41,7 +41,7 @@ describe("coverage gate", () => {
   const NO_DAMAGE_PROFILE = 4;
   const MAIN_DPS_WITHOUT_CARRY_KIT = 2; // Manekin, Manekina (#458: Mitya modeled)
   const NO_PARTICLE_COUNT = 2; // Vesna, Vodyanitsa (#417: Ineffa, Varesa and Traveler (Cryo) sourced; #465: Valeriy)
-  const NO_SUSTAIN_COVERAGE = 3; // Alyosha, Ifa, Sigewinne (#418: Jean and Beidou sourced; Candace and Yun Jin not shielders)
+  const NO_SUSTAIN_COVERAGE = 1; // Ifa: his heals need supports' field time (#404); #418: Jean, Beidou, Alyosha and Sigewinne sourced, Candace and Yun Jin not shielders
 
   test("every character has a damage profile (#203)", () => {
     const missing = all.filter((c) => !hasCarryKit(c.id) && !(c.id in SUB_DPS)).map((c) => c.id);

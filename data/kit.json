@@ -12626,9 +12626,20 @@
   },
   "sustain": {
     "Alyosha": {
-      "effects": [],
-      "coverage": null,
-      "missing": "Tugarin's healing (passive 1) has no duration or rate in genshin-db's text"
+      "effects": [
+        {
+          "kind": "heal",
+          "size": {
+            "atk": 1.2
+          },
+          "source": "passive1: \"restore HP to nearby active characters at 120% of Alyosha's ATK\"",
+          "duration": 14,
+          "cd": 18,
+          "uptime": 0.777778,
+          "interval": 2
+        }
+      ],
+      "coverage": 0.777778
     },
     "Baizhu": {
       "effects": [
@@ -12873,7 +12884,7 @@
     "Ifa": {
       "effects": [],
       "coverage": null,
-      "missing": "his Tonicshots heal while he's on-field in Nightsoul's Blessing; no duration in the tables"
+      "missing": "his Tonicshots heal only from his own Normal Attacks on field in Nightsoul's Blessing: coverage needs supports' field time (#404)"
     },
     "Ineffa": {
       "effects": [
@@ -13130,9 +13141,22 @@
       "coverage": 0.6
     },
     "Sigewinne": {
-      "effects": [],
-      "coverage": null,
-      "missing": "Bolstering Bubblebalm heals per bounce; no duration in the tables"
+      "effects": [
+        {
+          "kind": "heal",
+          "size": {
+            "hp": 0.0476,
+            "flat": 548.28925
+          },
+          "source": "skill talent \"Bolstering Bubblebalm Healing\", 8.9s (gcsim) / \"CD\", level 9",
+          "duration": 8.9,
+          "cd": 18,
+          "uptime": 0.494444,
+          "interval": 1.78,
+          "targets": "party"
+        }
+      ],
+      "coverage": 0.494444
     },
     "Thoma": {
       "effects": [
