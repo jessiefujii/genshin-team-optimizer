@@ -11082,7 +11082,7 @@
           "scaling": {
             "atk": 0.8
           },
-          "every": 1,
+          "every": 0.5,
           "duration": 20,
           "perCarryReaction": [
             "aggravate",
@@ -11095,7 +11095,7 @@
             "stellar-conduct"
           ],
           "cd": 25,
-          "rateSource": "Oz's uptime, as \"skill: Oz's ATK DMG\": Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\" (#482)"
+          "rateSource": "Oz's uptime, as \"skill: Oz's ATK DMG\": Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\" At most once every 0.5s while Oz is out (Jessie, 2026-12-11, in-game passive 2 text) (#482)."
         }
       ]
     },

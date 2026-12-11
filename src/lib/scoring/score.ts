@@ -929,6 +929,16 @@ function sourceFits(w: SourceWhen, carry: ScoringCharacter, ctx: TeamContext, su
   );
 }
 
+// The carry's hit rates in this team (damage.ts carryHitRates), once per team: Fischl's Thundering Retribution asks
+// for them on every rate it reads (#482), and the aura budget too.
+const hitRatesCache = new WeakMap<TeamContext, Map<ScoringCharacter, ReturnType<typeof carryHitRates>>>();
+function cachedHitRates(carry: ScoringCharacter, ctx: TeamContext) {
+  let byCarry = hitRatesCache.get(ctx);
+  if (!byCarry) hitRatesCache.set(ctx, (byCarry = new Map()));
+  if (!byCarry.has(carry)) byCarry.set(carry, carryHitRates(carry, ctx.active, ctx.members));
+  return byCarry.get(carry)!;
+}
+
 // Hits per second of one source, averaged over its cooldown; 0 when it can't fire in this team.
 function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamContext, sub: ScoringCharacter): number {
   // radiance: their own Stellar family is active, i.e. their Witch's Revelation done (the team is quest-adjusted:
@@ -949,10 +959,12 @@ function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamC
   // A source's `when`, as for carry hits (damage.ts): Ascendant Gleam is two Moonsign members (Jahoda's robots, #100).
   if (s.when && !sourceFits(s.when, carry, ctx, sub)) return 0;
   if (s.perCarryReaction) {
-    // The carry's reacting hits a second, over the share of time the source is up (Oz: 20s of 25s).
-    const r = carry === sub ? null : carryHitRates(carry, ctx.active, ctx.members);
+    // The carry's reacting hits a second, at most one per `every` (Fischl's: 0.5s), over the share of time the source
+    // is up (Oz: 20s of 25s).
+    const r = carry === sub ? null : cachedHitRates(carry, ctx);
     if (!r || !r.reaction || r.reaction === "none" || !s.perCarryReaction.includes(r.reaction)) return 0;
-    return (r.elementalReactingPerSecond * Math.min(s.duration ?? s.cd, s.cd)) / s.cd;
+    const perSecond = Math.min(r.elementalReactingPerSecond, s.every ? 1 / s.every : Infinity);
+    return (perSecond * Math.min(s.duration ?? s.cd, s.cd)) / s.cd;
   }
   const perUse = s.every !== undefined ? Math.min(s.duration!, s.cd) / s.every : 1;
   // A Burst is cast at most once per rotation (#186), as the Energy model funds it (energy.ts energyNeeds, #37): Albedo's
@@ -1025,7 +1037,7 @@ const AMPLIFYING: Partial<Record<Reaction, Element>> = { vaporize: "Hydro", melt
 const CATALYZING: Partial<Record<Reaction, Element>> = { spread: "Dendro", aggravate: "Electro" }; // the trigger on Quicken
 function applicationsPerSecond(x: ScoringCharacter, carry: ScoringCharacter, ctx: TeamContext): number {
   if (x === carry) {
-    const rates = carryHitRates(carry, ctx.active, ctx.members);
+    const rates = cachedHitRates(carry, ctx);
     if (!rates) return 0;
     const h = rates.hitsPerSecond;
     return Math.max(h / STANDARD_ICD.every, Math.min(h, 1 / STANDARD_ICD.reset));
@@ -1077,7 +1089,7 @@ function computeAuraBudget(ctx: TeamContext, carry: ScoringCharacter) {
   // of both elements is what the sub-DPS share below. (Before, the carry kept a flat share whatever the aura, so Klee's
   // Vaporize and Columbina's, on each other's aura, both counted in full.)
   let carryShare = 1;
-  const own = carryHitRates(carry, ctx.active, ctx.members);
+  const own = cachedHitRates(carry, ctx);
   if (own && active.includes(own.reaction as Reaction) && reactionElements(own.reaction as Reaction).includes(carry.element)) {
     const r = own.reaction as Reaction;
     const [a, b] = reactionElements(r);

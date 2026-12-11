@@ -2113,8 +2113,8 @@ const SUBDPS = {
     { talent: "burst", label: "Falling Thunder DMG", hits: 1, cd: "CD" },
     // Passive 2 (#482): "If your current active character triggers an Electro-related Elemental Reaction when Oz is on
     // the field, the opponent shall be stricken with Thundering Retribution that deals Electro DMG equal to 80% of
-    // Fischl's ATK": one per reacting carry hit while Oz is out (kit-overrides.json hitRates: 20s of 25s), when the
-    // carry's combo reaction is Electro-related. Not Skill DMG. Left out: Electro Swirl and Electro Crystallize (which
+    // Fischl's ATK": one per reacting carry hit while Oz is out (kit-overrides.json hitRates: 20s of 25s), at most once
+    // every 0.5s, Spread excluded (Jessie, 2026-12-11, in-game text), when the carry's combo reaction is Electro-related. Not Skill DMG. Left out: Electro Swirl and Electro Crystallize (which
     // element is swirled isn't modeled) and reactions other than the carry's main one (estimate).
     {
       talent: "skill",
