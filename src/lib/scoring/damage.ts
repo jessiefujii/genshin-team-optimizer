@@ -606,12 +606,14 @@ export function carryHitRates(c: ScoringCharacter, active: readonly Reaction[], 
   const seconds = rotationFor(kit, c, active, team);
   let hits = 0;
   let reacting = 0;
+  let elementalReacting = 0; // without Physical hits, which can't react (#482: Fischl's Thundering Retribution)
   for (const h of kit.hits) {
     const n = h.count * (h.instances ?? 1);
     hits += n;
     reacting += h.count * reactingShare(h) * (h.instances ?? 1);
+    if (h.element !== "Physical") elementalReacting += h.count * reactingShare(h) * (h.instances ?? 1);
   }
-  return { hitsPerSecond: hits / seconds, reactingPerSecond: reacting / seconds, reaction: reaction ?? mainReactionOf(c) };
+  return { hitsPerSecond: hits / seconds, reactingPerSecond: reacting / seconds, elementalReactingPerSecond: elementalReacting / seconds, reaction: reaction ?? mainReactionOf(c) };
 }
 
 // The carry's hits a second that can Shatter a Frozen target, not counting Geo DMG, which always can (score.ts). Wiki

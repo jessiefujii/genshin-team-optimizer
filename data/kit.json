@@ -10868,7 +10868,52 @@
           "icd": {
             "reset": 2,
             "every": "first"
+          },
+          "alternatives": [
+            {
+              "when": {
+                "reaction": "burning"
+              },
+              "duration": 4,
+              "rateSource": "Genshin Impact Wiki talent text (genshin-db): 1 Scent every 2s from a Burning opponent, the Case levels up after 2 (#482). 4s at Level 1, with Burning from the cast (estimate)."
+            }
+          ]
+        },
+        {
+          "talent": "skill",
+          "label": "Level 2 Lumidouce Case Attack DMG",
+          "scaling": {
+            "atk": 2.856
+          },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
+          "every": 1.5,
+          "duration": 10,
+          "whenReaction": "burning",
+          "cd": 14,
+          "rateSource": "Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Emilie, fetched 2026-10-10: \"Level 1/2 Lumidouce Case attacks once every 1.5 seconds.\" Level 2 for the 10s of her 14s Skill CD after the first 4s (estimate, #482).",
+          "icd": {
+            "reset": 2,
+            "every": "first"
           }
+        },
+        {
+          "talent": "passive",
+          "label": "Cleardew Cologne (passive 1)",
+          "scaling": {
+            "atk": 6
+          },
+          "dmgBonusPerStat": {
+            "atk": 0.00015
+          },
+          "dmgBonusMax": 0.36,
+          "dmgBonusWhen": "burning",
+          "hits": 2,
+          "whenReaction": "burning",
+          "cd": 14
         },
         {
           "talent": "skill",
@@ -11030,6 +11075,27 @@
             "reset": 5,
             "every": 4
           }
+        },
+        {
+          "talent": "passive",
+          "label": "Thundering Retribution (passive 2)",
+          "scaling": {
+            "atk": 0.8
+          },
+          "every": 1,
+          "duration": 20,
+          "perCarryReaction": [
+            "aggravate",
+            "quicken",
+            "overloaded",
+            "electrocharged",
+            "superconduct",
+            "hyperbloom",
+            "lunar-charged",
+            "stellar-conduct"
+          ],
+          "cd": 25,
+          "rateSource": "Oz's uptime, as \"skill: Oz's ATK DMG\": Genshin Impact Wiki (Fandom), https://genshin-impact.fandom.com/wiki/Fischl, fetched 2026-10-10: \"Oz can be on the field for 20s (or 24s with Fischl's C6) every 25s.\" (#482)"
         }
       ]
     },

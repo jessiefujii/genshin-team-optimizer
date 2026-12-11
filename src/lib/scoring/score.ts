@@ -762,7 +762,10 @@ interface SubDpsSource {
   // More DMG on this source's hits while `when` holds (Venti's Stormeye at 135% under Secret Rite, #98): 1 + value.
   factor?: { value: number; when: SourceWhen };
   // Other rates for teams that fit: the first whose `when` matches replaces hits/every/duration (Jahoda, #175).
-  alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
+  alternatives?: { when: { topElement?: Element; radiance?: boolean; constellation?: number; ascendantGleam?: boolean; reaction?: Reaction }; hits?: number; every?: number; duration?: number; cd?: number; perRotation?: boolean }[];
+  // One hit per reacting carry hit while the source is up, when the carry's combo reaction is one of these (#482:
+  // Fischl's Thundering Retribution on the active character's Electro-related reactions while Oz is out).
+  perCarryReaction?: Reaction[];
   perRotation?: boolean; // cast once per rotation: the cd is at least the carry's rotation (Yae's totems before her quest, #304)
   dmgBonusPerStat?: Partial<Record<ScaleStat | "er", number>>; // DMG Bonus per point of a stat (Dendro Traveler, #172); er: a ratio (#482)
   ownBonus?: number; // a flat DMG Bonus of their own (#482: Xingqiu's 20% Hydro)
@@ -936,7 +939,8 @@ function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamC
       (!a.when.topElement || a.when.topElement === topElement(ctx.members)) &&
       (!a.when.radiance || !!sub.families?.includes("stellar")) &&
       (!a.when.constellation || (sub.constellation ?? 0) >= a.when.constellation) &&
-      (!a.when.ascendantGleam || ctx.members.filter((m) => m.families?.includes("moonsign")).length >= 2),
+      (!a.when.ascendantGleam || ctx.members.filter((m) => m.families?.includes("moonsign")).length >= 2) &&
+      (!a.when.reaction || ctx.active.includes(a.when.reaction)), // Emilie's Case levels up in Burning teams (#482)
   );
   const s = alt ? { ...source, ...alt, when: source.when } : source;
   if (s.onCarryNormal && !normalAttacks(carry)) return 0; // Xingqiu's rain swords need the carry's Normal Attacks
@@ -944,6 +948,12 @@ function hitsPerSecond(source: SubDpsSource, carry: ScoringCharacter, ctx: TeamC
   if (s.whenReaction && !ctx.active.includes(s.whenReaction)) return 0; // Ineffa's Overclocking Circuit: thunderclouds
   // A source's `when`, as for carry hits (damage.ts): Ascendant Gleam is two Moonsign members (Jahoda's robots, #100).
   if (s.when && !sourceFits(s.when, carry, ctx, sub)) return 0;
+  if (s.perCarryReaction) {
+    // The carry's reacting hits a second, over the share of time the source is up (Oz: 20s of 25s).
+    const r = carry === sub ? null : carryHitRates(carry, ctx.active, ctx.members);
+    if (!r || !r.reaction || r.reaction === "none" || !s.perCarryReaction.includes(r.reaction)) return 0;
+    return (r.elementalReactingPerSecond * Math.min(s.duration ?? s.cd, s.cd)) / s.cd;
+  }
   const perUse = s.every !== undefined ? Math.min(s.duration!, s.cd) / s.every : 1;
   // A Burst is cast at most once per rotation (#186), as the Energy model funds it (energy.ts energyNeeds, #37): Albedo's
   // 12s cooldown counted his Burst every 12s in a 20s rotation.

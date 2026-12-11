@@ -2061,9 +2061,27 @@ const SUBDPS = {
       ],
     })),
   ],
+  // Burning teams (#482): "When nearby opponents are affected by Burning, they will give off Scents at intervals, and 1
+  // Scent can be created this way every 2s. [...] The Lumidouce Case will level up after gathering 2 of them" and fire 2
+  // Puffs. Passive 1: "Each time it collects 2 Scents, the Level 2 Lumidouce Case will consume Scents and release Cleardew
+  // Cologne that deals AoE Dendro DMG equal to 600% of Emilie's ATK" ("not considered Elemental Skill DMG"). Estimate,
+  // with Burning from the cast and one opponent: Scents at 2s and 4s level the Case up, so 4s at Level 1 and the rest of
+  // her 14s Skill CD at Level 2 (a new Case starts at Level 1); Scents at 6/8s and 10/12s release 2 Colognes per cast.
   Emilie: [
     { talent: "skill", label: "Skill DMG", hits: 1, cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
     { talent: "skill", label: "Level 1 Lumidouce Case Attack DMG", every: "rate", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
+    { talent: "skill", label: "Level 2 Lumidouce Case Attack DMG", every: "rate", duration: "rate", cd: "Skill CD", whenReaction: "burning", dmgBonusPer: [EMILIE_P2] },
+    {
+      talent: "skill",
+      label: "Cleardew Cologne",
+      name: "Cleardew Cologne (passive 1)",
+      passive: { from: "passive1", re: /equal to (\d+)% of Emilie's ATK/, stat: "atk" },
+      hits: 2,
+      cd: "Skill CD",
+      asPassive: true,
+      whenReaction: "burning",
+      dmgBonusPer: [EMILIE_P2],
+    },
     { talent: "skill", label: "Spiritbreath Thorn DMG", every: "Spiritbreath Thorn Interval", duration: "Lumidouce Case Duration", cd: "Skill CD", dmgBonusPer: [EMILIE_P2] },
     // Dew falls every 0.3s, but one opponent can be targeted only every 0.7s: that's the single-target rate.
     { talent: "burst", label: "Level 3 Lumidouce Case Attack DMG", every: /1 opponent can become the target every ([\d.]+) seconds/, duration: "Level 3 Lumidouce Case Duration", cd: "CD", dmgBonusPer: [EMILIE_P2] },
@@ -2093,6 +2111,22 @@ const SUBDPS = {
     { talent: "skill", label: "Summoning DMG", hits: 1, cd: "CD" },
     { talent: "skill", label: "Oz's ATK DMG", every: "rate", duration: "rate", cd: "CD" },
     { talent: "burst", label: "Falling Thunder DMG", hits: 1, cd: "CD" },
+    // Passive 2 (#482): "If your current active character triggers an Electro-related Elemental Reaction when Oz is on
+    // the field, the opponent shall be stricken with Thundering Retribution that deals Electro DMG equal to 80% of
+    // Fischl's ATK": one per reacting carry hit while Oz is out (kit-overrides.json hitRates: 20s of 25s), when the
+    // carry's combo reaction is Electro-related. Not Skill DMG. Left out: Electro Swirl and Electro Crystallize (which
+    // element is swirled isn't modeled) and reactions other than the carry's main one (estimate).
+    {
+      talent: "skill",
+      label: "Thundering Retribution",
+      name: "Thundering Retribution (passive 2)",
+      passive: { from: "passive2", re: /equal to (\d+)% of Fischl's ATK/, stat: "atk" },
+      every: "rate",
+      duration: "rate",
+      cd: "CD",
+      asPassive: true,
+      perCarryReaction: ["aggravate", "quicken", "overloaded", "electrocharged", "superconduct", "hyperbloom", "lunar-charged", "stellar-conduct"],
+    },
   ],
   Furina: [
     { talent: "skill", label: "Ousia Bubble DMG", hits: 1, cd: "CD" },
@@ -2521,7 +2555,7 @@ function readSubDps(id, specs) {
       max: passiveValue({ from: s.boost.from, re: s.boost.max }),
     };
     sources.push({
-      talent: s.talent,
+      talent: s.asPassive ? "passive" : s.talent, // asPassive: a passive's hit, not the talent's DMG (#482)
       label: s.name ?? s.label,
       scaling,
       ...(dmgBonusPerStat ? { dmgBonusPerStat } : {}),
@@ -2543,6 +2577,7 @@ function readSubDps(id, specs) {
       ...(s.timesNeedsHealer ? { timesNeedsHealer: true } : {}),
       ...(s.lunar ? { lunar: s.lunar } : {}),
       ...(s.whenReaction ? { whenReaction: s.whenReaction } : {}),
+      ...(s.perCarryReaction ? { perCarryReaction: s.perCarryReaction } : {}),
       ...(s.pickOne ? { pickOne: s.pickOne } : {}),
       ...(s.reactionBonus
         ? { reactionBonus: s.reactionBonus.map((b) => ({ value: round(passiveValue(b) * (b.times ? passiveValue(b.times) : 1)), reactions: b.reactions, ...(b.when ? { when: b.when } : {}) })) }
