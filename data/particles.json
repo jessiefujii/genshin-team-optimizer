@@ -167,7 +167,22 @@
       "perUse": 2,
       "cd": 9,
       "timing": "cast",
-      "note": "wiki Energy/Data"
+      "note": "wiki Energy/Data",
+      "flat": [
+        {
+          "to": "active",
+          "energy": 14.4,
+          "note": "Burst: the Jinni restores Energy Regeneration 2.4 (level 9) to the active character 6 times, every 2s over its 12s (genshin-db combat3; gcsim dori/burst.go, read 2026-12-11)"
+        },
+        {
+          "to": "self",
+          "energy": 5,
+          "perEr": true,
+          "max": 15,
+          "perUse": true,
+          "note": "passive 2: 5 Energy per 100% ER, at most 15, once per Skill (genshin-db; gcsim dori/asc.go)"
+        }
+      ]
     },
     "Durin": {
       "perUse": 4,
@@ -353,13 +368,32 @@
       "perUse": 4,
       "cd": 20,
       "timing": "cast",
-      "note": "wiki Energy/Data"
+      "note": "wiki Energy/Data",
+      "flat": [
+        {
+          "to": "all",
+          "energy": 10,
+          "perCrit": true,
+          "critEstimate": 0.65,
+          "onlyCarry": true,
+          "note": "passive 2: 2 Energy to all party members per Charged Attack CRIT Hit (genshin-db; gcsim klee/asc.go: 0.6s ICD); her combo's 5 Charged Attacks (kit.json carries) x her CRIT Rate (no build: 65%, estimate)"
+        }
+      ]
     },
     "Kujou Sara": {
       "perUse": 3,
       "cd": 10,
       "timing": "cast",
-      "note": "wiki Energy/Data"
+      "note": "wiki Energy/Data",
+      "flat": [
+        {
+          "to": "all",
+          "energy": 1.2,
+          "perEr": true,
+          "perUse": true,
+          "note": "passive 2: 1.2 Energy per 100% of her ER to all party members when Tengu Juurai: Ambush hits, one Ambush per Skill (genshin-db)"
+        }
+      ]
     },
     "Kuki Shinobu": {
       "perUse": 3.6,

@@ -15,7 +15,21 @@ interface Particles {
   cd?: number; // Skill cooldown (s)
   perSecond?: number; // a field that stays up all rotation (Furina's Salon, Nahida's seeds)
   timing: "cast" | "field"; // cast: caught by the caster; field: made over time, caught by the on-field carry
-  flat?: { to: FlatTo; energy: number }[];
+  flat?: Flat[];
+}
+// Flat Energy from a talent (not scaled by the receiver's ER). By default once per rotation; perUse: per Skill use (as
+// many as the particles count); perEr: times the giver's ER / 100% (their build's, else their guide target), capped at
+// max; perCrit: times the giver's CRIT Rate (their build's, else critEstimate); onlyCarry: only when the giver carries
+// (Klee's Charged Attacks come from her own combo) (#417, kit audit #482).
+interface Flat {
+  to: FlatTo;
+  energy: number;
+  perUse?: boolean;
+  perEr?: boolean;
+  max?: number;
+  perCrit?: boolean;
+  critEstimate?: number;
+  onlyCarry?: boolean;
 }
 const PARTICLES = particlesJson.characters as Record<string, Particles>;
 
@@ -48,8 +62,18 @@ export const ENERGY = {
 };
 const ABSORBED: readonly Element[] = ["Pyro", "Hydro", "Electro", "Cryo"]; // Venti's passive 2
 
+const usesPerRotation = (p: Particles, seconds: number, cdFactor = 1) =>
+  Math.min(ENERGY.maxUses, Math.max(1, Math.floor(seconds / (p.cd! * cdFactor))));
 const particlesPerRotation = (p: Particles, seconds: number, cdFactor = 1) =>
-  p.perSecond !== undefined ? p.perSecond * seconds : p.perUse! * Math.min(ENERGY.maxUses, Math.max(1, Math.floor(seconds / (p.cd! * cdFactor))));
+  p.perSecond !== undefined ? p.perSecond * seconds : p.perUse! * usesPerRotation(p, seconds, cdFactor);
+// One flat entry's Energy per rotation from giver g (see Flat).
+function flatEnergy(f: Flat, p: Particles, g: ScoringCharacter, seconds: number, cdFactor: number): number {
+  let e = f.energy;
+  if (f.perEr) e = Math.min(f.max ?? Infinity, e * ((g.stats?.energyRecharge ?? erTargetOf(g) ?? 100) / 100));
+  if (f.perCrit) e *= Math.min(1, g.stats ? g.stats.critRate / 100 : f.critEstimate ?? 0);
+  if (f.perUse && p.cd) e *= usesPerRotation(p, seconds, cdFactor);
+  return e;
+}
 
 // Energy at 100% ER that `m` gets per rotation from the team's particles, and flat Energy (not scaled by ER).
 // A member without particle data counts as a standard teammate (Ineffa, Varesa: no wiki count).
@@ -79,10 +103,11 @@ function energyFor(m: ScoringCharacter, team: readonly ScoringCharacter[], carry
     const rate = (catcher === m ? 1 : ENERGY.offField) * (g.element === m.element ? ENERGY.sameElement : ENERGY.otherElement);
     particles += particlesPerRotation(p, seconds, cdFactor) * rate;
     for (const f of p.flat ?? []) {
+      if (f.onlyCarry && g !== carry) continue;
       const gets =
         f.to === "all" || (f.to === "self" && g === m) || (f.to === "active" && m === carry) ||
         (f.to === "activeAbsorbed" && m === carry && ABSORBED.includes(m.element));
-      if (gets) flat += f.energy;
+      if (gets) flat += flatEnergy(f, p, g, seconds, cdFactor);
     }
   }
   return { particles, flat };

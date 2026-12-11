@@ -76,6 +76,25 @@ test("flat Energy counts: Raiden's Burst funds the team, beyond what ER scales (
   expect(ENERGY.offField).toBe(0.6); // 4-member party (wiki Energy § Particles and Orbs)
 });
 
+test("flat Energy by the giver's ER, CRIT Rate, Skill uses and carry (Kujou Sara, Klee, Dori: #417)", () => {
+  const stats = (er: number, critRate = 0) => ({ atk: 0, hp: 0, def: 0, critRate, critDmg: 0, energyRecharge: er, elementalMastery: 0, elementalDmgBonus: 0 });
+  const xingqiuNeed = (members: ReturnType<typeof get>[], carry: ReturnType<typeof get> | null) =>
+    energyNeeds(members, carry, 20).get(get("Xingqiu"))!.need;
+  // Sara's passive 2 gives the party 1.2 Energy per 100% of her ER, per Skill.
+  const sara = (er: number) => [{ ...get("Kujou Sara"), stats: stats(er) }, get("Xingqiu"), get("Bennett"), get("Raiden Shogun")];
+  expect(xingqiuNeed(sara(250), null)).toBeLessThan(xingqiuNeed(sara(100), null));
+  // Klee's passive 2 counts only when she carries, by her CRIT Rate.
+  const klee = (crit: number) => [{ ...get("Klee"), stats: stats(100, crit) }, get("Xingqiu"), get("Bennett"), get("Kaedehara Kazuha")];
+  const k = klee(80);
+  expect(xingqiuNeed(k, k[0])).toBeLessThan(xingqiuNeed(klee(0), klee(0)[0]));
+  // Dori's Burst feeds the active character: the carry's need drops when Dori is there instead of a teammate without it.
+  const carryNeed = (mate: string) => {
+    const t = [get("Raiden Shogun"), get(mate), get("Bennett"), get("Xingqiu")];
+    return energyNeeds(t, t[0], 20).get(t[0])!.need;
+  };
+  expect(carryNeed("Dori")).toBeLessThan(carryNeed("Beidou"));
+});
+
 test("High Voltage and Impetuous Winds feed the energy model (#439)", () => {
   const need = (members: ReturnType<typeof get>[], seconds: number) => energyNeeds(members, members[1], seconds).get(members[0])!.need;
   const geo = (c: ReturnType<typeof get>) => ({ ...c, element: "Geo" as const });
