@@ -71,7 +71,8 @@
         "baseAtk": 676
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-11-30T15:06:32.751Z",
+    "hexereiUnlocked": true
   },
   "Aloy": {
     "constellation": 0,
@@ -260,7 +261,8 @@
         "baseAtk": 215
       }
     },
-    "updatedAt": "2026-10-12T16:00:00.000Z"
+    "updatedAt": "2026-11-30T15:06:28.807Z",
+    "revelationUnlocked": true
   },
   "Bennett": {
     "constellation": 6,
@@ -531,7 +533,7 @@
         "baseAtk": 605
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Cyno": {
     "constellation": 1,
@@ -568,7 +570,8 @@
         "baseAtk": 477
       }
     },
-    "updatedAt": "2026-10-12T17:00:00.000Z"
+    "updatedAt": "2026-11-30T15:06:47.595Z",
+    "revelationUnlocked": true
   },
   "Dahlia": {
     "constellation": 4,
@@ -700,27 +703,23 @@
       },
       "artifactSets": [
         {
-          "set": "Tenacity of the Millelith",
-          "pieces": 2
-        },
-        {
-          "set": "Wanderer's Troupe",
-          "pieces": 2
+          "set": "Noblesse Oblige",
+          "pieces": 4
         }
       ],
       "stats": {
-        "hp": 27902,
-        "atk": 1110,
-        "def": 772,
-        "critRate": 5,
-        "critDmg": 98.2,
-        "energyRecharge": 187.2,
-        "elementalMastery": 241,
+        "hp": 25634,
+        "atk": 1085,
+        "def": 763,
+        "critRate": 43.1,
+        "critDmg": 88.8,
+        "energyRecharge": 229.9,
+        "elementalMastery": 86,
         "elementalDmgBonus": 24,
         "baseAtk": 667
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Dori": {
     "constellation": 0,
@@ -794,7 +793,8 @@
         "baseAtk": 816
       }
     },
-    "updatedAt": "2026-10-12T18:00:00.000Z"
+    "updatedAt": "2026-11-30T15:06:53.036Z",
+    "hexereiUnlocked": true
   },
   "Escoffier": {
     "constellation": 0,
@@ -832,40 +832,40 @@
   },
   "Faruzan": {
     "constellation": 4,
-    "built": false,
+    "built": true,
     "build": {
-      "level": 60,
-      "ascension": 3,
+      "level": 74,
+      "ascension": 5,
       "talents": {
         "normal": 1,
-        "skill": 5,
-        "burst": 4
+        "skill": 7,
+        "burst": 7
       },
       "weapon": {
         "id": "Favonius Warbow",
-        "level": 20,
-        "refinement": 1,
-        "ascension": 1
+        "level": 71,
+        "refinement": 2,
+        "ascension": 5
       },
       "artifactSets": [
         {
-          "set": "Emblem of Severed Fate",
+          "set": "Viridescent Venerer",
           "pieces": 4
         }
       ],
       "stats": {
-        "hp": 7231,
-        "atk": 396,
-        "def": 474,
-        "critRate": 18.6,
-        "critDmg": 80.3,
-        "energyRecharge": 154.6,
-        "elementalMastery": 0,
-        "elementalDmgBonus": 7,
-        "baseAtk": 255
+        "hp": 13402,
+        "atk": 1074,
+        "def": 855,
+        "critRate": 23.7,
+        "critDmg": 164.3,
+        "energyRecharge": 213.3,
+        "elementalMastery": 147,
+        "elementalDmgBonus": 61.6,
+        "baseAtk": 541
       }
     },
-    "updatedAt": "2026-10-12T14:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Fischl": {
     "constellation": 6,
@@ -902,7 +902,8 @@
         "baseAtk": 554
       }
     },
-    "updatedAt": "2026-10-12T17:00:00.000Z"
+    "updatedAt": "2026-11-30T15:07:42.169Z",
+    "hexereiUnlocked": true
   },
   "Flins": {
     "constellation": 0,
@@ -918,7 +919,7 @@
       "weapon": {
         "id": "Prospector's Shovel",
         "level": 90,
-        "refinement": 3,
+        "refinement": 4,
         "ascension": 6
       },
       "artifactSets": [
@@ -939,7 +940,7 @@
         "baseAtk": 861
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Freminet": {
     "constellation": 1,
@@ -1498,7 +1499,8 @@
         "baseAtk": 734
       }
     },
-    "updatedAt": "2026-10-12T18:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:01.677Z",
+    "hexereiUnlocked": true
   },
   "Kujou Sara": {
     "constellation": 4,
@@ -1835,7 +1837,8 @@
         "baseAtk": 575
       }
     },
-    "updatedAt": "2026-10-12T16:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:10.616Z",
+    "hexereiUnlocked": true
   },
   "Nahida": {
     "constellation": 0,
@@ -1935,18 +1938,18 @@
         }
       ],
       "stats": {
-        "hp": 32106,
-        "atk": 1234,
-        "def": 789,
-        "critRate": 52,
-        "critDmg": 221.7,
-        "energyRecharge": 122,
-        "elementalMastery": 82,
+        "hp": 31867,
+        "atk": 1138,
+        "def": 750,
+        "critRate": 64.1,
+        "critDmg": 220.9,
+        "energyRecharge": 111.7,
+        "elementalMastery": 149,
         "elementalDmgBonus": 46.6,
         "baseAtk": 750
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Nicole": {
     "constellation": 0,
@@ -1983,7 +1986,8 @@
         "baseAtk": 793
       }
     },
-    "updatedAt": "2026-10-12T16:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:13.279Z",
+    "hexereiUnlocked": true
   },
   "Ningguang": {
     "constellation": 2,
@@ -2168,7 +2172,8 @@
         "baseAtk": 497
       }
     },
-    "updatedAt": "2026-10-12T16:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:15.758Z",
+    "hexereiUnlocked": true
   },
   "Qiqi": {
     "constellation": 1,
@@ -2195,17 +2200,17 @@
       ],
       "stats": {
         "hp": 21518,
-        "atk": 1965,
+        "atk": 2278,
         "def": 1114,
-        "critRate": 15.5,
+        "critRate": 19,
         "critDmg": 75.7,
-        "energyRecharge": 194.3,
+        "energyRecharge": 211.1,
         "elementalMastery": 54,
         "elementalDmgBonus": 0,
         "baseAtk": 741
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Raiden Shogun": {
     "constellation": 0,
@@ -2242,7 +2247,7 @@
         "baseAtk": 847
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Razor": {
     "constellation": 6,
@@ -2279,7 +2284,8 @@
         "baseAtk": 485
       }
     },
-    "updatedAt": "2026-10-12T17:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:18.394Z",
+    "hexereiUnlocked": true
   },
   "Rosaria": {
     "constellation": 6,
@@ -2501,7 +2507,8 @@
         "baseAtk": 545
       }
     },
-    "updatedAt": "2026-10-12T17:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:25.689Z",
+    "hexereiUnlocked": true
   },
   "Tartaglia": {
     "constellation": 0,
@@ -2615,20 +2622,20 @@
     "updatedAt": "2026-10-12T18:00:00.000Z"
   },
   "Traveler (Cryo)": {
-    "constellation": 4,
+    "constellation": 6,
     "built": true,
     "build": {
       "level": 90,
       "ascension": 6,
       "talents": {
-        "normal": 3,
-        "skill": 1,
+        "normal": 6,
+        "skill": 9,
         "burst": 9
       },
       "weapon": {
         "id": "Exaiphanes Blade",
         "level": 90,
-        "refinement": 3,
+        "refinement": 5,
         "ascension": 6
       },
       "artifactSets": [
@@ -2649,24 +2656,24 @@
         "baseAtk": 830
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Varesa": {
     "constellation": 0,
-    "built": false,
+    "built": true,
     "build": {
-      "level": 60,
-      "ascension": 3,
+      "level": 70,
+      "ascension": 4,
       "talents": {
-        "normal": 4,
+        "normal": 6,
         "skill": 1,
         "burst": 4
       },
       "weapon": {
         "id": "The Widsith",
-        "level": 1,
+        "level": 49,
         "refinement": 1,
-        "ascension": 0
+        "ascension": 2
       },
       "artifactSets": [
         {
@@ -2675,18 +2682,18 @@
         }
       ],
       "stats": {
-        "hp": 16773,
-        "atk": 644,
-        "def": 648,
-        "critRate": 17.3,
-        "critDmg": 116.4,
-        "energyRecharge": 100,
-        "elementalMastery": 84,
+        "hp": 17927,
+        "atk": 1182,
+        "def": 781,
+        "critRate": 20,
+        "critDmg": 184.9,
+        "energyRecharge": 128.5,
+        "elementalMastery": 19,
         "elementalDmgBonus": 46.6,
-        "baseAtk": 274
+        "baseAtk": 535
       }
     },
-    "updatedAt": "2026-10-12T15:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Vesna": {
     "constellation": 0,
@@ -2803,8 +2810,8 @@
     "constellation": 0,
     "built": false,
     "build": {
-      "level": 60,
-      "ascension": 3,
+      "level": 70,
+      "ascension": 4,
       "talents": {
         "normal": 1,
         "skill": 4,
@@ -2831,10 +2838,10 @@
         "energyRecharge": 144.7,
         "elementalMastery": 252,
         "elementalDmgBonus": 0,
-        "baseAtk": 388
+        "baseAtk": 420
       }
     },
-    "updatedAt": "2026-10-12T15:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:53.525Z"
   },
   "Xingqiu": {
     "constellation": 6,
@@ -2949,7 +2956,8 @@
         "baseAtk": 769
       }
     },
-    "updatedAt": "2026-10-12T16:00:00.000Z"
+    "updatedAt": "2026-11-30T15:08:41.606Z",
+    "revelationUnlocked": true
   },
   "Yanfei": {
     "constellation": 5,
@@ -3063,41 +3071,41 @@
     "updatedAt": "2026-10-12T18:00:00.000Z"
   },
   "Yumemizuki Mizuki": {
-    "constellation": 1,
+    "constellation": 2,
     "built": true,
     "build": {
-      "level": 80,
-      "ascension": 5,
+      "level": 82,
+      "ascension": 6,
       "talents": {
         "normal": 1,
-        "skill": 8,
+        "skill": 9,
         "burst": 5
       },
       "weapon": {
         "id": "Etherlight Spindlelute",
-        "level": 81,
+        "level": 82,
         "refinement": 5,
         "ascension": 6
       },
       "artifactSets": [
         {
-          "set": "Viridescent Venerer",
+          "set": "Scarlet Proof",
           "pieces": 4
         }
       ],
       "stats": {
-        "hp": 17777,
-        "atk": 1162,
-        "def": 911,
-        "critRate": 31.4,
-        "critDmg": 86.5,
-        "energyRecharge": 182.1,
-        "elementalMastery": 707,
-        "elementalDmgBonus": 15,
-        "baseAtk": 668
+        "hp": 20863,
+        "atk": 1278,
+        "def": 774,
+        "critRate": 49.7,
+        "critDmg": 114.5,
+        "energyRecharge": 141.9,
+        "elementalMastery": 745,
+        "elementalDmgBonus": 0,
+        "baseAtk": 685
       }
     },
-    "updatedAt": "2026-10-12T19:00:00.000Z"
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   },
   "Yun Jin": {
     "constellation": 4,
@@ -3206,5 +3214,83 @@
       }
     },
     "updatedAt": "2026-10-12T00:00:00.000Z"
+  },
+  "Mitya": {
+    "constellation": 0,
+    "built": true,
+    "build": {
+      "level": 80,
+      "ascension": 5,
+      "talents": {
+        "normal": 3,
+        "skill": 6,
+        "burst": 1
+      },
+      "weapon": {
+        "id": "Sacrificial Fragments",
+        "level": 70,
+        "refinement": 1,
+        "ascension": 4
+      },
+      "artifactSets": [
+        {
+          "set": "Gilded Dreams",
+          "pieces": 4
+        }
+      ],
+      "stats": {
+        "hp": 17765,
+        "atk": 950,
+        "def": 938,
+        "critRate": 30.7,
+        "critDmg": 118.4,
+        "energyRecharge": 109.7,
+        "elementalMastery": 807,
+        "elementalDmgBonus": 0,
+        "baseAtk": 579
+      }
+    },
+    "updatedAt": "2026-12-10T11:57:41.375Z"
+  },
+  "Valeriy": {
+    "constellation": 1,
+    "built": true,
+    "build": {
+      "level": 51,
+      "ascension": 3,
+      "talents": {
+        "normal": 4,
+        "skill": 2,
+        "burst": 1
+      },
+      "weapon": {
+        "id": "Calamity of Eshu",
+        "level": 60,
+        "refinement": 2,
+        "ascension": 3
+      },
+      "artifactSets": [
+        {
+          "set": "Gladiator's Finale",
+          "pieces": 2
+        },
+        {
+          "set": "A Day Carved From Rising Winds",
+          "pieces": 2
+        }
+      ],
+      "stats": {
+        "hp": 7570,
+        "atk": 1066,
+        "def": 444,
+        "critRate": 15.9,
+        "critDmg": 70.2,
+        "energyRecharge": 111.7,
+        "elementalMastery": 33,
+        "elementalDmgBonus": 0,
+        "baseAtk": 513
+      }
+    },
+    "updatedAt": "2026-12-10T11:57:41.375Z"
   }
 }

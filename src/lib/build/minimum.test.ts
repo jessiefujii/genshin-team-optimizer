@@ -50,12 +50,13 @@ describe("minimum requirements for the team search (#133)", () => {
     expect(belowMinimum(undefined, rarity)).toEqual([]);
   });
 
-  // Jessie's roster (data/test-rosters/jessie.json): her built characters all pass; the minimum only drops ones she
-  // already marks not built. Weapon rarity isn't in the roster, so that rule is left out here.
-  test("none of Jessie's built characters is below the minimum", () => {
+  // Jessie's roster (data/test-rosters/jessie.json): her built characters pass, but for Valeriy, marked built at level 51
+  // in the 2026-12-11 refresh: the minimum keeps him out of the search and under Worth building, as it should. Weapon
+  // rarity isn't in the roster, so that rule is left out here.
+  test("Jessie's built characters pass the minimum, but for Valeriy at level 51", () => {
     const key = new Map(tags.map((t) => [t.id, (t as { keyTalent?: Talent }).keyTalent]));
     const entries = Object.entries(roster as Record<string, { built: boolean; build?: CharacterBuild }>);
     const built = entries.filter(([, e]) => e.built).map(([id, e]) => [id, belowMinimum(e.build, {}, key.get(id))]);
-    expect(built.filter(([, why]) => why.length > 0)).toEqual([]);
+    expect(built.filter(([, why]) => why.length > 0)).toEqual([["Valeriy", ["level 51: below the level 61 minimum"]]]);
   });
 });
