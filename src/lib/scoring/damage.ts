@@ -680,7 +680,12 @@ export function infusionOver(c: ScoringCharacter, active: readonly Reaction[], t
 // of teams. `noGleam` reads it as if the party weren't at Ascendant Gleam, so the scorer can measure what the carry's
 // own Ascendant Gleam upgrade adds (#150).
 // `buffs` adds the team's kit buffs to the carry's stats (#157, kit.ts teamBuffStats); default: none.
-const cache = new WeakMap<ScoringCharacter, Map<string, CarryDamage | null>>();
+// Capped (#507): keys name the whole team, so a team search adds an entry for every team it scores and none is
+// read again once the search moves on. Uncapped, one compare part held 1.5 million entries (its worker reached 2.2 GB); past the cap
+// the cache starts over, which only costs recomputing the teams still being scored.
+const CACHE_CAP = 50_000;
+let cache = new WeakMap<ScoringCharacter, Map<string, CarryDamage | null>>();
+let cached = 0;
 export function carryDamage(
   c: ScoringCharacter,
   active: readonly Reaction[] = [],
@@ -699,9 +704,19 @@ export function carryDamage(
   if (!byKey) cache.set(c, (byKey = new Map()));
   // Teammates' constellations pick combos too (#119: Yanfei beside C6 Xingqiu), and their families Secret Rite (#356).
   const rite = team.filter((m) => m.families?.includes("hexerei")).length >= 2 ? "#rite" : "";
-  const key = `${active.join("|")}#${team.map((m) => (m.constellation ? `${m.id}@${m.constellation}` : m.id)).sort().join("|")}${noGleam ? "#noGleam" : ""}#${ampShare}#${frozen}${rite}${teammateInfusion(c, team) ?? ""}`;
-  if (!byKey.has(key)) byKey.set(key, computeCarryDamage(c, active, team, buffs, noGleam, ampShare, frozen));
-  return byKey.get(key)!;
+  // Built with join, not a template: a template string is kept as a tree of pieces, about 11 objects a key (#507).
+  const key = [active.join("|"), team.map((m) => (m.constellation ? `${m.id}@${m.constellation}` : m.id)).sort().join("|") + (noGleam ? "#noGleam" : ""), ampShare, `${frozen}${rite}${teammateInfusion(c, team) ?? ""}`].join("#");
+  let hit = byKey.get(key);
+  if (hit === undefined && !byKey.has(key)) {
+    hit = computeCarryDamage(c, active, team, buffs, noGleam, ampShare, frozen);
+    if (++cached > CACHE_CAP) {
+      cache = new WeakMap();
+      cached = 1;
+      cache.set(c, (byKey = new Map()));
+    }
+    byKey.set(key, hit);
+  }
+  return hit ?? null;
 }
 
 function computeCarryDamage(

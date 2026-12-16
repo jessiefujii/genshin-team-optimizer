@@ -533,7 +533,11 @@ export interface KitBuffValue {
 // Lunar-Bloom bonus), so the best one counts.
 // The search asks for the same buffer and carry many times, so values are cached per object pair and the
 // carry's reactions (objects, not ids: a test or a build can give the same id other stats).
-const cache = new WeakMap<ScoringCharacter, WeakMap<ScoringCharacter, Map<string, KitBuffValue | null>>>();
+// Capped (#507): `burst`, party EM and the reaction shares change from team to team, so the search adds entries for
+// nearly every team it scores; past the cap the cache starts over.
+const CACHE_CAP = 50_000;
+let cache = new WeakMap<ScoringCharacter, WeakMap<ScoringCharacter, Map<string, KitBuffValue | null>>>();
+let cached = 0;
 
 // `outsideDamage`: only the buffs a modeled carry's damage doesn't already read through teamBuffStats (#202): EM,
 // Reaction Bonus, RES and DEF shred, attack speed, and buffs for some reactions only.
@@ -551,6 +555,10 @@ export function kitBuffValue(
   // A modeled carry's measured reaction shares (damage.ts CarryDamage.shares, #94), for buffs to some reactions only.
   shares?: Partial<Record<string, number>>,
 ): KitBuffValue | null {
+  if (cached >= CACHE_CAP) {
+    cache = new WeakMap();
+    cached = 0;
+  }
   let byCarry = cache.get(s);
   if (!byCarry) cache.set(s, (byCarry = new WeakMap()));
   let byReactions = byCarry.get(carry);
@@ -564,10 +572,12 @@ export function kitBuffValue(
     partyEm: partyEmOf(team),
   };
   const shareKey = shares ? Object.entries(shares).map(([r, v]) => `${r}:${v!.toFixed(4)}`).join(",") : "";
-  const key = `${outsideDamage}|${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}|${shareKey}`;
+  // Joined, not a template string: a template keeps the key as a tree of pieces (#507).
+  const key = [outsideDamage, burst, carryReactions.join(","), shape.fightingSpirit, shape.nightsoulOthers, shape.healersOthers, shape.moonsign, shape.partyEm, [...shape.elements].sort().join(","), shareKey].join("|");
   if (byReactions.has(key)) return byReactions.get(key)!;
   const value = computeKitBuffValue(s, carry, carryReactions, shape, outsideDamage, burst, shares);
   byReactions.set(key, value);
+  cached++;
   return value;
 }
 
@@ -813,7 +823,9 @@ export const hasBurstBuff = (m: ScoringCharacter) => {
 
 // One buffer's part, cached like kitBuffValue (per buffer and carry object, then team shape), not per team: the search
 // reads thousands of teams per carry.
-const statsCache = new WeakMap<ScoringCharacter, WeakMap<ScoringCharacter, Map<string, TeamBuffStats>>>();
+// Capped like kitBuffValue (#507).
+let statsCache = new WeakMap<ScoringCharacter, WeakMap<ScoringCharacter, Map<string, TeamBuffStats>>>();
+let statsCached = 0;
 // What a buffer's conditions read from the team: its elements, Mavuika's Fighting Spirit, Ifa's and Furina's partners.
 function shapeOf(s: ScoringCharacter, carry: ScoringCharacter, team: readonly ScoringCharacter[]): TeamShape {
   return {
@@ -829,11 +841,15 @@ function shapeOf(s: ScoringCharacter, carry: ScoringCharacter, team: readonly Sc
 // `own`: the carry's own buffs that their damage model doesn't read (`ownHits`, #450: Flins's C2 shred), on their hits.
 function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions: readonly Reaction[], team: readonly ScoringCharacter[], burst: number, own = false): TeamBuffStats {
   const shape = shapeOf(s, carry, team);
+  if (statsCached >= CACHE_CAP) {
+    statsCache = new WeakMap();
+    statsCached = 0;
+  }
   let byCarry = statsCache.get(s);
   if (!byCarry) statsCache.set(s, (byCarry = new WeakMap()));
   let byKey = byCarry.get(carry);
   if (!byKey) byCarry.set(carry, (byKey = new Map()));
-  const key = `${own}|${burst}|${carryReactions.join(",")}|${shape.fightingSpirit}|${shape.nightsoulOthers}|${shape.healersOthers}|${shape.moonsign}|${shape.partyEm}|${[...shape.elements].sort().join(",")}`;
+  const key = [own, burst, carryReactions.join(","), shape.fightingSpirit, shape.nightsoulOthers, shape.healersOthers, shape.moonsign, shape.partyEm, [...shape.elements].sort().join(",")].join("|");
   const cached = byKey.get(key);
   if (cached) return cached;
   const out = { ...NO_TEAM_BUFFS };
@@ -858,6 +874,7 @@ function bufferPart(s: ScoringCharacter, carry: ScoringCharacter, carryReactions
   }
   for (const { buff, weight } of best.values()) addBuffStats(buff, stats, shape, weight, out);
   byKey.set(key, out);
+  statsCached++;
   return out;
 }
 
