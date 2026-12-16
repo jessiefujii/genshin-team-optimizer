@@ -6,7 +6,7 @@ import { energyCheck, energyNeeds, erTargetOf } from "./energy";
 import { generateRotation } from "./rotation";
 import { FAMILY_IN_DAMAGE, FIGHTING_SPIRIT_MIN, NO_TEAM_BUFFS, partyGearModeled, RESONANCE_IN_DAMAGE, type TeamBuffStats, atkPctGain, baseAtkOf, fightingSpirit, constellationInDamage, fightingSpiritBuilt, hasBurstBuff, kitBuffValue, memberBuffStats, normalAttacks, partySetBuffs, partySetModeled, reactionBonusesFor, reactionCritFor, teamBuffStats, type BurstShares } from "./kit";
 import { amplifyGain, hasCarryKit, weaponFlatFromDef, weaponReactionBonus, carryDamage, carryStats, bluntHitsPerSecond, freezeInDamage, infusionOver, setBuffs, shatterHit, setDmgBonus, setsOf, setReactionBonus, sumSet, weaponAtk, weaponBuffs, weaponDmgBonus, weaponSum, LEVEL_MULTIPLIER_90, LUNAR_COEFFICIENT, lunarEmBonus, carryHitRates, carryRotationSeconds, catalyzeDamage, expectedCrit, lunarHit, modelsAscendantGleam, modelsRadiance, modelsReaction, modelsSecretRite, passiveEnabler, TRANSFORMATIVE, transformativeHit, type LunarReaction } from "./damage";
-import { BENCHMARK, benchmarkBaseAtk, benchmarkWeapon, critGain, defShredGain, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
+import { BENCHMARK, benchmarkBaseAtk, benchmarkWeapon, critGain, defMultiplier, dmgBonusGain, emGain, GAIN_FOR_POINTS, gainPoints, resShredGain, subDpsBenchmark } from "./benchmark";
 import type { ScaleStat, SubDpsBase, SubDpsPriority, SubDpsStats } from "./benchmark";
 import { benchmarkCarry } from "./carry-benchmark";
 import kitJson from "../../../data/kit.json";
@@ -417,7 +417,7 @@ function healSetLines(ctx: TeamContext, carry: ScoringCharacter | null, out: Sin
       const dps =
         e.kind === "healFoam"
           ? (Math.min(e.max!, heal * 3) * e.value * 0.9) / 3.5
-          : carry ? ((Math.min(e.max!, heal * 6) * e.value) / 6) * expectedCrit(carry) * 0.9 : 0;
+          : carry ? ((Math.min(e.max!, heal * 6) * e.value) / 6) * expectedCrit(carry) * 0.9 * defMultiplier() : 0; // Song: on the carry's hits, so enemy DEF (#502); Clam's foam ignores it
       if (dps < 1) continue;
       total += dps;
       out.add("Sub-DPS", 0, () => `${m.id}'s ${set}: ~${Math.round(dps)} damage per second`);
@@ -1542,7 +1542,7 @@ function memberExtras(m: ScoringCharacter, carry: ScoringCharacter, ctx: TeamCon
 // added to the carry's in team damage (#202): the carry keeps attacking while they fire. No longer a share of the
 // carry's damage, which made the same hits worth 2-3x more next to a reaction carry (#199).
 // Their stats, crit included, come from their build, else a KQM Standards benchmark build (subDpsStats, #158/#152).
-// Enemy RES is left out, as on the carry's side; reactions on their hits count from #153 (subDpsReactions); teammates'
+// Enemy RES is left out and enemy DEF taken on direct hits (#502), as on the carry's side; reactions on their hits count from #153 (subDpsReactions); teammates'
 // party-wide kit buffs from #204 (memberBuffStats).
 // Returns their total, and the member who out-damages the carry, if one does: the team's main DPS (#96).
 function subDpsLines(
@@ -1617,7 +1617,7 @@ function subDpsLines(
       const crit = 1 + Math.min(stat.critRate + team.critRate + extras.critRate + sumSet(set, "critRate") + ownCrit, 1) * (stat.critDmg + team.critDmg); // weapon, set CRIT (#306)
       // Teammates' RES and DEF shred on this hit (#204), as on the carry's: Lunar hits take RES only.
       const res = 1 + resShredGain(team.resShred);
-      const def = 1 + defShredGain(Math.min(0.9, team.defShred));
+      const def = defMultiplier(team.defShred); // enemy DEF on direct hits (#502); Lunar hits above take RES only
       // Direct Lunar hits use the Lunar formula: no DMG Bonus term, EM bonus instead (damage.ts, #135/#151), with
       // their own Moonsign Benediction Base DMG bonus (PR #155).
       // A conditional factor on the source's own DMG (#98: Venti's Stormeye under Secret Rite).
@@ -1710,7 +1710,7 @@ function carryDamagePerSecond(carry: ScoringCharacter, ctx: TeamContext): number
   if (known !== undefined) return known;
   const buffs = carryTeamBuffs(carry, ctx);
   const own = modeledCarryDps(carry, ctx, true, buffs);
-  const generic = BENCHMARK.hitDamage * BENCHMARK.carryHitsPerSecond * expectedCrit(carry);
+  const generic = BENCHMARK.hitDamage * BENCHMARK.carryHitsPerSecond * expectedCrit(carry) * defMultiplier(); // direct hits (#502)
   const level = carry.keyTalent && carry.talents?.[carry.keyTalent];
   const dps = (own ?? generic) * talentFactor(level || undefined);
   ctx.carryDps.set(carry, dps);
@@ -1817,7 +1817,7 @@ function bestReading(given: ScoringCharacter[], options: ScoreOptions, explain: 
     infusionLines(ctx, carry, out);
     energyLines(ctx, carry, out);
     // No carry: the generic benchmark hit stands in for whoever is on field; the -30 line marks the missing carry.
-    const own = carry ? carryDamagePerSecond(carry, ctx) : BENCHMARK.hitDamage * BENCHMARK.carryHitsPerSecond;
+    const own = carry ? carryDamagePerSecond(carry, ctx) : BENCHMARK.hitDamage * BENCHMARK.carryHitsPerSecond * defMultiplier();
     const dps = own + sub.dps + reacted + healed;
     const value = dps * factorOf(out);
     return { carry, lead: sub.lead, out, dps, value } as Reading;

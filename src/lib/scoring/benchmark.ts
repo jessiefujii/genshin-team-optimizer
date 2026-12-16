@@ -289,10 +289,14 @@ export const emGain = (add: number) => emMultiplier(BENCHMARK.carryEm + add) / e
 export const resShredGain = (shred: number, already = 0) =>
   resMultiplier(BENCHMARK.enemyRes - already - shred) / resMultiplier(BENCHMARK.enemyRes - already) - 1;
 
-export const defShredGain = (shred: number) => {
-  const k = (s: number) => 190 / (190 + 200 * (1 - s)); // level 90 attacker vs level 100 enemy
-  return k(shred) / k(0) - 1;
-};
+// Enemy DEF on a direct hit (#502): level 90 attacker vs level 100 enemy, 190 / (190 + 200 x (1 - shred)), 0.49 with no
+// shred, DEF shred and ignore up to 90%. Direct hits take it (amplified and Catalyzed ones too); transformative and Lunar
+// reactions don't: "Transformative reactions ... are not affected by DEF", Lunar DMG has no DEF term (wiki, Damage).
+// Before #502 every hit left DEF out, which counted direct damage about 2x too high against reaction damage.
+export const defMultiplier = (shred = 0) => 190 / (190 + 200 * (1 - Math.min(0.9, shred)));
+
+// What DEF shred adds, as a ratio (buff estimates: kit.ts gain).
+export const defShredGain = (shred: number) => defMultiplier(shred) / defMultiplier(0) - 1;
 
 export const critGain = (rate: number, dmg = 0) => {
   const avg = (cr: number, cd: number) => 1 + Math.min(cr, 1) * cd;

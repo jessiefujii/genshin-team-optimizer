@@ -1,8 +1,10 @@
 // A carry's own damage per second over one rotation, from data/kit.json `carries` (#101). #96 measures sub-DPS
-// damage against it. Like the rest of the benchmark it only has to rank teams, not predict real numbers: no enemy
-// RES/DEF (left out on both sides of the comparison), talent level 9, C0. Hits count at expected crit (#152).
+// damage against it. Like the rest of the benchmark it only has to rank teams, not predict real numbers: enemy RES as
+// a ratio to the benchmark enemy (left out on both sides of the comparison), enemy DEF on direct hits (#502:
+// benchmark.ts defMultiplier; transformative and Lunar damage ignore DEF), talent level 9, C0. Hits count at
+// expected crit (#152).
 import kitJson from "../../../data/kit.json";
-import { BENCHMARK, CRIT_ROLL, defShredGain, resShredGain } from "./benchmark";
+import { BENCHMARK, CRIT_ROLL, defMultiplier, resShredGain } from "./benchmark";
 import { benchmarkCarry } from "./carry-benchmark";
 import { burstShare } from "./energy";
 import { FIGHTING_SPIRIT_LIMIT, NO_TEAM_BUFFS, fightingSpirit, partySetBuffs, reactionBonusesFor, setsOf, teamBuffStats, type TeamBuffStats } from "./kit";
@@ -879,7 +881,7 @@ function computeCarryDamage(
     // reaction DMG ignores DEF (wiki, Damage § Lunar: no DEF term) but not RES.
     const ownShred = kit.buffs.reduce((a, b) => a + (b.kind === "resShred" && b.elements.includes(el) && b.labels.includes(h.label) ? b.value : 0), 0);
     const resFactor = 1 + resShredGain(t.res + ownShred);
-    const defFactor = 1 + defShredGain(Math.min(0.9, t.def));
+    const defFactor = defMultiplier(t.def); // enemy DEF, shred included (#502); Lunar hits return above without it
     if (h.lunar) {
       // Teammates' CRIT for this reaction's hits (#421: Lauma's Lunar-Bloom CRIT at Ascendant Gleam), against the crit the
       // whole total gets below.
@@ -972,7 +974,7 @@ function computeCarryDamage(
     if (b.kind !== "masque") continue;
     const n = instancesOf(["normal"]);
     const bondSum = (b.start * (1 - Math.pow(1 - b.use, n))) / b.use;
-    const masque = b.ratio * bondSum * atk * (1 + s.dmgBonus + setDmgBonus(set, "normal", c.element, s.er)) * (1 + resShredGain(teamBuffs.resShred)) * (1 + defShredGain(Math.min(0.9, teamBuffs.defShred)));
+    const masque = b.ratio * bondSum * atk * (1 + s.dmgBonus + setDmgBonus(set, "normal", c.element, s.er)) * (1 + resShredGain(teamBuffs.resShred)) * defMultiplier(teamBuffs.defShred);
     total += masque * (1 + AMPLIFY_SHARE * amp);
     if (amp > 0) addPart(main, masque * AMPLIFY_SHARE * (1 + amp));
   }
