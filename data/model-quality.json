@@ -1,7 +1,7 @@
 {
-  "commit": "2d2bd7c",
+  "commit": "448b38b",
   "dirty": false,
-  "date": "2026-12-11",
+  "date": "2026-12-16",
   "checks": [
     {
       "group": "coverage gate",
