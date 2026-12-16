@@ -14,9 +14,10 @@ const all = loadScoringCharacters();
 const key = (ids: readonly string[]) => [...ids].sort().join("|");
 const short = (ids: readonly string[], carry: string) => ids.filter((id) => id !== carry).join(", ");
 
-// data/test-rosters/jessie.json: Jessie's roster as the planner stores it (gto.roster.v1), built 2026-10-12 from eight
-// Enka showcases (UID left out), her saved builds for Zhongli and Escoffier, and her list of what she owns and has
-// built (Jessie: level 60 and below isn't built). Her Traveler is Cryo (#136).
+// data/test-rosters/jessie.json: Jessie's roster as the planner stores it (gto.roster.v1), first built 2026-10-12 from
+// eight Enka showcases (UID left out), her saved builds for Zhongli and Escoffier, and her list of what she owns and has
+// built (Jessie: level 60 and below isn't built). Her Traveler is Cryo (#136). Refreshed 2026-12-11 from her planner
+// (UID imports through 2026-12-10): 88 owned, 39 built.
 // Builds feed the scorer as in the planner (roster-planner.tsx `owned`).
 const roster = jessieRoster as Record<string, { constellation: number; built: boolean; build?: CharacterBuild }>;
 const owned = all
