@@ -1064,6 +1064,15 @@ describe("talent levels (#25)", () => {
     expect(buffLine(score("Hu Tao", "Zhongli", "Xingqiu", "Yelan"), "Zhongli")?.points).toBe(0);
   });
 
+  test("an EM buff counts on the share of a modeled carry's damage that EM scales (#506)", () => {
+    const buffLine = (s: ReturnType<typeof score>, id: string) => s.breakdown.find((l) => l.rule === "Buffs" && l.reason.startsWith(id));
+    // Here none of Neuvillette's damage is a reaction EM scales: Sucrose's EM was read as +26% of it (on Jessie's roster
+    // +23%, where her buffs raised his damage under 1%).
+    expect(buffLine(score("Neuvillette", "Sucrose", "Escoffier", "Nicole"), "Sucrose")?.reason).toBe("Sucrose: their kit's buff doesn't apply to Neuvillette's damage");
+    // Hu Tao's Vaporize is most of her damage: there the EM still counts (was +26% before #506).
+    expect(buffLine(score("Hu Tao", "Sucrose", "Xingqiu", "Zhongli"), "Sucrose")?.reason).toBe("Sucrose buffs Hu Tao (~+23% damage, ~+23% of it in Hu Tao's damage)");
+  });
+
   test("Furina's Fanfare: averaged over her Burst, higher with another healer (#90)", () => {
     const pct = (...ids: string[]) =>
       Number(score(...ids).breakdown.find((l) => l.rule === "Buffs" && l.reason.startsWith("Furina"))?.reason.match(/~\+(\d+)%/)?.[1] ?? 0);

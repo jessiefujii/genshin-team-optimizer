@@ -605,7 +605,11 @@ function computeKitBuffValue(
     // damage, a modeled carry's share of a reaction they deal no hits of leaves out the ones with indirect damage: the
     // bonus is in those lines (#426).
     const counted = outsideDamage && shares ? b.reactions?.filter((r) => !(INDIRECT_DAMAGE.has(r as Reaction) && shares[r] === undefined)) : b.reactions;
-    const share = counted ? reactionShare(carry, counted, carryReactions, shares) : 1;
+    // EM reaches only the reactions it scales inside a modeled carry's damage (#506: Sucrose's EM was read as raising
+    // all of Neuvillette's damage, +21%, where his damage rose under 1%): their measured share, as for a reaction bonus.
+    // Without measured shares (no damage model) the benchmark carry's reading stands.
+    const emOnly = !counted && shares && EM_KINDS.has(b.kind) ? EM_SCALED : undefined;
+    const share = counted ? reactionShare(carry, counted, carryReactions, shares) : emOnly ? reactionShare(carry, emOnly, carryReactions, shares) : 1;
     const g = gain(b, stats, carry, carryReactions, team) * (b.uptime ?? 1) * share * (b.burst ? burst : 1) * stackShare(b, carry, carryReactions, team);
     best.set(kindKey(b), Math.max(best.get(kindKey(b)) ?? 0, g));
   }
@@ -613,6 +617,11 @@ function computeKitBuffValue(
   for (const g of best.values()) total *= 1 + g;
   return { gain: total - 1 };
 }
+
+// Buffs that raise EM, and the reactions inside carry damage that EM scales (damage.ts: amplifying, Catalyze, Lunar and
+// Stellar hits); transformative reactions deal their own damage beside the carry's (#506).
+const EM_KINDS = new Set(["em", "emFromAtk", "emFromDef", "emFromEm", "emFromTopEm"]);
+const EM_SCALED = ["vaporize", "melt", "aggravate", "spread", "lunar-charged", "lunar-bloom", "lunar-crystallize", "stellar-conduct", "stellar-swirl"];
 
 // The team's kit buffs as stats added to the carry's own (#157), so carry damage can be read with them: flat
 // reaction damage (Aggravate, Spread, Clorinde's passive) is then weighed against buffed hits, not bare ones.
