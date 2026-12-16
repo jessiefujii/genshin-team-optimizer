@@ -4,7 +4,7 @@ import { carryDamage, expectedCrit, hasCarryKit, modelsAscendantGleam, modelsRea
 import { NO_TEAM_BUFFS, memberBuffStats, partySetBuffs, teamBuffStats } from "./kit";
 import { characterEffects } from "./effects";
 import { scoreTeam } from "./score";
-import { CRIT_ROLL, resShredGain } from "./benchmark";
+import { CRIT_ROLL, defMultiplier, resShredGain } from "./benchmark";
 import { benchmarkCarry } from "./carry-benchmark";
 import { GENSHIN_BUILDS_TEAMS, KNOWN_TEAMS } from "./known-teams";
 import { loadScoringCharacters } from "./load";
@@ -499,7 +499,8 @@ describe("carry damage (#101)", () => {
     // The 2 Icewhirl Brands land under her own 24% Cryo RES shred (#204). Her benchmark weapon, Serpent Spine (#206), adds
     // 30% DMG (5 stacks of 6%) to every hit.
     const gain = carryDamage(eula, [], [eula], { ...NO_TEAM_BUFFS, flat: 1000 })!.perSecond - carryDamage(eula, [], [eula])!.perSecond;
-    expect(gain).toBeCloseTo((1000 * (3 + 2 * (1 + resShredGain(0.24))) * 1.3 * expectedCrit(eula)) / 20, 6);
+    // Enemy DEF on every direct hit (#502).
+    expect(gain).toBeCloseTo((1000 * (3 + 2 * (1 + resShredGain(0.24))) * 1.3 * expectedCrit(eula) * defMultiplier()) / 20, 6);
   });
 
   // #233: hits that take teammates' elements, counted by the team.

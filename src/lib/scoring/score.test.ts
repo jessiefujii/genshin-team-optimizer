@@ -227,7 +227,7 @@ describe("scoreTeam", () => {
     const line = (...ids: string[]) => score(...ids).breakdown.find((l) => l.reason.startsWith("Durin's own hits"))!.reason;
     // Vaporize, no Burning/Overloaded/Swirl/Crystallize for White Flame's shred: Dark Decay, +40% Vaporize DMG. (Yelan:
     // Xilonen Crystallizes since #342, and with her he plays Purity; ~30k with her Pyro shred before.)
-    expect(dps(line("Neuvillette", "Yelan", "Furina", "Durin"))).toBeGreaterThan(24000);
+    expect(dps(line("Neuvillette", "Yelan", "Furina", "Durin"))).toBeGreaterThan(12000); // 24,000 before enemy DEF (#502)
     // Zhongli's Crystallize keeps Purity: White Flame's shred has a reaction to use. Without it (Shenhe) he plays
     // Darkness and deals more, though Zhongli's RES shred helps his hits too.
     expect(line("Skirk", "Escoffier", "Durin", "Zhongli")).toMatch(/with Melt$/);
@@ -307,7 +307,8 @@ describe("scoreTeam", () => {
     // so is his guide's Night of the Sky's Unveiling going from 15% to 30% CRIT Rate (#206). 71% -> 73% with Night's
     // Gleaming Moon +10% Lunar Reaction DMG in his hits (#306), the unlocked ones included.
     expect(lines("Flins", "Aino", "Ineffa", "Xilonen")).toEqual([
-      { rule: "Moonsign", points: 0, reason: "Ascendant Gleam adds ~+84% to Flins's damage" }, // Aino's Silken Moon's Serenade (#369)
+      // +84% before #502: his direct hits take enemy DEF, his Lunar hits don't, so what unlocks Lunar hits weighs more.
+      { rule: "Moonsign", points: 0, reason: "Ascendant Gleam adds ~+121% to Flins's damage" }, // Aino's Silken Moon's Serenade (#369)
     ]);
     // One Moonsign member is only Nascent Gleam.
     expect(lines("Flins", "Bennett", "Xingqiu", "Xilonen")).toEqual([]);
@@ -576,7 +577,7 @@ describe("scoreTeam", () => {
       expect(buffLine(score("Nefer", "Aino", "Columbina", "Baizhu"), "Columbina")).toEqual({
         rule: "Buffs",
         points: 0,
-        reason: "Columbina buffs Nefer (~+15% damage, ~+15% of it in Nefer's damage)",
+        reason: "Columbina buffs Nefer (~+18% damage, ~+18% of it in Nefer's damage)", // +15% before enemy DEF on direct hits (#502)
       });
       // Alhaitham triggers Lunar-Bloom with Lauma and a Hydro teammate, but deals none of its damage: only Columbina's,
       // Lauma's and Nefer's talents do (#429). Her Lunar-Bloom bonus reaches none of his hits.
@@ -1196,7 +1197,7 @@ describe("talent levels (#25)", () => {
     expect(buff("Ifa", "Varka", "Ifa", "Durin", "Bennett")).toBe("Ifa buffs Varka (~+9% damage, ~+9% of it in Varka's damage)");
     // Lunar-Charged gets only 0.2% per point, on the ~0.52 of Flins' damage his Lunar-Charged hits are (measured, #94);
     // in those hits since #420.
-    expect(buff("Ifa", "Flins", "Ifa", "Aino", "Ineffa")).toBe("Ifa buffs Flins (~+3% damage, ~+3% of it in Flins's damage)");
+    expect(buff("Ifa", "Flins", "Ifa", "Aino", "Ineffa")).toBe("Ifa buffs Flins (~+4% damage, ~+4% of it in Flins's damage)"); // +3% before #502
     // Prune: 0.025% per ATK point above 2,000; without a build she is assumed at 3,000 ATK.
     expect(buff("Prune", "Klee", "Prune", "Mona", "Bennett")).toBe("Prune buffs Klee (~+16% damage, ~+16% of it in Klee's damage)");
     const stats: CharacterStats = {
